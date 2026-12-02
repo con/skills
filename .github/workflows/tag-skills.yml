@@ -30,8 +30,9 @@ permissions: {}
 
 jobs:
   tag:
-    # A manual run from another branch would tag commits that are not on master.
-    if: github.ref == 'refs/heads/master'
+    # A manual run from another branch would tag commits that are not on master,
+    # and a fork would tag itself.
+    if: github.ref == 'refs/heads/master' && github.repository == 'con/skills'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

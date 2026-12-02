@@ -1,5 +1,9 @@
-"""Shared immediate-child skill discovery."""
+"""Shared immediate-child skill discovery, version pattern and tag name."""
 from pathlib import Path
+import re
+
+# A skill's package version: MAJOR.MINOR.PATCH
+SEMVER = re.compile(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)')
 
 
 def find_skill_dirs(repo_root: Path) -> list[Path]:

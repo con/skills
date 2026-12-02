@@ -127,8 +127,7 @@ def check_version_tags(versions: dict[str, str]) -> None:
     from apm_cli.marketplace.ref_resolver import RemoteRef
     from apm_cli.models.dependency.reference import DependencyReference
 
-    package_name = (getattr(ref_reuse, 'git_semver_package_name', None)
-                    or ref_reuse._git_semver_package_name)  # name before apm-cli 0.39
+    package_name = ref_reuse._git_semver_package_name
     tags = [version_tag(name, version) for name, version in versions.items()]
     tags.append('0.20261015.0')
 

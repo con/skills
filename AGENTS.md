@@ -218,7 +218,7 @@ should install `con/skills` as a whole.
 Consumers depend on a skill as a subdirectory of this repository, by version
 or by commit: `apm install con/skills/skills/<name>#<version>` or, in
 `apm.yml`, `{git: con/skills, path: skills/<name>, ref: <version>}`, with
-`<version>` an exact `MAJOR.MINOR.PATCH` or a bounded range such as `^0.2.0`;
+`<version>` an exact `MAJOR.MINOR.PATCH` or a caret or tilde range such as `^0.2.0`;
 or the same with a full commit SHA in place of the version. Either way the
 lock records the commit and that skill's version from its `apm.yml` there.
 
@@ -230,10 +230,11 @@ and package name. The tags are created automatically (see "Skill versions");
 `ci/check_apm.py` checks the format against APM's resolver. Versions current
 when tagging began are tagged at the commit that introduced the workflow;
 earlier versions have no tag and stay reachable by SHA only. A SHA pin is
-moved by editing the SHA, not with `apm update`. Avoid a range without an
-upper bound (`>=0.3.0`): when no tag of the skill satisfies a range, APM
-falls back to bare `<version>` tags and lands on the old repository-wide tag
-`0.20261015.0`, where most skills do not exist. A consumer
+moved by editing the SHA, not with `apm update`. Avoid a comparison range
+(`>=0.3.0`, also with an upper bound as in `>=0.3.0 <1.0.0`): when no tag of
+the skill satisfies it, APM falls back to bare `<version>` tags and lands on
+the old repository-wide tag `0.20261015.0`, where most skills do not exist; a
+caret or tilde range (`^0.3.0`) cannot match that tag and fails instead. A consumer
 still on the repository-root form (`git: con/skills` with `skills: [...]`)
 replaces it with one subdirectory dependency per skill on its next pin move.
 Use `author-apm-skills` for APM authoring and maintenance, and

@@ -21,10 +21,9 @@ import sys
 
 import yaml
 
-from skill_common import find_skill_dirs, version_tag
+from skill_common import SEMVER, find_skill_dirs, version_tag
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
 
 
 def wanted_tags(root: Path) -> list[str]:
@@ -35,7 +34,7 @@ def wanted_tags(root: Path) -> list[str]:
         name, version = manifest.get('name'), manifest.get('version')
         if name != skill_dir.name:
             raise ValueError(f'{skill_dir.name}/apm.yml: name {name!r} is not the directory name')
-        if not isinstance(version, str) or not VERSION.fullmatch(version):
+        if not isinstance(version, str) or not SEMVER.fullmatch(version):
             raise ValueError(f'{name}/apm.yml: version {version!r} is not MAJOR.MINOR.PATCH')
         tags.append(version_tag(name, version))
     return tags
@@ -50,18 +49,10 @@ def gh(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 def existing_tags(repository: str) -> set[str]:
-    tags: set[str] = set()
-    page = 1
-    while True:
-        result = gh('-X', 'GET', f'repos/{repository}/git/matching-refs/tags',
-                    '-f', 'per_page=100', '-f', f'page={page}', '--jq', '.[].ref')
-        if result.returncode:
-            raise RuntimeError(f'cannot list tags of {repository}: {result.stderr.strip()}')
-        refs = result.stdout.split()
-        tags.update(ref.removeprefix('refs/tags/') for ref in refs)
-        if len(refs) < 100:
-            return tags
-        page += 1
+    result = gh('--paginate', f'repos/{repository}/git/matching-refs/tags', '--jq', '.[].ref')
+    if result.returncode:
+        raise RuntimeError(f'cannot list tags of {repository}: {result.stderr.strip()}')
+    return {ref.removeprefix('refs/tags/') for ref in result.stdout.split()}
 
 
 def create_tag(repository: str, tag: str, commit: str) -> bool:

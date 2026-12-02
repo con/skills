@@ -35,9 +35,8 @@ class TagTests(unittest.TestCase):
         self.assertEqual(missing_tags(wanted, set(wanted)), [])
 
     def test_unmatchable_manifests_are_refused(self):
-        for manifest in ('name: other\nversion: "0.1.0"\n', 'name: one\nversion: 0.1\n',
-                         'name: one\nversion: "0.1"\n', 'name: one\nversion: "v0.1.0"\n',
-                         'name: one\nversion: "0.1.0-rc1"\n', 'name: one\n'):
+        # The version variants are covered in test_apm_manifest.py.
+        for manifest in ('name: other\nversion: "0.1.0"\n', 'name: one\nversion: "v0.1.0"\n'):
             with self.subTest(manifest=manifest), tempfile.TemporaryDirectory() as directory:
                 with self.assertRaises(ValueError):
                     wanted_tags(collection(Path(directory), {'one': manifest}))
