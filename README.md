@@ -42,7 +42,9 @@ Reload your agent if needed, then ask it:
 
 > Use install-apm-skills to install tinuous-analyzer from con/skills into this project.
 
-Or install at project scope from the project directory, pinning a reviewed commit: `apm install con/skills/skills/tinuous-analyzer#<full-commit-SHA> --target agent-skills`.
+Or install at project scope from the project directory, naming a version of the skill or a reviewed commit: `apm install con/skills/skills/tinuous-analyzer#0.1.0 --target agent-skills` (or `#<full-commit-SHA>`).
+In `apm.yml` the same dependency is `{git: con/skills, path: skills/tinuous-analyzer, ref: 0.1.0}`; `ref` also takes a range such as `^0.1.0`, or a full commit SHA.
+Every skill version merged to `master` gets the Git tag `<skill>--v<version>` (e.g. `tinuous-analyzer--v0.1.0`), which is what APM resolves a version to; versions from before the tags began are reachable by commit SHA only.
 
 Each skill is its own APM package (`skills/<name>/apm.yml` carries its version), so `apm.lock.yaml` and `apm deps list` show which version of each skill a project has.
 A skill that needs another one from this collection declares it as a dependency, and APM installs it with the skill.
