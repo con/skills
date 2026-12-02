@@ -19,7 +19,7 @@ class IdentityTests(unittest.TestCase):
             self.assertEqual(check_collection_layout(root).errors, [])
             (root / 'README.md').write_text('| [published](skills/published/) | Example. |\n')
             self.assertEqual(check_collection_layout(root).errors, [])
-            (root / 'README.md').write_text('No table.\n')
+            (root / 'README.md').write_text('See [published](skills/published/SKILL.md).\n')
             self.assertIn('E013', check_collection_layout(root).errors[0])
             (root / 'README.md').unlink()
 

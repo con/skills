@@ -338,7 +338,7 @@ def validate_skill(skill_dir: Path) -> Result:
 
 
 def check_collection_layout(repo_root: Path) -> Result:
-    """Catch skills added using the layout from before the APM migration."""
+    """Catch skills outside skills/ (E008) or missing from README.md (E013)."""
     result = Result()
     for skill_md in sorted(repo_root.glob("*/SKILL.md")):
         result.error("E008", skill_md, "move this skill into skills/ so packaging and scans include it")
