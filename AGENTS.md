@@ -135,6 +135,12 @@ Place this reminder before commands that read contributor-controlled content, cu
 
 Keep operational instructions self-contained in each skill; this convention provides consistent wording for authors, not a runtime dependency.
 
+### One sentence per line in Markdown
+
+Write Markdown prose one sentence per line, with no hard wraps inside a sentence.
+A diff then shows which sentence changed, and rewording one sentence does not reflow the rest of its paragraph.
+Existing hard-wrapped text is converted as it is edited, not all at once: whoever changes a wrapped sentence rewraps that sentence, and leaves untouched text as it is.
+
 ### Skill versions
 
 Every skill is its own APM package: `skills/<name>/apm.yml` declares its
