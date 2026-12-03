@@ -1,8 +1,7 @@
 # Vuetify practices: review reference
 
-The detail behind [`ts-vuetify-practices`](../SKILL.md) for reviews: the
-static searches with their mark, and the worked example the rules come
-from. `review-repo-code-quality` reads it with the guide in Step 1.
+The detail behind [`ts-vuetify-practices`](../SKILL.md) for reviews: the static searches with their mark, and the worked example the rules come from.
+`review-repo-code-quality` reads it with the guide in Step 1.
 
 ## Tools
 
@@ -22,13 +21,9 @@ Each hit is a candidate, not a finding: read the component around it.
 
 ## Worked example
 
-dandi-archive
-[#2926](https://github.com/dandi/dandi-archive/pull/2926) made
-file-browser rows behave as links. Its first version nested an `<a>` or
-`<router-link>` in each `v-list-item` title, with a stretched overlay,
-`z-index` rules, and an `openItem` handler calling
-`window.open(…, "_self")`. The rewrite put the link on the row, for 12
-lines added and 70 removed:
+dandi-archive [#2926](https://github.com/dandi/dandi-archive/pull/2926) made file-browser rows behave as links.
+Its first version nested an `<a>` or `<router-link>` in each `v-list-item` title, with a stretched overlay, `z-index` rules, and an `openItem` handler calling `window.open(…, "_self")`.
+The rewrite put the link on the row, for 12 lines added and 70 removed:
 
 ```vue
 <v-list-item
@@ -45,15 +40,9 @@ lines added and 70 removed:
 </v-list-item>
 ```
 
-As merged, it broke browser Back
-([#3004](https://github.com/dandi/dandi-archive/issues/3004)):
-`locationRoute()` returned `{ name: 'fileBrowser', query }`, and the
-`fileBrowser` path needs a `version` that the landing route
-`/dandiset/:identifier/:version?` may lack. The old `..` row already used
-that helper on a `v-list-item`, but only inside a subfolder; the rewrite
-put it on every row. The fix
-([#3008](https://github.com/dandi/dandi-archive/pull/3008)) passes the
-params:
+As merged, it broke browser Back ([#3004](https://github.com/dandi/dandi-archive/issues/3004)): `locationRoute()` returned `{ name: 'fileBrowser', query }`, and the `fileBrowser` path needs a `version` that the landing route `/dandiset/:identifier/:version?` may lack.
+The old `..` row already used that helper on a `v-list-item`, but only inside a subfolder; the rewrite put it on every row.
+The fix ([#3008](https://github.com/dandi/dandi-archive/pull/3008)) passes the params:
 
 ```ts
 function locationRoute(newLocation: string): RouteLocationRaw {
