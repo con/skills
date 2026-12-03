@@ -78,4 +78,4 @@ Move a pin by editing the SHA, not with `apm update`, and do not use a semver `r
 A consumer still on the repository-root form (`git: con/skills` with `skills: [...]`) replaces it with one subdirectory dependency per skill on its next pin move.
 Use `author-apm-skills` for APM authoring and maintenance, and `install-apm-skills` for metadata-only consumer setup.
 Keep generated copies out of consumer Git history.
-Run `tox -e validate,apm,reuse,security-static,security-deps`.
+Run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --all-files`.
