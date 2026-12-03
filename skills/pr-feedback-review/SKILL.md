@@ -436,8 +436,7 @@ selectively run replies.
    ```
    For `[ADDRESSED]` comments that were fixed via commit (Step 7), include
    the short commit SHA and first line of the commit message in the reply
-   body, e.g.: "Fixed in abc1234 `BF: forward recursion_limit ...` — ..."
-   so the reviewer can click through to verify the fix.
+   body, e.g.: "Fixed in abc1234 `BF: forward recursion_limit ...` — ..." so the reviewer can click through to verify the fix.
 
 3. Script format requirements:
    - Header with `#!/bin/bash`, `set -e`, `REPO`/`PR` variables, and

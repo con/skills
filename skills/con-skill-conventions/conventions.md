@@ -49,8 +49,7 @@ If a template is found:
 - **Fill out every section adequately.** Empty sections look like
   the contributor didn't read the template. If a section truly does
   not apply (e.g. "Linked issue" when there is none), say so
-  explicitly (`N/A — no prior issue, this is a small bugfix.`)
-  rather than deleting the heading.
+  explicitly (`N/A — no prior issue, this is a small bugfix.`) rather than deleting the heading.
 - **Tick checklist items truthfully.** Only check `[x]` boxes for
   things actually done; leave unchecked items as `[ ]` so the
   maintainer sees what is outstanding. Common ones include:
