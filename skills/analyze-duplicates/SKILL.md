@@ -137,7 +137,8 @@ python3 SKILL_DIR/generate-report.py \
     [.tmp/jscpd-PROJECT2/jscpd-report.json ...]
 ```
 
-Pass one `--scan-path` per report, in the same order. jscpd 5.x names files relative to the scanned path, and the script reads them from there for the `%file` column when the JSON carries no line counts; a clone whose files it cannot read shows `—`.
+Pass one `--scan-path` per report, in the same order.
+jscpd 5.x names files relative to the scanned path, and the script reads them from there for the `%file` column when the JSON carries no line counts; a clone whose files it cannot read shows `—`.
 The first `--scan-path` also drives git auto-detection for the file links.
 
 If `--badge` was requested and a badge was generated, pass `--badge-path` with a relative path to the SVG.

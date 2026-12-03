@@ -59,7 +59,8 @@ Each `apm.yml` also carries, after `version` (`ci/validate_skills.py` E010 check
 - `license`: an SPDX expression naming every license the skill's files carry as REUSE resolves them (`REUSE.toml`, SPDX headers): `MIT`, the collection's license, plus the terms of any third-party material it quotes (`credit-contributions` is `MIT AND CC-BY-4.0` for NISO's CRediT text).
   APM reads only this string, so `ci/check_reuse.py` (`tox -e reuse`, also a pre-commit hook) fails when it and REUSE disagree.
   Annotate a new file with other terms in `REUSE.toml` and add its license text under `LICENSES/`.
-- `type: skill`: states explicitly that the package is a skill. apm-cli 0.31 validates it but routes by the package's structure, which gives the same result; the field keeps the intent visible to any later tool or distribution mechanism that reads it.
+- `type: skill`: states explicitly that the package is a skill.
+  apm-cli 0.31 validates it but routes by the package's structure, which gives the same result; the field keeps the intent visible to any later tool or distribution mechanism that reads it.
 - `dependencies` (only when needed): sibling skills this skill's procedure runs or requires, as `apm: [{path: ../<skill>}]`.
   APM installs them with the skill, so a consumer needs no separate selection for them.
   Declare a sibling the procedure names as its normal path even if it has a fallback; leave out one that is optional by design, such as `suggest-skill-fixes`, so installing it stays the consumer's choice.

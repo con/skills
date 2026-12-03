@@ -592,7 +592,8 @@ After completing the skill:
 
 - **The most common failure mode is dead wiring, not missing wiring**: a tox env / pixi task that exists but that CI never actually calls (Step 5.2).
   Always trace the path from "what a contributor runs locally" to "what CI actually executes" before declaring the job done.
-- **Don't default a fresh config to `threshold: 0`** — measure first, wire in at a threshold the current state actually passes, then tighten as Step 9's mitigation lands. annextube's `.jscpd.json` is the reference end-state (`threshold: 0`), reached only after a dedicated "Eliminate all code duplication" commit — not the starting point.
+- **Don't default a fresh config to `threshold: 0`** — measure first, wire in at a threshold the current state actually passes, then tighten as Step 9's mitigation lands.
+  annextube's `.jscpd.json` is the reference end-state (`threshold: 0`), reached only after a dedicated "Eliminate all code duplication" commit — not the starting point.
 - **Use what already runs checks** — with pre-commit present, a hook plus whatever already runs pre-commit in CI is the whole wiring: no wrapper script, target or new workflow.
 - **Keep tox.ini / Makefile / pixi.toml thin** — a `commands = bash tools/check-duplication.sh` line, never inlined multi-line logic.
 - **Re-verify masking hazards** (Step 0.3's audit) any time you find an already-wired check that reports clean but you're suspicious — a runner with its own hardcoded `--ignore`/`--threshold` flags can report "clean" while CI's actual invocation would not.
