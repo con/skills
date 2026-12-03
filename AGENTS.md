@@ -31,13 +31,8 @@ Keep operational instructions self-contained in each skill; this convention prov
 
 ### Line breaks in Markdown
 
-Write Markdown prose in this repository's files one sentence per line, with no hard wraps inside a sentence.
-A diff then shows which sentence changed, and rewording one sentence does not reflow the rest of its paragraph.
-The `md-lines` pre-commit hook does this for you, and CI fails when a file needs it.
-
-Markdown a skill writes elsewhere follows that place's style.
-In another repository's files, match its existing wrapping.
-In PR bodies, issues and comments, write each paragraph as one line: GitHub renders a single newline there as a line break.
+Write Markdown one sentence per line; the `md-lines` pre-commit hook fixes most of it.
+In PR bodies and comments, write one line per paragraph.
 
 ### Skill versions
 
