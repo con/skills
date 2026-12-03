@@ -55,26 +55,38 @@ When in doubt about a detail the templates do not settle, open one of the refere
 - User asks to document a visual-testing setup in a README, or to explain stories versus Playwright snapshots
 - User runs `/setup-chromatic`
 
+## Project conventions
+
+Before the first change, read `../con-skill-conventions/conventions.md` (installed beside this skill) and follow it for the whole run.
+If that file is missing, stop and ask the user to install `con-skill-conventions`; do not proceed from memory.
+
 ## Step 0. Read the repository, then ask
 
 Read `AGENTS.md` or `CLAUDE.md`, `README.md`, `package.json`, the Vite config and the folder the tool configs live in (`configs/` in the reference repos), and settle what the repository already answers:
 
 - **JS or TS**: what `configs/` and `tests/` use (the conversion is above).
-- **Formatting**: the repo's Prettier config. Run its formatter over everything added rather than guessing.
+- **Formatting**: the repo's Prettier config.
+  Run its formatter over everything added rather than guessing.
 - **Script names**: keep the existing ones for the dev server, build, preview, formatter, linter and the ordinary Playwright suite.
 - **An existing Playwright config**: its `webServer` (dev server or `vite preview`, and the port) and its projects settle question 1 below and step 4, since the Chromatic config is copied from it.
-- **Where the app lives**: `index.html` at the root or under `src/` (a Vite `root`), the stylesheet, `src/assets/` for the logo. Story and preview imports point at these.
-- **One page or several**: one `index.html`, or several HTML entries (`about.html`, `help/index.html`, an entry list in the Vite config). Pages that are routes inside one `index.html` use the several-page layout too (`configs/pages.ts`, `pages.chromatic.test.ts`), with `path` as the route; see [references/several-pages.md](references/several-pages.md) for both shapes.
-- **How the app themes**: a `data-theme` attribute, a class, a stored key in `localStorage`, an OS-preference fallback, and which theme is the default. The preview decorator and the dark-theme snapshot must pin it the same way the app reads it.
-- **A version or git-hash stamp**: a footer showing `package.json`'s version, a commit hash, or both (Vite `define`), and the element it is written into. If there is one, step 8 pins it and `buildPage` fills it, or every version bump (every commit, for a hash) re-snapshots everything.
+- **Where the app lives**: `index.html` at the root or under `src/` (a Vite `root`), the stylesheet, `src/assets/` for the logo.
+  Story and preview imports point at these.
+- **One page or several**: one `index.html`, or several HTML entries (`about.html`, `help/index.html`, an entry list in the Vite config).
+  Pages that are routes inside one `index.html` use the several-page layout too (`configs/pages.ts`, `pages.chromatic.test.ts`), with `path` as the route; see [references/several-pages.md](references/several-pages.md) for both shapes.
+- **How the app themes**: a `data-theme` attribute, a class, a stored key in `localStorage`, an OS-preference fallback, and which theme is the default.
+  The preview decorator and the dark-theme snapshot must pin it the same way the app reads it.
+- **A version or git-hash stamp**: a footer showing `package.json`'s version, a commit hash, or both (Vite `define`), and the element it is written into.
+  If there is one, step 8 pins it and `buildPage` fills it, or every version bump (every commit, for a hash) re-snapshots everything.
 - **Node version**: match the repo's other workflows, but not below 22; `@chromatic-com/playwright` is ESM-only and requires Node 22.
-- **A shared package**: a dependency of the organization's own that exports Storybook or Playwright config factories or viewport helpers. If so, read [references/shared-package.md](references/shared-package.md) and use its exports instead of the vanilla templates.
+- **A shared package**: a dependency of the organization's own that exports Storybook or Playwright config factories or viewport helpers.
+  If so, read [references/shared-package.md](references/shared-package.md) and use its exports instead of the vanilla templates.
 - **The conventions file**: whatever it asks for around a change like this (a version bump, a changelog line, `pre-commit`), note it for step 8.
 
 Then ask, in one `AskUserQuestion` call, what the repository cannot answer:
 
 1. **Web server for the snapshot suite**, only when the repo has no Playwright config yet: the built app under `vite preview` (the default: closer to what is deployed, and without the dev server's on-the-fly dependency optimization, which can shift a first capture) or the dev server.
-2. **Production code**: the page states a person would recognize (nothing loaded, something loaded, signed out, an error card) are reached through `?test&...` URL injections, which means editing the app's entry script, or one shared module when there are several pages. Name the states proposed and the files that would change, and ask whether that edit is welcome; step 5 says how to reach the states either way.
+2. **Production code**: the page states a person would recognize (nothing loaded, something loaded, signed out, an error card) are reached through `?test&...` URL injections, which means editing the app's entry script, or one shared module when there are several pages.
+   Name the states proposed and the files that would change, and ask whether that edit is welcome; step 5 says how to reach the states either way.
 3. **JS or TS**, only when the repo has neither yet.
 
 ## Step 1. Install
@@ -173,7 +185,8 @@ This step is the user's: it needs their Chromatic account and the repository's s
 Tell them what to do, carry on with steps 7 to 11 (or wait, if they want to do it now), and say in the hand-over that the publish workflow fails until it is done (the two build workflows need no token):
 
 1. In Chromatic, add a project and pick the repository: this is the Storybook project.
-2. **Add project** again, pick the same repository a second time, and name this one for Playwright. Chromatic calls these [sub-projects](https://www.chromatic.com/docs/combine-stories-e2e/); each posts its own status check on pull requests.
+2. **Add project** again, pick the same repository a second time, and name this one for Playwright.
+   Chromatic calls these [sub-projects](https://www.chromatic.com/docs/combine-stories-e2e/); each posts its own status check on pull requests.
 3. Copy each project's token (Manage → Configure) into a repository secret under Settings → Secrets and variables → Actions: `CHROMATIC_STORYBOOK_PROJECT_TOKEN` and `CHROMATIC_PLAYWRIGHT_PROJECT_TOKEN`.
 
 ## Step 7. Workflows (`.github/workflows/`)
@@ -248,9 +261,8 @@ npm run format && npm run lint    # whichever of format, lint, typecheck the rep
 
 Call `build-archive-storybook` through its path, not `npm exec`, which takes `--output-dir` as one of its own options and drops it.
 `npm run storybook` is a dev server that never exits, so do not run it; looking at every story in both themes by eye is the user's, in the hand-over.
-Before the hand-over, when the push will open a pull request, check the target repository for a PR template (`.github/PULL_REQUEST_TEMPLATE.md`, `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/*.md`, `docs/PULL_REQUEST_TEMPLATE.md`, or one at the root) and a contributing guide (`CONTRIBUTING.md` at the root, under `.github/` or `docs/`).
-Follow their branch, commit and changelog rules; fill every template section and tick only what was done; flag an issue-first policy before the push; and say what was found, or that none exists.
-Then stop and report: what was added, what step 0's answers decided, what step 6 still needs, the commit and push the user should make (this skill does not push), and what only they can do afterwards: enable "allow edits from maintainers" on the pull request, and link the PR number into the changelog entry once GitHub assigns it.
+Before the hand-over, when the push will open a pull request, follow `../con-skill-conventions/conventions.md`, "Respect upstream PR conventions when preparing a pull request".
+Then stop and report: what was added, what step 0's answers decided, what step 6 still needs, the commit and push the user should make (this skill does not push), and what only they can do afterwards.
 Once pushed, both build workflows should go green; the publish workflow first runs after the merge, since `workflow_run` only fires from a file already on the default branch.
 Its first build of each project becomes the baseline (look it over in Chromatic once), and the two badges render.
 Symptoms after that are in [references/troubleshooting.md](references/troubleshooting.md).

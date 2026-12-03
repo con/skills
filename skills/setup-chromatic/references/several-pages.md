@@ -77,7 +77,9 @@ Each imports its own HTML raw and renders it through `buildPage` from `stories/u
 
 Two things a nested page needs that the index page does not:
 
-- **Asset URLs.** The story injects the markup into Storybook's `/iframe.html`, so relative URLs resolve from the site root, not the page's folder: `../src/assets/logo.svg` and `/src/assets/logo.svg` both land on the `staticDirs` mount and work, while a page-local URL (`./img/x.png` inside `help/index.html`) resolves to `/img/x.png` and misses. Do not rewrite the app's markup for this; mount the folder at the URL the markup resolves to inside the iframe, which is the page-relative path hoisted to the site root: `{ from: "../../help/img", to: "/img" }` (`from` is relative to `configs/storybook/`, so under `root: "src"` it is `../../src/help/img`). Only when two pages' local folders share a name (`help/img/` and `about/img/` would both want `/img`) make that page's asset URLs root-absolute (`/help/img/x.png`) and mount `{ from: "../../help/img", to: "/help/img" }`.
+- **Asset URLs.** The story injects the markup into Storybook's `/iframe.html`, so relative URLs resolve from the site root, not the page's folder: `../src/assets/logo.svg` and `/src/assets/logo.svg` both land on the `staticDirs` mount and work, while a page-local URL (`./img/x.png` inside `help/index.html`) resolves to `/img/x.png` and misses.
+  Do not rewrite the app's markup for this; mount the folder at the URL the markup resolves to inside the iframe, which is the page-relative path hoisted to the site root: `{ from: "../../help/img", to: "/img" }` (`from` is relative to `configs/storybook/`, so under `root: "src"` it is `../../src/help/img`).
+  Only when two pages' local folders share a name (`help/img/` and `about/img/` would both want `/img`) make that page's asset URLs root-absolute (`/help/img/x.png`) and mount `{ from: "../../help/img", to: "/help/img" }`.
 - **Its own stylesheet.** A page that links one of its own imports it at the top of its story file.
 
 ## Snapshot tests, shared and per page

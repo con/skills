@@ -50,7 +50,8 @@
         "./skills/setup-duplicates-analysis",
         "./skills/setup-git-bug",
         "./skills/setup-intuit-auto",
-        "./skills/setup-reuse-compliance"
+        "./skills/setup-reuse-compliance",
+        "./skills/con-skill-conventions"
       ],
       "dependencies": ["con-common"],
       "license": "MIT",

@@ -12,6 +12,7 @@ Every SKILL.md:
   E002  Required field ``description`` present and non-empty
   E007  Frontmatter ``name`` must equal the containing directory name
   E008  Root-level skills must move into the published ``skills/`` collection
+  E013  README.md links each skill as ``(skills/<name>/)`` (its table row)
   W002  Recommended field ``allowed-tools`` missing
   W003  File exceeds 600 lines (readability concern)
   E003  Hardcoded absolute path referencing a real user home dir
@@ -347,10 +348,16 @@ def validate_skill(skill_dir: Path) -> Result:
 
 
 def check_collection_layout(repo_root: Path) -> Result:
-    """Catch skills added using the layout from before the APM migration."""
+    """Catch skills outside skills/ (E008) or missing from README.md (E013)."""
     result = Result()
     for skill_md in sorted(repo_root.glob("*/SKILL.md")):
         result.error("E008", skill_md, "move this skill into skills/ so packaging and scans include it")
+    readme = repo_root / "README.md"
+    if readme.is_file():
+        text = readme.read_text(encoding="utf-8")
+        for skill_dir in find_skill_dirs(repo_root):
+            if f"(skills/{skill_dir.name}/)" not in text:
+                result.error("E013", readme, f"no 'Included Skills' row links skills/{skill_dir.name}/")
     return result
 
 

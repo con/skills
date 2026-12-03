@@ -36,8 +36,8 @@ Include only workflow-specific guidance; put substantial conditional detail in l
 Bundle required scripts, templates, and assets inside the skill.
 Resolve their paths relative to the installed skill, not the consumer's cwd.
 Declare real tool prerequisites.
-Do not rely on a parent repository's AGENTS.md or a sibling skill to supply essential operating instructions after deployment.
-In particular, PR-producing skills must carry the required template and contribution-guide checks within their own deployed content.
+Do not rely on a parent repository's AGENTS.md or an undeclared sibling skill to supply essential operating instructions after deployment.
+In particular, PR-producing skills must carry the required template and contribution-guide checks in their own deployed content or in a sibling they declare under `dependencies` (in `con/skills`, `con-skill-conventions`).
 
 Specify how untrusted task inputs are handled when relevant.
 Do not grant permissions, infer approval to post/publish, or expand a task's scope merely because the skill was invoked.
@@ -49,7 +49,8 @@ Use the repository's existing checks.
 In `con/skills`, run:
 
 ```console
-tox -e validate,apm,reuse,security-static,security-deps
+tox -e validate,apm,security-static,security-deps
+pre-commit run --all-files
 ```
 
 The package check must install each skill as its own package into a disposable consumer, verify all selected skills and their declared dependencies, bundled resources, and the versions recorded in the lock, restore a fresh disposable consumer from the same manifest/lock with `apm install --frozen`, and run `apm audit --ci`.
@@ -71,7 +72,8 @@ Follow repository commit and PR conventions; open a PR only when authorized.
 Keep source content changes in the dedicated repository.
 Do not claim a branch is available from `con/skills` until it exists there; an unmerged fork is a separately identified source.
 
-A merged version bump is the release: consumers pin a commit, and APM reads the skill's `apm.yml` there. No tag is needed.
+A merged version bump is the release: consumers pin a commit, and APM reads the skill's `apm.yml` there.
+No tag is needed.
 
 After publication, downstream adoption changes the requested APM source/ref and generated lock.
 Use the consumer's pinned APM environment, explicit target and skill selection, ignored deployment paths, setup task, AGENTS.md note, and fresh-checkout validation.
@@ -84,6 +86,7 @@ Before drafting/updating a PR body or presenting push/create commands:
 - Find the first template in `.github/PULL_REQUEST_TEMPLATE.md`, `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/*.md`, `docs/PULL_REQUEST_TEMPLATE.md`, or root `PULL_REQUEST_TEMPLATE.md`; also check `.gitea/`, `.forgejo/`, or GitLab's `.gitlab/merge_request_templates/` as applicable.
   Choose a matching template or ask if ambiguous.
 - Preserve template headings and prose, replace instructional comments, fill every section (use explicit N/A where needed), and tick only completed checklist items.
-- Read root/docs `CONTRIBUTING.md`, `.rst`, or extensionless variants, `.github/CONTRIBUTING.md`, `DEVELOPMENT.md`, `HACKING.md`, `docs/development/`, and linked guides. Follow branch/commit, changelog, issue-first, sign-off, and formatting requirements.
+- Read root/docs `CONTRIBUTING.md`, `.rst`, or extensionless variants, `.github/CONTRIBUTING.md`, `DEVELOPMENT.md`, `HACKING.md`, `docs/development/`, and linked guides.
+  Follow branch/commit, changelog, issue-first, sign-off, and formatting requirements.
 - Report the template/guide found (or absence), requirements followed, and manual steps such as enabling maintainer edits.
   Preserve existing review dialogue; publishing requires the applicable authorization.

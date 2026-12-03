@@ -8,14 +8,15 @@ A collection of [Claude Code Agent Skills](https://agentskills.io/) for software
 |-------|-------------|
 | [analyze-duplicates](skills/analyze-duplicates/) | Detect code and documentation duplication using jscpd, generate a Markdown report with collapsible `<details>` sections (suitable for GitHub/Gitea issues), and propose a mediation plan with refactoring strategies. |
 | [author-apm-skills](skills/author-apm-skills/) | Create and maintain portable skills for APM distribution. |
-| [bisect-and-patch-git-annex](skills/bisect-and-patch-git-annex/) | Bisect git-annex regressions using [con/tinuous](https://github.com/con/tinuous/) CI logs, create reproducers, generate fix patches, and submit Red/Green PRs to datalad/git-annex. |
+| [bisect-and-patch-git-annex](skills/bisect-and-patch-git-annex/) | Bisect a git-annex regression from [con/tinuous](https://github.com/con/tinuous/) CI logs, write a reproducer, and prepare a Red/Green fix PR to `datalad/git-annex`. |
 | [bot-pr-sweep](skills/bot-pr-sweep/) | Sweep repositories for open `dependabot[bot]` and `pre-commit-ci[bot]` pull requests, verify authors by account ID, gate on complete and passing CI with a tested stdlib script, squash-merge the green ones guarded by the head SHA (optionally approving the ones branch protection holds back), assign the maintainer, and report the rest. |
 | [code-quality-report-conventions](skills/code-quality-report-conventions/) | Shared report conventions read by the `review-*` skills (report location, provenance stamp, evidence rules, security-sensitive findings, re-review, confidence/status labels). Not invoked directly; APM installs it with them. |
-| [credit-contributions](skills/credit-contributions/) | Annotate a paper with [CRediT](https://credit.niso.org/) author contributions: keep them in a `.tributors.credit.yaml` overlay (compatible with con/tributors), render the "Author Contributions" section in LaTeX or Markdown, emit JATS XML, and render the `\author{}` byline with affiliations. |
+| [con-skill-conventions](skills/con-skill-conventions/) | Shared run-time conventions read by other skills: respect the target project's own configuration, settings, and contribution rules over a skill's defaults. Not invoked directly; APM installs it with them. |
+| [credit-contributions](skills/credit-contributions/) | Annotate a paper or other work with [CRediT](https://credit.niso.org/) contributor roles: keep them in a `.tributors.credit.yaml` overlay (compatible with [con/tributors](https://github.com/con/tributors)), and render the "Author Contributions" section (LaTeX or Markdown), JATS XML for publisher metadata, and the LaTeX `\author{}` byline with affiliations. |
 | [github-project-status](skills/github-project-status/) | Assess whether a GitHub project is healthy, in maintenance mode, stagnant, or abandoned. Checks commits, releases, issues, PRs, forks, and package registries to produce a structured status report. |
 | [install-apm-skills](skills/install-apm-skills/) | Install and update pinned reusable skills with metadata-only consumer setup. |
 | [issue-triage](skills/issue-triage/) | Triage open GitHub issues by cross-referencing the codebase and git history. Detects duplicates, drafts proposed comments, and serves results in a local web dashboard. Includes Python helper scripts for gathering and serving data. |
-| [make-scriv-changelog](skills/make-scriv-changelog/) | Create a [scriv](https://scriv.readthedocs.io/) changelog fragment in `changelog.d/` following the project's conventions. |
+| [make-scriv-changelog](skills/make-scriv-changelog/) | Add a [scriv](https://scriv.readthedocs.io/) changelog fragment to `changelog.d/`, following the project's conventions. |
 | [pr-feedback-review](skills/pr-feedback-review/) | Load a PR's review feedback (human + bot), classify each comment by type and actionability, and recommend what to address vs dismiss — with draft code changes and responses. Works from a local repo or a PR URL. |
 | [pr-review-update](skills/pr-review-update/) | Scan an [improveit-dashboard](https://github.com/yarikoptic/improveit-dashboard) for PRs awaiting your response, assess confidence, auto-rebase codespell PRs, and produce copy-paste-ready push commands. |
 | [review-human-prose](skills/review-human-prose/) | Revise prose that is difficult to follow or needs a requested clarity review; make actors, actions, and connections explicit while preserving meaning. |
@@ -28,8 +29,8 @@ A collection of [Claude Code Agent Skills](https://agentskills.io/) for software
 | [setup-git-bug](skills/setup-git-bug/) | Set up [git-bug](https://github.com/git-bug/git-bug) distributed issue tracking: configure GitHub bridge, sync issues, push `refs/bugs/*`, and document the workflow in DEVELOPMENT.md / CLAUDE.md. |
 | [setup-intuit-auto](skills/setup-intuit-auto/) | Set up automated releases with [intuit/auto](https://intuit.github.io/auto/): `.autorc`, GitHub Actions release workflow, GitHub labels (optional prefix to avoid dependabot clashes), CHANGELOG transition, and release docs for Python/PyPI, JS/npm, or pure GitHub releases. |
 | [setup-reuse-compliance](skills/setup-reuse-compliance/) | Set up [REUSE](https://reuse.software/) licensing compliance in a project: `LICENSES/`, `REUSE.toml`, SPDX headers, and integration with tox / pre-commit / Makefile / GitHub Actions. Handles BIDS dataset data-vs-code separation, [DUO](https://github.com/EBISPOT/DUO) data-use ontology codes, and DEP-3 patch tagging for vendoring repos. |
-| [skill-security-review](skills/skill-security-review/) | Security audit of a skill directory: reads `SKILL.md` and bundled scripts, and checks for prompt-injection vectors, capability mismatch, dangerous permissions, exfiltration patterns, and unsafe subprocess use. Emits a structured report. |
-| [suggest-skill-fixes](skills/suggest-skill-fixes/) | Shared, optional procedure that other skills read at the end of a run: when the run showed the skill falling short, report suggested fixes to it, and in an attended run of a skill installed from `con/skills`, ask before preparing a pull request there. Not invoked directly; install alongside the skills that use it. |
+| [skill-security-review](skills/skill-security-review/) | Audit a skill directory (`SKILL.md` and bundled scripts) for prompt injection, capability mismatch, dangerous permissions, exfiltration patterns, and unsafe subprocess use, and emit a structured report. |
+| [suggest-skill-fixes](skills/suggest-skill-fixes/) | Shared, optional procedure that other skills read at the end of a run: when the run showed the skill falling short, report suggested fixes to it, and in an attended run of a skill whose source repository is known (`con/skills` or any other), ask before preparing a pull request there. Not invoked directly; install alongside the skills that use it. |
 | [tinuous-analyzer](skills/tinuous-analyzer/) | Analyze CI log collections gathered by [con/tinuous](https://github.com/con/tinuous/) to pinpoint when a test started failing, diff environment/dependency changes between passing and failing runs, and recommend investigation steps. |
 
 ## Getting started
@@ -56,6 +57,7 @@ The installer uses APM to select and install skills, record their commit and con
 Projects track `apm.yml`, `apm.lock.yaml`, and setup instructions—not the installed skills themselves.
 It also supports other APM-compatible sources and user-level installations.
 For configuration options, see each skill’s `SKILL.md` (for example, [pr-review-update](skills/pr-review-update/SKILL.md#configuration) and [pr-feedback-review](skills/pr-feedback-review/SKILL.md#configuration)); supply values in your request rather than editing installed copies.
+To customize a skill for every run, add a section named after it (for example `## setup-codespell`) to your own agent instruction file (for example `~/.claude/CLAUDE.md`, or `CLAUDE.local.md` in a project); skills that follow [con-skill-conventions](skills/con-skill-conventions/conventions.md) treat it as overriding their defaults.
 
 ## Claude Code plugins
 
@@ -108,22 +110,24 @@ codex plugin add con-code-quality@con-skills
 Codex does not install a plugin's `dependencies`, so add `con-common` yourself with `con-code-quality` or `con-project-setup`.
 Mention a skill with `$` and its listed name, for example `$con-code-quality:review-repo-code-quality`.
 Codex ignores the Claude Code frontmatter fields `allowed-tools` and `user-invocable`: its sandbox and approval settings decide what a skill may run, and helper skills such as `code-quality-report-conventions` appear in its skill list.
-The skills were written for Claude Code, so a step that names a Claude Code tool, such as `AskUserQuestion`, may need a nudge. `issue-triage` keeps its state under `.git/`, which Codex's sandbox keeps read-only.
+The skills were written for Claude Code, so a step that names a Claude Code tool, such as `AskUserQuestion`, may need a nudge.
+`issue-triage` keeps its state under `.git/`, which Codex's sandbox keeps read-only.
 
 ## Development
 
 Skill sources live in `skills/<name>/`, each with its own `apm.yml`.
 Versioning is described in [`AGENTS.md`](AGENTS.md#skill-versions).
 See [author-apm-skills](skills/author-apm-skills/SKILL.md) for authoring and validation guidance.
-Run `tox -e validate,apm,reuse,security-static,security-deps` before submitting changes (environment requirements are in `tox.ini`).
-`pre-commit install` adds the [REUSE](https://reuse.software/) licensing check and the check that each `apm.yml` `license` matches it as commit hooks.
+Run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --all-files` before submitting changes (environment requirements are in `tox.ini`).
+`pre-commit install` adds the [REUSE](https://reuse.software/) licensing check, the check that each `apm.yml` `license` matches it, and [md-lines](https://github.com/CodyCBakerPhD/md-lines-pre-commit), which puts each Markdown sentence on its own line, as commit hooks.
 CI checks skill structure, package restoration, licensing, and security; passing checks do not guarantee safety.
 
 ## Repo-wide conventions
 
-See [`AGENTS.md`](AGENTS.md) (alias `CLAUDE.md`) for cross-cutting rules that apply to every skill in this collection — most notably the rule that any skill preparing a pull request must respect the upstream project's `PULL_REQUEST_TEMPLATE.md` and `CONTRIBUTING.md`.
+See [`AGENTS.md`](AGENTS.md) (alias `CLAUDE.md`) for cross-cutting rules for authoring or modifying skills in this collection, and [`con-skill-conventions`](skills/con-skill-conventions/conventions.md) for the rules skills follow when they run, such as respecting the target project's configuration, pull request template and contribution guide.
 
 ## License
 
-MIT; see [`LICENSE`](LICENSE). Per-file terms follow [REUSE](https://reuse.software/) (`REUSE.toml`, `LICENSES/`), and each skill's `apm.yml` declares its license and credits the skill's authors.
+MIT; see [`LICENSE`](LICENSE).
+Per-file terms follow [REUSE](https://reuse.software/) (`REUSE.toml`, `LICENSES/`), and each skill's `apm.yml` declares its license and credits the skill's authors.
 Material quoted from other sources, such as the CRediT role definitions abridged in [credit-contributions](skills/credit-contributions/CREDIT_ROLES.md), keeps its source's terms.
