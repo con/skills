@@ -1,9 +1,7 @@
 # /issue-triage — Claude Code Skill
 
-Triage open GitHub issues by cross-referencing them against your codebase and
-git history.  Claude analyzes each issue to determine whether it's likely
-resolved, still open, stale, or needs investigation, then presents the results
-in a local web UI where you can review, comment, close, or skip each issue.
+Triage open GitHub issues by cross-referencing them against your codebase and git history.
+Claude analyzes each issue to determine whether it's likely resolved, still open, stale, or needs investigation, then presents the results in a local web UI where you can review, comment, close, or skip each issue.
 
 ## Prerequisites
 
@@ -86,7 +84,7 @@ Stored in `.git/triage/` (not committed):
 
 **No issues found**: Check `--repo` is correct and has open issues.
 
-**Server won't start**: Check if port 8765 is already in use. Use `--port`
-to pick a different one.
+**Server won't start**: Check if port 8765 is already in use.
+Use `--port` to pick a different one.
 
 **Stale data**: Delete `.git/triage/` and re-run to start fresh.
