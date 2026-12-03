@@ -218,8 +218,10 @@ The `ignore` array is `/analyze-duplicates`' safe-defaults list — keep the two
 
 ### Which percentage does `threshold` actually gate on?
 
-jscpd's console/JSON output reports **two different percentages**: "duplicated lines %" and "duplicated tokens %" — they usually differ (e.g.
-1.74% vs 1.98% on the same scan). The config's `threshold` field compares against the **duplicated lines** percentage (`statistics.total.percentage` in the JSON report, not `percentageTokens`). Verified against jscpd 5.4.0: a scan at 9.3% duplicated lines / 27.4% duplicated tokens fails `threshold: 9` (exit 1, `ERROR: jscpd found too many duplicates (9.3%) over threshold (9.0%)`) but passes `threshold: 10` and even `threshold: 20`, via `.jscpd.json` and `--threshold` alike. Read the lines percentage, not just whichever number is more prominent in the console table, or you can ship a CI job that fails on day one for the wrong reason (exactly what this section is trying to prevent).
+jscpd's console/JSON output reports **two different percentages**: "duplicated lines %" and "duplicated tokens %" — they usually differ (e.g. 1.74% vs 1.98% on the same scan).
+The config's `threshold` field compares against the **duplicated lines** percentage (`statistics.total.percentage` in the JSON report, not `percentageTokens`).
+Verified against jscpd 5.4.0: a scan at 9.3% duplicated lines / 27.4% duplicated tokens fails `threshold: 9` (exit 1, `ERROR: jscpd found too many duplicates (9.3%) over threshold (9.0%)`) but passes `threshold: 10` and even `threshold: 20`, via `.jscpd.json` and `--threshold` alike.
+Read the lines percentage, not just whichever number is more prominent in the console table, or you can ship a CI job that fails on day one for the wrong reason (exactly what this section is trying to prevent).
 
 ### Choosing the initial threshold (important — do not default to 0 blindly)
 

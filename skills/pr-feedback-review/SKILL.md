@@ -20,8 +20,9 @@ Adjust for your setup by editing this section:
 - **SCAN_DIRS**: `~/proj` — comma-separated parent directories to scan for git repos
 - **GITHUB_USER**: `$(git config github.user || git config user.email | cut -d@ -f1)` — your GitHub username; edit this section to hardcode if auto-detection is wrong
 - **MAX_SCAN_DEPTH**: `3` — how deep to recurse when scanning for repos
-- **AI_COMPANION_TOKEN_FILE**: `~/.claude/gh-token` — path to a shell-sourceable file that exports `GH_TOKEN` for an AI companion GitHub account (e.g.
-  `yarikoptic-gitmate`). When present, reply scripts use this token so responses are posted from the companion account rather than the user's personal account. The file should contain `export GH_TOKEN=github_pat_...`.
+- **AI_COMPANION_TOKEN_FILE**: `~/.claude/gh-token` — path to a shell-sourceable file that exports `GH_TOKEN` for an AI companion GitHub account (e.g. `yarikoptic-gitmate`).
+  When present, reply scripts use this token so responses are posted from the companion account rather than the user's personal account.
+  The file should contain `export GH_TOKEN=github_pat_...`.
   Set to empty string to disable and post as yourself.
 
 Before preparing replies, confirm the configured account with `gh api user --jq .login`.
