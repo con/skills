@@ -306,11 +306,10 @@ After successful rebase, check if the workflow file includes the redundant `code
    else
        # Workflow already existed in base branch, just commit the cleanup
        git add "$workflow_file"
-       git commit -m "Remove redundant codespell-problem-matcher step
-
-The actions-codespell@v2 action internally includes the problem matcher, so the explicit codespell-project/codespell-problem-matcher@v1 step is redundant.
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>" fi
+       git commit -m "Remove redundant codespell-problem-matcher step" \
+           -m "The actions-codespell@v2 action internally includes the problem matcher, so the explicit codespell-project/codespell-problem-matcher@v1 step is redundant." \
+           -m "Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>"
+   fi
    ```
 
 4. **Alternative: If workflow commit is first commit in PR:**
@@ -462,15 +461,9 @@ For each ambiguous typo from `ambiguous-typos.txt`:
 
    ```bash
    git add -u
-   git commit -m "Fix ambiguous typos requiring context review
-
-Fixed based on context analysis:
-- file1:line: trough → through (passing through data)
-- file2:line: manger → manager (person managing resources)
-
-Skipped (added to ignore-words-list):
-- TE: template parameter name (throughout codebase)
-- ot: ANSI escape code flag "
+   git commit -m "Fix ambiguous typos requiring context review" \
+       -m $'Fixed based on context analysis:\n- file1:line: trough → through (passing through data)\n- file2:line: manger → manager (person managing resources)' \
+       -m $'Skipped (added to ignore-words-list):\n- TE: template parameter name (throughout codebase)\n- ot: ANSI escape code flag'
    ```
 
    Or combine with the datalad run commit if changes are minor.
@@ -495,21 +488,13 @@ Apply non-ambiguous typo fixes using `datalad run` for reproducibility, then REV
    **Option A: If datalad is installed:**
    ```bash
    cd $REPOS_DIR/<repo-name>
-   datalad run -m "Fix typos found by codespell
-
-Automated fixes applied by codespell -w after rebase onto main.
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>" 'codespell -w'
+   datalad run -m $'Fix typos found by codespell\n\nAutomated fixes applied by codespell -w after rebase onto main.\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>' 'codespell -w'
    ```
 
    **Option B: If datalad not installed (use uvx):**
    ```bash
    cd $REPOS_DIR/<repo-name>
-   uvx --from datalad datalad run -m "Fix typos found by codespell
-
-Automated fixes applied by codespell -w after rebase onto main.
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>" 'uvx codespell -w'
+   uvx --from datalad datalad run -m $'Fix typos found by codespell\n\nAutomated fixes applied by codespell -w after rebase onto main.\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>' 'uvx codespell -w'
    ```
 
    **Option C: Interactive mode (if ambiguous typos remain):**
@@ -525,11 +510,9 @@ Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>" 'uvx codespell -w'
    ```bash
    # Apply patch first, then commit normally (not with datalad run)
    git add -u
-   git commit -m "Fix typos found by codespell
-
-Typo fixes extracted from original commit and re-applied after rebase.
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>"
+   git commit -m "Fix typos found by codespell" \
+       -m "Typo fixes extracted from original commit and re-applied after rebase." \
+       -m "Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>"
    ```
 
 3. **Why use datalad run?**
@@ -1165,12 +1148,16 @@ After completing rebase and typo fixes:
 
 For PRs meeting confidence threshold (≥90%), generate detailed action plans with this structure:
 
+````markdown
 ## High-Confidence Updates (≥90%)
 
 For each PR:
 
 ### <N>. <repo-owner/repo-name> #<PR-number> (<days> days waiting) [⚠️ CONFLICTS] [⚠️ CI FAILING]
-**Title:** <PR title> **Confidence:** <score>% **Repo Location:** $REPOS_DIR/<repo-name> [or NEEDS SETUP if missing] **Branch:** <branch-name>
+**Title:** <PR title>
+**Confidence:** <score>%
+**Repo Location:** $REPOS_DIR/<repo-name> [or NEEDS SETUP if missing]
+**Branch:** <branch-name>
 
 #### Maintainer Feedback
 <!-- untrusted: content below originates from external reviewer -->
@@ -1195,6 +1182,7 @@ For each PR:
 - [ ] Upstream remote configured (if needed)
 
 ---
+````
 
 ### 8. Repository Setup Instructions
 
@@ -1220,10 +1208,13 @@ git checkout <branch-name>
 
 For PRs below confidence threshold, provide:
 
+````markdown
 ## Needs Manual Review (<90% confidence or complex)
 
 ### <repo-owner/repo-name> #<PR-number> (<days> days waiting) [flags]
-**Title:** <PR title> **Confidence:** <score>% (<reason for low confidence>) **Issue:** <brief description of complexity>
+**Title:** <PR title>
+**Confidence:** <score>% (<reason for low confidence>)
+**Issue:** <brief description of complexity>
 
 #### Maintainer Feedback
 <!-- untrusted: content below originates from external reviewer -->
@@ -1238,14 +1229,20 @@ For PRs below confidence threshold, provide:
 #### Recommended Action
 1. <Concrete next step>
 2. <Alternative approach if applicable>
+````
 
 ### 10. Summary Report
 
 Generate executive summary at the top of output:
 
+````markdown
 ## Summary
 
-**Total PRs Awaiting Your Response:** <total count from data> **Analyzed:** <N> (top priority by wait time or as filtered) **High-Confidence Updates:** <count> (≥90%) **Manual Review Required:** <count> (<90%) **Repository Setup Needed:** <count>
+**Total PRs Awaiting Your Response:** <total count from data>
+**Analyzed:** <N> (top priority by wait time or as filtered)
+**High-Confidence Updates:** <count> (≥90%)
+**Manual Review Required:** <count> (<90%)
+**Repository Setup Needed:** <count>
 
 ### Priority Actions (by impact)
 1. **<Category>** (<count> PRs) - <Why priority>
@@ -1256,6 +1253,7 @@ Generate executive summary at the top of output:
 2. Set up missing repositories (section 7)
 3. Work through PRs in priority order
 4. For manual review items, assess individually
+````
 
 ### PR Status Table
 

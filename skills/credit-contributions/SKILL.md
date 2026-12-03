@@ -238,8 +238,9 @@ Two integration patterns are acceptable:
 - **Inline** — paste the rendered prose directly into `main.tex`.
   Simple, no build-time dependency.
   Re-run the renderer and replace the block when the YAML changes.
-- **Built** — write the renderer output to a file (e.g.
-  `author-contributions.tex`) and `\input{}` it from `main.tex`. Wire the render call into `Makefile` so it stays in sync. Prefer this pattern when the project already has a `Makefile`.
+- **Built** — write the renderer output to a file (e.g. `author-contributions.tex`) and `\input{}` it from `main.tex`.
+  Wire the render call into `Makefile` so it stays in sync.
+  Prefer this pattern when the project already has a `Makefile`.
 
 ### Step 7 — Emit JATS XML (when relevant)
 

@@ -31,13 +31,8 @@ Keep operational instructions self-contained in each skill; this convention prov
 
 ### Line breaks in Markdown
 
-Write Markdown prose in this repository's files one sentence per line, with no hard wraps inside a sentence.
-A diff then shows which sentence changed, and rewording one sentence does not reflow the rest of its paragraph.
-The `md-lines` pre-commit hook does this for you, and CI fails when a file needs it.
-
-Markdown a skill writes elsewhere follows that place's style.
-In another repository's files, match its existing wrapping.
-In PR bodies, issues and comments, write each paragraph as one line: GitHub renders a single newline there as a line break.
+Write Markdown in this repository one sentence per line; the `md-lines` pre-commit hook fixes most of it.
+In PR bodies and comments, write one line per paragraph.
 
 ### Skill versions
 
@@ -64,7 +59,8 @@ Each `apm.yml` also carries, after `version` (`ci/validate_skills.py` E010 check
 - `license`: an SPDX expression naming every license the skill's files carry as REUSE resolves them (`REUSE.toml`, SPDX headers): `MIT`, the collection's license, plus the terms of any third-party material it quotes (`credit-contributions` is `MIT AND CC-BY-4.0` for NISO's CRediT text).
   APM reads only this string, so `ci/check_reuse.py` (`tox -e reuse`, also a pre-commit hook) fails when it and REUSE disagree.
   Annotate a new file with other terms in `REUSE.toml` and add its license text under `LICENSES/`.
-- `type: skill`: states explicitly that the package is a skill. apm-cli 0.31 validates it but routes by the package's structure, which gives the same result; the field keeps the intent visible to any later tool or distribution mechanism that reads it.
+- `type: skill`: states explicitly that the package is a skill.
+  apm-cli 0.31 validates it but routes by the package's structure, which gives the same result; the field keeps the intent visible to any later tool or distribution mechanism that reads it.
 - `dependencies` (only when needed): sibling skills this skill's procedure runs or requires, as `apm: [{path: ../<skill>}]`.
   APM installs them with the skill, so a consumer needs no separate selection for them.
   Declare a sibling the procedure names as its normal path even if it has a fallback; leave out one that is optional by design, such as `suggest-skill-fixes`, so installing it stays the consumer's choice.
@@ -83,4 +79,4 @@ Move a pin by editing the SHA, not with `apm update`, and do not use a semver `r
 A consumer still on the repository-root form (`git: con/skills` with `skills: [...]`) replaces it with one subdirectory dependency per skill on its next pin move.
 Use `author-apm-skills` for APM authoring and maintenance, and `install-apm-skills` for metadata-only consumer setup.
 Keep generated copies out of consumer Git history.
-Run `tox -e validate,apm,reuse,security-static,security-deps`.
+Run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --all-files`.
