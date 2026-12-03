@@ -88,7 +88,9 @@ Every skill in `skills/` belongs to exactly one plugin, listed there as `./skill
 Plugin names start with `con-`, which E012 also checks: a plugin's name becomes the namespace of its skills (`/con-code-quality:review-repo-code-quality`), and a generic name would share that namespace with other marketplaces' plugins.
 A plugin whose skills depend on a skill in another plugin (their `apm.yml` `dependencies`) lists that plugin under its own `dependencies`, as `con-code-quality` and `con-project-setup` do with `con-common`; E012 checks this too.
 A plugin's `license` names exactly the licenses its skills' `apm.yml` files declare (`ci/check_reuse.py` checks it).
-Each plugin's `source` is the repository root, so an installed plugin holds the whole repository and relative paths into sibling skills (`../<skill>/...`) still resolve.
+Each entry is its plugin's whole manifest and says `"strict": false`, which E012 also checks: without it, claude.ai rejects a plugin that has no `plugin.json`.
+Each plugin's `source` is the repository root.
+In Claude Code an installed plugin then holds the whole repository, so relative paths into sibling skills (`../<skill>/...`) resolve; claude.ai installs only the plugin's own skills, so there such a path reaches only a skill in the same plugin.
 Plugins declare no `version`: Claude Code versions them by commit, so every merge is a new plugin version without a bump.
 Codex (0.172.0) installs from the same file.
 Add no plugin manifest at the repository root (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`): Codex would use it for every plugin and refuse each install on the name mismatch.

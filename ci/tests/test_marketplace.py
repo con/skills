@@ -27,8 +27,9 @@ class MarketplaceTests(unittest.TestCase):
 
     def test_valid(self):
         self.assertEqual(self.check([
-            {'name': 'con-one', 'skills': ['./skills/a']},
-            {'name': 'con-two', 'skills': ['./skills/b'], 'dependencies': ['con-one', 'x@other']},
+            {'name': 'con-one', 'strict': False, 'skills': ['./skills/a']},
+            {'name': 'con-two', 'strict': False, 'skills': ['./skills/b'],
+             'dependencies': ['con-one', 'x@other']},
         ]), [])
 
     def test_invalid(self):
@@ -49,19 +50,22 @@ class MarketplaceTests(unittest.TestCase):
             ([{'name': 'one', 'skills': both, 'dependencies': ['one']}], "depends on 'one'"),
             ([{'name': ['one'], 'skills': both}], 'string name'),
             ([{'name': 'one', 'skills': both}], "must start with 'con-'"),
+            ([{'name': 'con-one', 'skills': both}], '"strict": false'),
+            ([{'name': 'con-one', 'strict': True, 'skills': both}], '"strict": false'),
+            ([{'name': 'con-one', 'strict': 'false', 'skills': both}], '"strict": false'),
         ):
             with self.subTest(plugins=plugins):
                 errors = self.check(plugins)
                 self.assertTrue(any(message in e for e in errors), errors)
 
     def test_apm_dependencies_across_plugins(self):
-        split = [{'name': 'con-one', 'skills': ['./skills/a']},
-                 {'name': 'con-two', 'skills': ['./skills/b']}]
+        split = [{'name': 'con-one', 'strict': False, 'skills': ['./skills/a']},
+                 {'name': 'con-two', 'strict': False, 'skills': ['./skills/b']}]
         errors = self.check(split, depends={'b': ['a']})
         self.assertTrue(any("add 'con-one' to 'con-two'" in e for e in errors), errors)
         split[1]['dependencies'] = ['con-one']
         self.assertEqual(self.check(split, depends={'b': ['a']}), [])
-        together = [{'name': 'con-one', 'skills': ['./skills/a', './skills/b']}]
+        together = [{'name': 'con-one', 'strict': False, 'skills': ['./skills/a', './skills/b']}]
         self.assertEqual(self.check(together, depends={'b': ['a']}), [])
 
     def test_directory(self):

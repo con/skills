@@ -43,8 +43,10 @@ Every *.py bundled alongside a SKILL.md:
 The Claude Code plugin marketplace (``.claude-plugin/marketplace.json``),
 checked when no skill directories are given:
   E012  The file exists; plugin names are unique strings starting with
-        ``con-``; each plugin lists skills as ``./skills/<name>`` of
-        published skills; every published skill is in exactly one plugin;
+        ``con-``; each plugin has ``"strict": false`` (claude.ai rejects an
+        entry without it when there is no plugin.json); each plugin lists
+        skills as ``./skills/<name>`` of published skills; every published
+        skill is in exactly one plugin;
         ``dependencies`` name other plugins of this marketplace, among them
         every plugin holding a skill that one of its skills' ``apm.yml``
         depends on
@@ -397,6 +399,9 @@ def check_marketplace(repo_root: Path) -> Result:
         name = plugin["name"]
         if not name.startswith("con-"):
             result.error("E012", path, f"plugin name {name!r} must start with 'con-'")
+        if plugin.get("strict") is not False:
+            result.error("E012", path, f"plugin {name!r} needs \"strict\": false: with no "
+                         "plugin.json, claude.ai accepts a plugin only when its entry is the manifest")
         if not all(isinstance(plugin.get(key, []), list) for key in ("skills", "dependencies")):
             result.error("E012", path, f"plugin {name!r}: give 'skills' and 'dependencies' as lists")
             continue
