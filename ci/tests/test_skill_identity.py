@@ -17,6 +17,11 @@ class IdentityTests(unittest.TestCase):
             published.parent.mkdir(parents=True)
             published.write_text('---\nname: published\ndescription: Example.\n---\n')
             self.assertEqual(check_collection_layout(root).errors, [])
+            (root / 'README.md').write_text('| [published](skills/published/) | Example. |\n')
+            self.assertEqual(check_collection_layout(root).errors, [])
+            (root / 'README.md').write_text('See [published](skills/published/SKILL.md).\n')
+            self.assertIn('E013', check_collection_layout(root).errors[0])
+            (root / 'README.md').unlink()
 
             misplaced = root / 'new-skill' / 'SKILL.md'
             misplaced.parent.mkdir()
