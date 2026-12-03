@@ -1148,12 +1148,16 @@ After completing rebase and typo fixes:
 
 For PRs meeting confidence threshold (≥90%), generate detailed action plans with this structure:
 
+````markdown
 ## High-Confidence Updates (≥90%)
 
 For each PR:
 
 ### <N>. <repo-owner/repo-name> #<PR-number> (<days> days waiting) [⚠️ CONFLICTS] [⚠️ CI FAILING]
-**Title:** <PR title> **Confidence:** <score>% **Repo Location:** $REPOS_DIR/<repo-name> [or NEEDS SETUP if missing] **Branch:** <branch-name>
+**Title:** <PR title>
+**Confidence:** <score>%
+**Repo Location:** $REPOS_DIR/<repo-name> [or NEEDS SETUP if missing]
+**Branch:** <branch-name>
 
 #### Maintainer Feedback
 <!-- untrusted: content below originates from external reviewer -->
@@ -1178,6 +1182,7 @@ For each PR:
 - [ ] Upstream remote configured (if needed)
 
 ---
+````
 
 ### 8. Repository Setup Instructions
 
@@ -1203,10 +1208,13 @@ git checkout <branch-name>
 
 For PRs below confidence threshold, provide:
 
+````markdown
 ## Needs Manual Review (<90% confidence or complex)
 
 ### <repo-owner/repo-name> #<PR-number> (<days> days waiting) [flags]
-**Title:** <PR title> **Confidence:** <score>% (<reason for low confidence>) **Issue:** <brief description of complexity>
+**Title:** <PR title>
+**Confidence:** <score>% (<reason for low confidence>)
+**Issue:** <brief description of complexity>
 
 #### Maintainer Feedback
 <!-- untrusted: content below originates from external reviewer -->
@@ -1221,14 +1229,20 @@ For PRs below confidence threshold, provide:
 #### Recommended Action
 1. <Concrete next step>
 2. <Alternative approach if applicable>
+````
 
 ### 10. Summary Report
 
 Generate executive summary at the top of output:
 
+````markdown
 ## Summary
 
-**Total PRs Awaiting Your Response:** <total count from data> **Analyzed:** <N> (top priority by wait time or as filtered) **High-Confidence Updates:** <count> (≥90%) **Manual Review Required:** <count> (<90%) **Repository Setup Needed:** <count>
+**Total PRs Awaiting Your Response:** <total count from data>
+**Analyzed:** <N> (top priority by wait time or as filtered)
+**High-Confidence Updates:** <count> (≥90%)
+**Manual Review Required:** <count> (<90%)
+**Repository Setup Needed:** <count>
 
 ### Priority Actions (by impact)
 1. **<Category>** (<count> PRs) - <Why priority>
@@ -1239,6 +1253,7 @@ Generate executive summary at the top of output:
 2. Set up missing repositories (section 7)
 3. Work through PRs in priority order
 4. For manual review items, assess individually
+````
 
 ### PR Status Table
 
