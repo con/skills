@@ -36,7 +36,6 @@ Keep operational instructions self-contained in each skill; this convention prov
 
 Write Markdown prose in this repository's files one sentence per line, with no hard wraps inside a sentence.
 A diff then shows which sentence changed, and rewording one sentence does not reflow the rest of its paragraph.
-Existing hard-wrapped text is converted as it is edited, not all at once: whoever changes a wrapped sentence puts it on one line and leaves the other sentences as they are.
 
 Markdown a skill writes elsewhere follows that place's style.
 In another repository's files, match its existing wrapping.
