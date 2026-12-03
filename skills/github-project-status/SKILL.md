@@ -23,7 +23,8 @@ Accept GitHub project references in these formats:
 - Full URL: `https://github.com/owner/repo`
 - Short form: `owner/repo`
 - Organization URL: `https://github.com/org` (analyze main repos)
-- **No argument given**: Run `git remote -v` in the current directory and identify the upstream repository. Use the first match from this priority order:
+- **No argument given**: Run `git remote -v` in the current directory and identify the upstream repository.
+  Use the first match from this priority order:
   1. Remote named `upstream`
   2. Remote named `origin`
   3. First remote with a GitHub URL
@@ -80,8 +81,7 @@ Check `https://github.com/{owner}/{repo}/network/members` if accessible.
 
 ### 7. Check Package Registry (if applicable)
 
-For Python projects: WebFetch `https://pypi.org/project/{package}/`
-For Node.js: WebFetch `https://www.npmjs.com/package/{package}`
+For Python projects: WebFetch `https://pypi.org/project/{package}/` For Node.js: WebFetch `https://www.npmjs.com/package/{package}`
 
 ## Health Assessment Criteria
 

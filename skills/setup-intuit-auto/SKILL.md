@@ -7,9 +7,7 @@ user-invocable: true
 
 # Set Up intuit/auto for Automated Releases
 
-Set up [intuit/auto](https://intuit.github.io/auto/) release automation in a project:
-create the `.autorc` config, GitHub Actions release workflow, GitHub labels, CHANGELOG
-transition, and release-process documentation.
+Set up [intuit/auto](https://intuit.github.io/auto/) release automation in a project: create the `.autorc` config, GitHub Actions release workflow, GitHub labels, CHANGELOG transition, and release-process documentation.
 
 ## When to Use
 
@@ -45,8 +43,7 @@ ls .github/workflows/release.yml .github/workflows/auto-release.yml 2>/dev/null
 grep -r "intuit/auto\|auto shipit\|auto version" .github/workflows/ 2>/dev/null | head -5
 ```
 
-If auto is already configured, review the existing setup and offer to update it rather than
-replace it wholesale.
+If auto is already configured, review the existing setup and offer to update it rather than replace it wholesale.
 
 ### Detect Project Type
 
@@ -81,21 +78,20 @@ Ask the following questions (or infer from context if clear):
 
 ### 1.1 Label Prefix
 
-The standard auto labels (`major`, `minor`, `patch`) conflict with Dependabot's PR labels
-of the same name — Dependabot adds `major`/`minor`/`patch` labels to its own PRs,
-which would trigger accidental auto releases.
+The standard auto labels (`major`, `minor`, `patch`) conflict with Dependabot's PR labels of the same name — Dependabot adds `major`/`minor`/`patch` labels to its own PRs, which would trigger accidental auto releases.
 
 Offer choices:
-- **`release-` prefix** (recommended): labels become `release-major`, `release-minor`,
-  `release-patch`, `release`. Avoids all Dependabot conflicts.
-- **No prefix**: standard labels `major`, `minor`, `patch`. Simpler but requires
-  disabling Dependabot labels or careful `onlyPublishWithReleaseLabel: true` config.
+- **`release-` prefix** (recommended): labels become `release-major`, `release-minor`, `release-patch`, `release`.
+  Avoids all Dependabot conflicts.
+- **No prefix**: standard labels `major`, `minor`, `patch`.
+  Simpler but requires disabling Dependabot labels or careful `onlyPublishWithReleaseLabel: true` config.
 - **Custom prefix**: e.g., `ver-`, `bump-`, etc.
 
 ### 1.2 PyPI Upload
 
 If `pyproject.toml` / `setup.py` exists:
-- Should the release workflow upload to PyPI? (yes/no)
+- Should the release workflow upload to PyPI?
+  (yes/no)
 - Does the project use `hatch-vcs` / `setuptools-scm` for versioning?
   (if so, version comes from git tags — auto creates them, no version-file edits needed)
 
@@ -105,21 +101,18 @@ Two options for the `GH_TOKEN` secret:
 - **Fine-grained PAT** (recommended): needs `contents: write`, `pull-requests: write`
 - **Classic PAT with `repo` scope**
 
-If using `protected-branch` plugin (branch protection rules): needs additional
-`workflow` scope and a second `PROTECTED_BRANCH_REVIEWER_TOKEN` with admin rights.
+If using `protected-branch` plugin (branch protection rules): needs additional `workflow` scope and a second `PROTECTED_BRANCH_REVIEWER_TOKEN` with admin rights.
 
 ### 1.4 Release Trigger Strategy
 
 There are two complementary controls for when a release fires:
 
-**`onlyPublishWithReleaseLabel`** (CLI flag, not in `.autorc`): when passed to `auto shipit`,
-a release is only cut when the merged PR explicitly carries the `release` label alongside a
-version-bump label. Without the flag, any PR with a version-bump label triggers a release.
-Keep this as a CLI flag rather than a `.autorc` setting so that `workflow_dispatch` can bypass
-it (dispatch always releases, regardless of PR labels).
+**`onlyPublishWithReleaseLabel`** (CLI flag, not in `.autorc`): when passed to `auto shipit`, a release is only cut when the merged PR explicitly carries the `release` label alongside a version-bump label.
+Without the flag, any PR with a version-bump label triggers a release.
+Keep this as a CLI flag rather than a `.autorc` setting so that `workflow_dispatch` can bypass it (dispatch always releases, regardless of PR labels).
 
-**`workflow_dispatch` trigger**: allows maintainers to manually trigger a release from the
-GitHub Actions UI without needing any PR label. Useful for ad-hoc releases and hotfixes.
+**`workflow_dispatch` trigger**: allows maintainers to manually trigger a release from the GitHub Actions UI without needing any PR label.
+Useful for ad-hoc releases and hotfixes.
 
 **Recommended pattern** (both together):
 - Push to base branch: call `auto shipit --only-publish-with-release-label`
@@ -264,11 +257,8 @@ This requires a `PROTECTED_BRANCH_REVIEWER_TOKEN` secret with admin rights.
 git describe --tags --abbrev=0 2>/dev/null | head -1
 ```
 
-**Always emit this field explicitly.** Omitting `noVersionPrefix` from `.autorc` is NOT
-equivalent to `false` — auto's default strips the `v` prefix, producing `0.14.0` instead
-of `v0.14.0`. If the project uses `v`-prefixed tags (the common case), set
-`"noVersionPrefix": false` explicitly so the intent is clear and cannot silently break
-if auto's default ever changes.
+**Always emit this field explicitly.** Omitting `noVersionPrefix` from `.autorc` is NOT equivalent to `false` — auto's default strips the `v` prefix, producing `0.14.0` instead of `v0.14.0`.
+If the project uses `v`-prefixed tags (the common case), set `"noVersionPrefix": false` explicitly so the intent is clear and cannot silently break if auto's default ever changes.
 
 ---
 
@@ -284,8 +274,8 @@ Find the latest stable v11.x release:
 gh release list --repo intuit/auto --limit 10
 ```
 
-Pin to a specific version, not `latest`, for reproducibility. Do not hardcode a version
-in this skill — find the current latest via the command above at time of setup.
+Pin to a specific version, not `latest`, for reproducibility.
+Do not hardcode a version in this skill — find the current latest via the command above at time of setup.
 
 ### 3.2 Workflow Template (Python/PyPI)
 
@@ -338,9 +328,8 @@ jobs:
           fi
 ```
 
-> **Note on `workflow_dispatch` and the `if` condition**: when triggered via dispatch,
-> `github.event.head_commit` is `null`, so both `contains()` calls evaluate to `false` and
-> the condition `!false && !false` = `true` — the job always runs. No special handling needed.
+> **Note on `workflow_dispatch` and the `if` condition**: when triggered via dispatch, `github.event.head_commit` is `null`, so both `contains()` calls evaluate to `false` and the condition `!false && !false` = `true` — the job always runs.
+> No special handling needed.
 
 ### 3.3 Workflow Template (JS/npm)
 
@@ -377,9 +366,8 @@ Check existing workflows for pinning conventions (SHA vs tag):
 grep 'uses:' .github/workflows/*.yml 2>/dev/null | head -10
 ```
 
-If existing workflows pin to full SHA (`actions/checkout@abc123...`), do the same for
-the release workflow. Copy the `actions/checkout` SHA from an existing workflow rather
-than resolving it fresh.
+If existing workflows pin to full SHA (`actions/checkout@abc123...`), do the same for the release workflow.
+Copy the `actions/checkout` SHA from an existing workflow rather than resolving it fresh.
 
 ---
 
@@ -401,7 +389,8 @@ intuit/auto generates changelog entries in its own emoji-based format:
 - Bob (@bob)
 ```
 
-This differs from the common "Keep a Changelog" format. Handle the transition:
+This differs from the common "Keep a Changelog" format.
+Handle the transition:
 
 ### 4.1 If No Existing CHANGELOG.md
 
@@ -424,15 +413,10 @@ Create a minimal placeholder:
 
 ```
 
-**Important: handle the `[Unreleased]` section.** auto does not read or consume a
-Keep-a-Changelog `## [Unreleased]` block — it will prepend its generated entry directly
-after the `# Changelog` title, leaving the old `[Unreleased]` block orphaned between the
-new auto entry and the previous versioned entries. Remove or close the `[Unreleased]`
-section before the first auto release:
+**Important: handle the `[Unreleased]` section.** auto does not read or consume a Keep-a-Changelog `## [Unreleased]` block — it will prepend its generated entry directly after the `# Changelog` title, leaving the old `[Unreleased]` block orphaned between the new auto entry and the previous versioned entries.
+Remove or close the `[Unreleased]` section before the first auto release:
 - If it is empty or trivial, delete it.
-- If it has valuable hand-written notes, move them into a pending PR description or
-  commit message (they will be picked up by auto's PR-metadata scanning), then delete
-  the block from CHANGELOG.md.
+- If it has valuable hand-written notes, move them into a pending PR description or commit message (they will be picked up by auto's PR-metadata scanning), then delete the block from CHANGELOG.md.
 
 ### 4.3 If Existing auto-format CHANGELOG.md
 
@@ -442,8 +426,7 @@ No changes needed — auto will prepend to the existing file.
 
 ## Step 5: Create/Update Release Documentation
 
-Add a "Release Process" section to `CONTRIBUTING.md` (create it if it doesn't exist)
-or `DEVELOPMENT.md` (whichever exists, or the more appropriate one).
+Add a "Release Process" section to `CONTRIBUTING.md` (create it if it doesn't exist) or `DEVELOPMENT.md` (whichever exists, or the more appropriate one).
 
 ### 5.1 Template for Release Documentation
 
@@ -565,13 +548,12 @@ python -m build && twine upload dist/*
 
 ## Step 6: Create GitHub Labels
 
-Create the labels defined in `.autorc` using `gh`. This requires the user's own GitHub
-authentication (do NOT use Claude's read-only token in any scripts).
+Create the labels defined in `.autorc` using `gh`.
+This requires the user's own GitHub authentication (do NOT use Claude's read-only token in any scripts).
 
 ### 6.1 Label Creation Script
 
-Write a helper script `.github/create-labels.sh` (or provide as a one-shot command block
-for the user to copy-paste):
+Write a helper script `.github/create-labels.sh` (or provide as a one-shot command block for the user to copy-paste):
 
 ```bash
 #!/bin/bash
@@ -689,25 +671,20 @@ After completing all steps, confirm with the user:
 
 ## Known Gotchas
 
-- **auto v11.x is the stable major version** as of 2026. Pin to a specific patch version
-  in the workflow (whatever `gh release list --repo intuit/auto --limit 5` shows as
-  latest stable at time of setup). Do not hardcode a version number in this skill —
-  it will go stale immediately and mislead future users.
-- **`fetch-depth: 0` is mandatory** in the checkout step — auto reads the full git
-  history to determine which PRs are included in the release.
-- **`token:` in checkout matters**: using `secrets.GH_TOKEN` (not `secrets.GITHUB_TOKEN`)
-  allows auto to push the CHANGELOG commit back to the protected branch. The built-in
-  `GITHUB_TOKEN` cannot trigger subsequent workflows, which breaks the release loop.
-- **GitHub Release body limit**: GitHub caps release notes at ~125 KB. If your
-  CHANGELOG grows very large, the release step will fail with a 422 error. See the
-  "CHANGELOG too large" recovery step in the release docs.
-- **Dependabot label conflicts**: Dependabot adds `major`, `minor`, `patch` labels to
-  its update PRs. Without a label prefix in `.autorc`, merging a Dependabot PR can
-  accidentally trigger a release. The `release-` prefix (or any other prefix) avoids this.
-- **`--only-publish-with-release-label` CLI flag** is a second safety net: even if a PR
-  has a version-bump label, no release is cut unless it also has the `release` label.
-  Pass it to `auto shipit` in the push branch of the workflow. Do NOT put this in `.autorc`
-  as a static setting — doing so would also suppress `workflow_dispatch`-triggered releases.
-- **`workflow_dispatch` + the `if` condition**: when triggered via dispatch,
-  `github.event.head_commit` is `null`, so `contains(null, 'ci skip')` evaluates to `false`.
+- **auto v11.x is the stable major version** as of 2026.
+  Pin to a specific patch version in the workflow (whatever `gh release list --repo intuit/auto --limit 5` shows as latest stable at time of setup).
+  Do not hardcode a version number in this skill — it will go stale immediately and mislead future users.
+- **`fetch-depth: 0` is mandatory** in the checkout step — auto reads the full git history to determine which PRs are included in the release.
+- **`token:` in checkout matters**: using `secrets.GH_TOKEN` (not `secrets.GITHUB_TOKEN`) allows auto to push the CHANGELOG commit back to the protected branch.
+  The built-in `GITHUB_TOKEN` cannot trigger subsequent workflows, which breaks the release loop.
+- **GitHub Release body limit**: GitHub caps release notes at ~125 KB.
+  If your CHANGELOG grows very large, the release step will fail with a 422 error.
+  See the "CHANGELOG too large" recovery step in the release docs.
+- **Dependabot label conflicts**: Dependabot adds `major`, `minor`, `patch` labels to its update PRs.
+  Without a label prefix in `.autorc`, merging a Dependabot PR can accidentally trigger a release.
+  The `release-` prefix (or any other prefix) avoids this.
+- **`--only-publish-with-release-label` CLI flag** is a second safety net: even if a PR has a version-bump label, no release is cut unless it also has the `release` label.
+  Pass it to `auto shipit` in the push branch of the workflow.
+  Do NOT put this in `.autorc` as a static setting — doing so would also suppress `workflow_dispatch`-triggered releases.
+- **`workflow_dispatch` + the `if` condition**: when triggered via dispatch, `github.event.head_commit` is `null`, so `contains(null, 'ci skip')` evaluates to `false`.
   The `!false && !false` = `true` condition still passes — the job always runs on dispatch.
