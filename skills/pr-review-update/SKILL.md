@@ -306,11 +306,10 @@ After successful rebase, check if the workflow file includes the redundant `code
    else
        # Workflow already existed in base branch, just commit the cleanup
        git add "$workflow_file"
-       git commit -m "Remove redundant codespell-problem-matcher step
-
-The actions-codespell@v2 action internally includes the problem matcher, so the explicit codespell-project/codespell-problem-matcher@v1 step is redundant.
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>" fi
+       git commit -m "Remove redundant codespell-problem-matcher step" \
+           -m "The actions-codespell@v2 action internally includes the problem matcher, so the explicit codespell-project/codespell-problem-matcher@v1 step is redundant." \
+           -m "Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>"
+   fi
    ```
 
 4. **Alternative: If workflow commit is first commit in PR:**
@@ -462,15 +461,13 @@ For each ambiguous typo from `ambiguous-typos.txt`:
 
    ```bash
    git add -u
-   git commit -m "Fix ambiguous typos requiring context review
-
-Fixed based on context analysis:
-- file1:line: trough → through (passing through data)
-- file2:line: manger → manager (person managing resources)
-
-Skipped (added to ignore-words-list):
-- TE: template parameter name (throughout codebase)
-- ot: ANSI escape code flag "
+   git commit -m "Fix ambiguous typos requiring context review" \
+       -m "Fixed based on context analysis:" \
+       -m "- file1:line: trough → through (passing through data)" \
+       -m "- file2:line: manger → manager (person managing resources)" \
+       -m "Skipped (added to ignore-words-list):" \
+       -m "- TE: template parameter name (throughout codebase)" \
+       -m "- ot: ANSI escape code flag"
    ```
 
    Or combine with the datalad run commit if changes are minor.
@@ -495,21 +492,13 @@ Apply non-ambiguous typo fixes using `datalad run` for reproducibility, then REV
    **Option A: If datalad is installed:**
    ```bash
    cd $REPOS_DIR/<repo-name>
-   datalad run -m "Fix typos found by codespell
-
-Automated fixes applied by codespell -w after rebase onto main.
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>" 'codespell -w'
+   datalad run -m $'Fix typos found by codespell\n\nAutomated fixes applied by codespell -w after rebase onto main.\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>' 'codespell -w'
    ```
 
    **Option B: If datalad not installed (use uvx):**
    ```bash
    cd $REPOS_DIR/<repo-name>
-   uvx --from datalad datalad run -m "Fix typos found by codespell
-
-Automated fixes applied by codespell -w after rebase onto main.
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>" 'uvx codespell -w'
+   uvx --from datalad datalad run -m $'Fix typos found by codespell\n\nAutomated fixes applied by codespell -w after rebase onto main.\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>' 'uvx codespell -w'
    ```
 
    **Option C: Interactive mode (if ambiguous typos remain):**
@@ -525,11 +514,9 @@ Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>" 'uvx codespell -w'
    ```bash
    # Apply patch first, then commit normally (not with datalad run)
    git add -u
-   git commit -m "Fix typos found by codespell
-
-Typo fixes extracted from original commit and re-applied after rebase.
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>"
+   git commit -m "Fix typos found by codespell" \
+       -m "Typo fixes extracted from original commit and re-applied after rebase." \
+       -m "Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>"
    ```
 
 3. **Why use datalad run?**
