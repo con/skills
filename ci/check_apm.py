@@ -8,6 +8,8 @@ way into a disposable consumer, verifies the deployed files (a skill's
 ``path: ../<sibling>`` dependencies included) and the versions in the lock,
 restores a fresh consumer from the manifest and lock with
 ``apm install --frozen``, audits it, and confirms the audit catches tampering.
+It also asks APM's own tag resolver whether a consumer's ``ref: <version>``
+for each skill selects the tag ``ci/tag_skills.py`` creates for that version.
 The repository root is not a package: nobody installs con/skills as a whole.
 """
 from __future__ import annotations
@@ -21,7 +23,7 @@ import tempfile
 
 import yaml
 
-from skill_common import find_skill_dirs
+from skill_common import find_skill_dirs, version_tag
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -109,6 +111,44 @@ def check_deployed(consumer: Path, package: Path, selection: list[str]) -> dict[
     return installed
 
 
+def check_version_tags(versions: dict[str, str]) -> None:
+    """APM resolves ``ref: <version>`` for each skill to that skill's own tag.
+
+    A consumer writes ``{git: con/skills, path: skills/<name>, ref: <version>}``.
+    This runs the installed APM's parsing of that entry, its choice of the
+    name it looks for in tags, and its tag matching, against the tags
+    ``ci/tag_skills.py`` would have created plus the old repository-wide one.
+    No network: the tag list is handed to the resolver directly.  It uses APM
+    internals, so an APM upgrade that moves them fails here, which is the
+    moment to re-check the tag format.
+    """
+    from apm_cli.deps.git_semver_resolver import GitSemverResolver
+    from apm_cli.install.helpers import ref_reuse
+    from apm_cli.marketplace.ref_resolver import RemoteRef
+    from apm_cli.models.dependency.reference import DependencyReference
+
+    package_name = ref_reuse._git_semver_package_name
+    tags = [version_tag(name, version) for name, version in versions.items()]
+    tags.append('0.20261015.0')
+
+    class Tags:
+        def list_remote_refs(self, *_args: object, **_kwargs: object) -> list:
+            return [RemoteRef(name=f'refs/tags/{tag}', sha=f'{index:040x}')
+                    for index, tag in enumerate(tags)]
+
+    resolver = GitSemverResolver(Tags())
+    for name, version in versions.items():
+        dependency = DependencyReference.parse_from_dict(
+            {'git': 'con/skills', 'path': f'skills/{name}', 'ref': version})
+        if not ref_reuse.is_git_semver_resolution_eligible(dependency):
+            raise RuntimeError(f'APM does not resolve ref {version!r} of {name} from tags')
+        resolved = resolver.resolve(owner_repo='con/skills', constraint=version,
+                                    package_name=package_name(dependency))
+        if resolved.resolved_tag != version_tag(name, version):
+            raise RuntimeError(f'APM resolves {name} {version} to tag {resolved.resolved_tag!r}, '
+                               f'not {version_tag(name, version)!r}')
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -129,6 +169,8 @@ def main() -> None:
         selection = names
     deployed = with_dependencies(selection)
     versions = {p.name: skill_version(p) for p in skill_dirs if p.name in deployed}
+    if not args.source:
+        check_version_tags(versions)
     with tempfile.TemporaryDirectory(prefix='con-skills-apm-') as directory:
         base = Path(directory)
         package = base / 'package'
@@ -190,7 +232,8 @@ def main() -> None:
         audit = subprocess.run(['apm', 'audit', '--ci', '--no-policy'], cwd=fresh)
         if audit.returncode == 0:
             raise RuntimeError('audit accepted tampered skill content')
-    print('Per-skill packages, versions in the lock, and metadata-only restoration verified.')
+    print('Per-skill packages, versions in the lock, version tag names, and metadata-only '
+          'restoration verified.')
 
 
 if __name__ == '__main__':

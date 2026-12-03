@@ -59,7 +59,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from skill_common import find_skill_dirs
+from skill_common import SEMVER, find_skill_dirs
 
 try:
     import yaml
@@ -84,9 +84,6 @@ _SECRET_ASSIGN = re.compile(
 # Bundled-file references, resolved against the loaded skill's own directory
 _SKILL_DIR_REF = re.compile(r'\bSKILL_DIR/([\w./-]*\w)')
 SKILL_DIR_DEFINITION = '`SKILL_DIR` is the absolute path of the directory holding this SKILL.md'
-
-# A skill's package version: MAJOR.MINOR.PATCH
-_SEMVER = re.compile(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)')
 
 # subprocess(..., shell=True) where the first arg is not a plain string literal
 _SHELL_TRUE = re.compile(r'shell\s*=\s*True')
@@ -208,7 +205,7 @@ def check_apm_manifest(skill_dir: Path, result: Result) -> None:
     if data.get("name") != skill_dir.name:
         result.error("E010", manifest, "name must equal the skill directory name")
     version = data.get("version")
-    if not (isinstance(version, str) and _SEMVER.fullmatch(version)):
+    if not (isinstance(version, str) and SEMVER.fullmatch(version)):
         result.error("E010", manifest, f"version must be a MAJOR.MINOR.PATCH string, got {version!r}")
 
     fm, _ = _parse_frontmatter((skill_dir / "SKILL.md").read_text(encoding="utf-8"))

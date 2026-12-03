@@ -43,6 +43,11 @@ Typo and pure wording fixes do not bump.
 Counting starts at the first merge: a skill stays at its initial version (`0.1.0`) while its introducing pull request is still open.
 The per-skill `apm.yml` versions start with the pull request that introduced them; changes made in that pull request did not bump them.
 
+A version bump merged to `master` is the release.
+The `Tag skill versions` workflow (`.github/workflows/tag-skills.yml`, running `ci/tag_skills.py`) then creates the Git tag `<name>--v<version>` at that commit for every `skills/<name>/apm.yml` whose version has no tag yet; that tag is what lets a consumer ask for the skill by version (see "APM distribution").
+Do not create, move or delete these tags by hand, and do not add a repository-wide `v<version>` tag: APM would take it for a version of every skill.
+The workflow never moves a tag, so a change to a skill's files without a bump stays invisible to consumers who depend on the version: one more reason to bump in the same commit.
+
 `apm.yml` is the only place a skill's version lives: a `SKILL.md` frontmatter carries no `version:` (`ci/validate_skills.py` fails with E011).
 A skill whose output records which version of the skill produced it (e.g.
 `bot-pr-sweep`, `suggest-skill-fixes`, the `review-*` skills) reads the version at run time from the `apm.yml` beside its `SKILL.md`, which APM deploys with it.
@@ -73,9 +78,14 @@ Changing this metadata alone (a description, an added author) does not bump the 
 Track canonical skills in `skills/<name>/`; each directory, with its own `apm.yml`, is one APM package.
 The repository is a monorepo of independent skills, not a package: there is no repository-root `apm.yml`, and nobody should install `con/skills` as a whole.
 Whoever adds a skill directory also adds its row to the README's "Included Skills" table, in alphabetical order (`ci/validate_skills.py` fails with E013 when a skill has no row).
-Consumers depend on a skill as a subdirectory of this repository, e.g.
-`apm install con/skills/skills/<name>#<full-SHA>` or, in `apm.yml`, `{git: con/skills, path: skills/<name>, ref: <full-SHA>}`; the lock records that skill's version from its `apm.yml` at that commit, so releasing needs no tags.
-Move a pin by editing the SHA, not with `apm update`, and do not use a semver `ref:`: this repository publishes no per-skill tags, and both would land on the old repository-wide tag `0.20261015.0`.
+Consumers depend on a skill as a subdirectory of this repository, by version or by commit: `apm install con/skills/skills/<name>#<version>` or, in `apm.yml`, `{git: con/skills, path: skills/<name>, ref: <version>}`, with `<version>` an exact `MAJOR.MINOR.PATCH` or a caret or tilde range such as `^0.2.0`; or the same with a full commit SHA in place of the version.
+Either way the lock records the commit and that skill's version from its `apm.yml` there.
+
+APM resolves a version `ref` only against Git tags, so every skill version has one, named `<name>--v<version>` (e.g. `suggest-skill-fixes--v0.2.0`): APM's per-package tag pattern `{name}--v{version}`, where it takes `{name}` from the last segment of the dependency's `path`, which is the skill's directory and package name.
+The tags are created automatically (see "Skill versions"); `ci/check_apm.py` checks the format against APM's resolver.
+Versions current when tagging began are tagged at the commit that introduced the workflow; earlier versions have no tag and stay reachable by SHA only.
+A SHA pin is moved by editing the SHA, not with `apm update`.
+Avoid a comparison range (`>=0.3.0`, also with an upper bound as in `>=0.3.0 <1.0.0`): when no tag of the skill satisfies it, APM falls back to bare `<version>` tags and lands on the old repository-wide tag `0.20261015.0`, where most skills do not exist; a caret or tilde range (`^0.3.0`) cannot match that tag and fails instead.
 A consumer still on the repository-root form (`git: con/skills` with `skills: [...]`) replaces it with one subdirectory dependency per skill on its next pin move.
 Use `author-apm-skills` for APM authoring and maintenance, and `install-apm-skills` for metadata-only consumer setup.
 Keep generated copies out of consumer Git history.
