@@ -36,8 +36,8 @@ Include only workflow-specific guidance; put substantial conditional detail in l
 Bundle required scripts, templates, and assets inside the skill.
 Resolve their paths relative to the installed skill, not the consumer's cwd.
 Declare real tool prerequisites.
-Do not rely on a parent repository's AGENTS.md or a sibling skill to supply essential operating instructions after deployment.
-In particular, PR-producing skills must carry the required template and contribution-guide checks within their own deployed content.
+Do not rely on a parent repository's AGENTS.md or an undeclared sibling skill to supply essential operating instructions after deployment.
+In particular, PR-producing skills must carry the required template and contribution-guide checks in their own deployed content or in a sibling they declare under `dependencies` (in `con/skills`, `con-skill-conventions`).
 
 Specify how untrusted task inputs are handled when relevant.
 Do not grant permissions, infer approval to post/publish, or expand a task's scope merely because the skill was invoked.
@@ -49,7 +49,8 @@ Use the repository's existing checks.
 In `con/skills`, run:
 
 ```console
-tox -e validate,apm,reuse,security-static,security-deps
+tox -e validate,apm,security-static,security-deps
+pre-commit run --all-files
 ```
 
 The package check must install each skill as its own package into a disposable consumer, verify all selected skills and their declared dependencies, bundled resources, and the versions recorded in the lock, restore a fresh disposable consumer from the same manifest/lock with `apm install --frozen`, and run `apm audit --ci`.

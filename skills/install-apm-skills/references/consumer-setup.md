@@ -18,10 +18,10 @@ dependencies:
   apm:
     - git: con/skills
       path: skills/setup-chromatic
-      ref: 0.2.1  # the skill's version, or a full commit SHA
+      ref: 0.3.0  # the skill's version, or a full commit SHA
 ```
 
-A version works only where the source tags each skill's versions (`con/skills` does, as `setup-chromatic--v0.2.1`); otherwise use the SHA.
+A version works only where the source tags each skill's versions (`con/skills` does, as `setup-chromatic--v0.3.0`); otherwise use the SHA.
 
 `apm deps list` then shows the skill under its own name and version, and a pull request moving the pin shows which skill changed.
 
