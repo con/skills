@@ -1267,7 +1267,7 @@ After preparing PRs, generate a comprehensive status table showing:
 
 **Table Format:**
 
-```markdown
+````markdown
 ## 🆕 Newly Prepared PRs (This Batch)
 
 | Repository | PR | Local Path | Push Status | Notes |
@@ -1287,7 +1287,7 @@ After preparing PRs, generate a comprehensive status table showing:
 cd <path>
 git push --force-with-lease <remote> <branch>
 ```
-```
+````
 
 **Push Status Detection:**
 
@@ -1319,7 +1319,7 @@ fi
 
 **Example Output:**
 
-```markdown
+````markdown
 ## 🆕 Newly Prepared PRs (This Batch)
 
 | Repository | PR | Local Path | Push Status | Notes |
@@ -1344,7 +1344,7 @@ git push --force-with-lease $FORK_REMOTE enh-codespell
 cd $REPOS_DIR/bar
 git push --force-with-lease $FORK_REMOTE enh-codespell
 ```
-```
+````
 
 **Benefits of Status Table:**
 1. **At-a-glance status** - User immediately sees what's ready vs already pushed
@@ -1387,16 +1387,11 @@ git push --force-with-lease $FORK_REMOTE enh-codespell
 
 ## Review Body Formatting (when composing a PR review/comment body)
 
-When this skill is used to write a review body to be posted via
-`gh pr review --body-file` or `gh pr comment --body-file` (and not just
-internal action notes), apply the **collapsible-details pattern** so the
-review doesn't visually overwhelm the PR page:
+When this skill is used to write a review body to be posted via `gh pr review --body-file` or `gh pr comment --body-file` (and not just internal action notes), apply the **collapsible-details pattern** so the review doesn't visually overwhelm the PR page:
 
-- Keep a short **TL;DR** section visible by default (~3–6 bullets at the
-  top — what's broken, what's missing, severity).
-- Wrap each subsequent section (design-doc compliance tables, per-issue
-  detail, suggested tests, line-by-line minor items, recommendations) in
-  HTML `<details>` blocks. GitHub renders these collapsed by default.
+- Keep a short **TL;DR** section visible by default (~3–6 bullets at the top — what's broken, what's missing, severity).
+- Wrap each subsequent section (design-doc compliance tables, per-issue detail, suggested tests, line-by-line minor items, recommendations) in HTML `<details>` blocks.
+  GitHub renders these collapsed by default.
 
 Template:
 

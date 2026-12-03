@@ -81,7 +81,8 @@ Check `https://github.com/{owner}/{repo}/network/members` if accessible.
 
 ### 7. Check Package Registry (if applicable)
 
-For Python projects: WebFetch `https://pypi.org/project/{package}/` For Node.js: WebFetch `https://www.npmjs.com/package/{package}`
+- For Python projects: WebFetch `https://pypi.org/project/{package}/`
+- For Node.js: WebFetch `https://www.npmjs.com/package/{package}`
 
 ## Health Assessment Criteria
 
