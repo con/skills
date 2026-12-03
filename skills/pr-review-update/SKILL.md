@@ -462,12 +462,8 @@ For each ambiguous typo from `ambiguous-typos.txt`:
    ```bash
    git add -u
    git commit -m "Fix ambiguous typos requiring context review" \
-       -m "Fixed based on context analysis:" \
-       -m "- file1:line: trough → through (passing through data)" \
-       -m "- file2:line: manger → manager (person managing resources)" \
-       -m "Skipped (added to ignore-words-list):" \
-       -m "- TE: template parameter name (throughout codebase)" \
-       -m "- ot: ANSI escape code flag"
+       -m $'Fixed based on context analysis:\n- file1:line: trough → through (passing through data)\n- file2:line: manger → manager (person managing resources)' \
+       -m $'Skipped (added to ignore-words-list):\n- TE: template parameter name (throughout codebase)\n- ot: ANSI escape code flag'
    ```
 
    Or combine with the datalad run commit if changes are minor.
