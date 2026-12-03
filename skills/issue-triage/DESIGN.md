@@ -2,10 +2,8 @@
 
 ## Problem
 
-Maintainers of projects with many open GitHub issues need to efficiently determine
-which issues are already addressed by recent code changes. This was demonstrated
-manually on dandi-cli (192 open issues), spawning parallel Claude agents to
-cross-reference git history and codebase against open issues.
+Maintainers of projects with many open GitHub issues need to efficiently determine which issues are already addressed by recent code changes.
+This was demonstrated manually on dandi-cli (192 open issues), spawning parallel Claude agents to cross-reference git history and codebase against open issues.
 
 No existing tool does this "reverse triage":
 - [claude-github-triage](https://github.com/chhoumann/claude-github-triage) — forward-triage of new issues
@@ -14,8 +12,8 @@ No existing tool does this "reverse triage":
 ## Architecture
 
 **No client-server API.** The Python web server renders complete HTML pages.
-Actions are regular form POSTs that execute and redirect back. Minimal JS only
-where truly needed (e.g. deep-dive loading indicator).
+Actions are regular form POSTs that execute and redirect back.
+Minimal JS only where truly needed (e.g. deep-dive loading indicator).
 
 ```
 /issue-triage invoked
@@ -43,7 +41,8 @@ where truly needed (e.g. deep-dive loading indicator).
 
 ## Pages & Routes
 
-All routes return **fully rendered HTML**. No JSON API.
+All routes return **fully rendered HTML**.
+No JSON API.
 
 ### `GET /` — Dashboard
 
@@ -128,14 +127,12 @@ Spawns `claude --print` subprocess with codebase access.
 Updates `findings.json` with new analysis.
 Redirects back to `GET /issue/<number>` showing updated findings.
 
-(This is the one route that may take 30-60 seconds. The page can show
-a "Researching..." interstitial with a meta-refresh, or use minimal JS
-for a loading indicator.)
+(This is the one route that may take 30-60 seconds. The page can show a "Researching..." interstitial with a meta-refresh, or use minimal JS for a loading indicator.)
 
 ### `GET /export` — Export Findings as Markdown
 
-Renders findings as a markdown document (for pasting into GitHub discussions,
-PRs, etc.). Content-type: text/markdown with download header.
+Renders findings as a markdown document (for pasting into GitHub discussions, PRs, etc.).
+Content-type: text/markdown with download header.
 
 ## File Structure
 
@@ -211,8 +208,7 @@ Per-repo data (in `.git/triage/`, not committed):
 }
 ```
 
-Verdict values: `likely_resolved`, `still_open`, `stale_wontfix`, `duplicate`,
-`feature_implemented`, `needs_investigation`, `unclear`, `pending`
+Verdict values: `likely_resolved`, `still_open`, `stale_wontfix`, `duplicate`, `feature_implemented`, `needs_investigation`, `unclear`, `pending`
 
 Confidence: `HIGH` (90%+), `MEDIUM` (60-89%), `LOW` (<60%), `PENDING`
 
@@ -230,8 +226,7 @@ Confidence: `HIGH` (90%+), `MEDIUM` (60-89%), `LOW` (<60%), `PENDING`
 
 ## server.py Design
 
-**Dependencies**: Python stdlib only (`http.server`, `json`, `subprocess`,
-`urllib.parse`, `html`, `datetime`, `pathlib`, `argparse`, `os`, `signal`).
+**Dependencies**: Python stdlib only (`http.server`, `json`, `subprocess`, `urllib.parse`, `html`, `datetime`, `pathlib`, `argparse`, `os`, `signal`).
 
 Uses `http.server.ThreadingHTTPServer` on `127.0.0.1`.
 
@@ -244,13 +239,16 @@ def make_handler(triage_dir: Path, repo: str):
     return Handler
 ```
 
-**Page rendering**: String-based templates in `templates.py`. Each page function
-returns a complete HTML string. A base layout function wraps content with
-`<html>`, nav bar, dark-theme CSS. No template engine — just f-strings and
-`html.escape()`.
+**Page rendering**: String-based templates in `templates.py`.
+Each page function returns a complete HTML string.
+A base layout function wraps content with `<html>`, nav bar, dark-theme CSS.
+No template engine — just f-strings and `html.escape()`.
 
-**CSS**: Inline in the base layout. Dark theme. Color-coded verdict/confidence
-badges. Responsive table. Form styling.
+**CSS**: Inline in the base layout.
+Dark theme.
+Color-coded verdict/confidence badges.
+Responsive table.
+Form styling.
 
 **Action flow** (example: close):
 ```python
@@ -297,14 +295,15 @@ def handle_deep_dive(self, issue_number):
     self.redirect(f"/issue/{issue_number}")
 ```
 
-Note: The interstitial approach won't work with a simple redirect since the
-subprocess blocks. Two options:
-1. **Blocking**: The POST blocks until claude finishes (~30-60s). Browser shows
-   loading. Simple but the UX shows a spinner.
-2. **Background + poll**: Start subprocess in a thread, redirect to a
-   `/issue/<n>/researching` page that auto-refreshes every 3s until done.
+Note: The interstitial approach won't work with a simple redirect since the subprocess blocks.
+Two options:
+1. **Blocking**: The POST blocks until claude finishes (~30-60s).
+   Browser shows loading.
+   Simple but the UX shows a spinner.
+2. **Background + poll**: Start subprocess in a thread, redirect to a `/issue/<n>/researching` page that auto-refreshes every 3s until done.
 
-Option 2 is better UX. The `/researching` page uses `<meta http-equiv="refresh" content="3">`.
+Option 2 is better UX.
+The `/researching` page uses `<meta http-equiv="refresh" content="3">`.
 
 ## SKILL.md Orchestration
 
@@ -323,12 +322,10 @@ User arguments: `--repo OWNER/REPO`, `--limit N`, `--label LABEL`, `--serve-only
 
 ## Navigation Flow
 
-After each action (close/comment/skip), the server redirects to the **next
-untriaged issue** by number. This creates a natural review flow: the user works
-through issues one at a time, like an email inbox.
+After each action (close/comment/skip), the server redirects to the **next untriaged issue** by number.
+This creates a natural review flow: the user works through issues one at a time, like an email inbox.
 
-The dashboard (`/`) shows all issues with their current status, allowing the
-user to jump to any issue or filter the list.
+The dashboard (`/`) shows all issues with their current status, allowing the user to jump to any issue or filter the list.
 
 ## MVP vs Phase 2
 

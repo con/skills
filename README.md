@@ -64,8 +64,8 @@ To customize a skill for every run, add a section named after it (for example `#
 Skill sources live in `skills/<name>/`, each with its own `apm.yml`.
 Versioning is described in [`AGENTS.md`](AGENTS.md#skill-versions).
 See [author-apm-skills](skills/author-apm-skills/SKILL.md) for authoring and validation guidance.
-Run `tox -e validate,apm,reuse,security-static,security-deps` before submitting changes (environment requirements are in `tox.ini`).
-`pre-commit install` adds the [REUSE](https://reuse.software/) licensing check and the check that each `apm.yml` `license` matches it as commit hooks.
+Run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --all-files` before submitting changes (environment requirements are in `tox.ini`).
+`pre-commit install` adds the [REUSE](https://reuse.software/) licensing check, the check that each `apm.yml` `license` matches it, and [md-lines](https://github.com/CodyCBakerPhD/md-lines-pre-commit), which puts each Markdown sentence on its own line, as commit hooks.
 CI checks skill structure, package restoration, licensing, and security; passing checks do not guarantee safety.
 
 ## Repo-wide conventions
@@ -74,5 +74,6 @@ See [`AGENTS.md`](AGENTS.md) (alias `CLAUDE.md`) for cross-cutting rules for aut
 
 ## License
 
-MIT; see [`LICENSE`](LICENSE). Per-file terms follow [REUSE](https://reuse.software/) (`REUSE.toml`, `LICENSES/`), and each skill's `apm.yml` declares its license and credits the skill's authors.
+MIT; see [`LICENSE`](LICENSE).
+Per-file terms follow [REUSE](https://reuse.software/) (`REUSE.toml`, `LICENSES/`), and each skill's `apm.yml` declares its license and credits the skill's authors.
 Material quoted from other sources, such as the CRediT role definitions abridged in [credit-contributions](skills/credit-contributions/CREDIT_ROLES.md), keeps its source's terms.
