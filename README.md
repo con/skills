@@ -95,6 +95,7 @@ A plugin install records nothing in your project; use APM (above) when a project
 
 In Claude Code on the web, neither plugins installed on your computer nor marketplaces declared in a repository's settings are added to a session.
 Add the marketplace or its plugins to your claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), including `con-common` with `con-code-quality` or `con-project-setup`, and start a new session.
+There a plugin holds only its own skills, so a step that looks for a skill of another plugin by relative path, such as the closing `suggest-skill-fixes` step, is skipped.
 
 ## Codex
 
