@@ -22,6 +22,7 @@ A collection of [Claude Code Agent Skills](https://agentskills.io/) for software
 | [issue-triage](skills/issue-triage/) | Triage open GitHub issues by cross-referencing the codebase and git history. Detects duplicates, drafts proposed comments, and serves results in a local web dashboard. Includes Python helper scripts for gathering and serving data. |
 | [make-scriv-changelog](skills/make-scriv-changelog/) | Add a [scriv](https://scriv.readthedocs.io/) changelog fragment to `changelog.d/`, following the project's conventions. |
 | [pr-feedback-review](skills/pr-feedback-review/) | Load a PR's review feedback (human + bot), classify each comment by type and actionability, and recommend what to address vs dismiss — with draft code changes and responses. Works from a local repo or a PR URL. |
+| [pr-iterative-review](skills/pr-iterative-review/) | Review a pull request, or a branch before its pull request exists, with independent reviewers (correctness, the change's domain, project fit) who cross-check each other until they agree; a tested script renders every review in one layout (Blocking / Should fix / Optional / Nits). Holds changes to PEP 8's philosophy, the simplest of several options, and soft-deprecation cycles for public interfaces. Runs as an autonomous routine that asks no questions; answers review requests for a companion review account; never approves. |
 | [pr-review-update](skills/pr-review-update/) | Scan an [improveit-dashboard](https://github.com/yarikoptic/improveit-dashboard) for PRs awaiting your response, assess confidence, auto-rebase codespell PRs, and produce copy-paste-ready push commands. |
 | [python-practices](skills/python-practices/) | Python practices for scientific Python packages, for writing code, reviewing pull requests, and `review-repo-code-quality`: where a project states its rules, its tools marked static (`vulture`, isolated `ruff`) or needing execution consent (the project's linters, type checker, `deptry`, tests), Python checks (a long or growing `Literal` list becomes one `Enum`, import-time effects, cycles, ruff idiom and NumPy rules), currency (supported Python versions, the PEPs and PyPA packaging standards that come with them, pixi for environments and locks), false positives such as entry points and fixtures, and verification commands. Not a slash command; APM installs it with `review-repo-code-quality`. |
 | [review-human-prose](skills/review-human-prose/) | Revise prose that is difficult to follow or needs a requested clarity review; make actors, actions, and connections explicit while preserving meaning. |
@@ -85,7 +86,7 @@ Each plugin installs a group of the skills above:
 | `con-writing` | Papers and prose |
 
 [`marketplace.json`](.claude-plugin/marketplace.json) lists each plugin's skills.
-`con-code-quality` uses skills from `con-common` and `con-practices`, and `con-project-setup` uses skills from `con-common`.
+`con-code-quality` uses skills from `con-common` and `con-practices`, `con-maintenance` uses skills from `con-practices`, and `con-project-setup` uses skills from `con-common`.
 Installing a plugin also installs the plugins it uses.
 In a Claude Code 2.1.275 or later session, install the plugins you want in one step:
 
@@ -107,9 +108,9 @@ Auto-update is off for third-party marketplaces: turn it on for `con-skills` in 
 A plugin install records nothing in your project; use APM (above) when a project should pin the skills it uses.
 
 In Claude Code on the web, neither plugins installed on your computer nor marketplaces declared in a repository's settings are added to a session.
-Add the marketplace or its plugins to your claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), including `con-common` and `con-practices` with `con-code-quality`, and `con-common` with `con-project-setup`, and start a new session.
+Add the marketplace or its plugins to your claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), including `con-common` and `con-practices` with `con-code-quality`, `con-practices` with `con-maintenance`, and `con-common` with `con-project-setup`, and start a new session.
 There a plugin holds only its own skills, so a step that looks for a skill of another plugin by relative path, such as the closing `suggest-skill-fixes` step, is skipped.
-The code-quality reviews load `general-practices` by name there instead, and find the language guides beside it.
+The code-quality reviews and `pr-iterative-review` load `general-practices` by name there instead, and find the language guides beside it.
 
 ## Codex
 
@@ -123,7 +124,7 @@ codex plugin add con-practices@con-skills
 codex plugin add con-code-quality@con-skills
 ```
 
-Codex does not install a plugin's `dependencies`, so add `con-common` and `con-practices` yourself with `con-code-quality`, and `con-common` with `con-project-setup`.
+Codex does not install a plugin's `dependencies`, so add `con-common` and `con-practices` yourself with `con-code-quality`, `con-practices` with `con-maintenance`, and `con-common` with `con-project-setup`.
 Mention a skill with `$` and its listed name, for example `$con-code-quality:review-repo-code-quality`.
 Codex ignores the Claude Code frontmatter fields `allowed-tools` and `user-invocable`: its sandbox and approval settings decide what a skill may run, and helper skills such as `code-quality-report-conventions` appear in its skill list.
 The skills were written for Claude Code, so a step that names a Claude Code tool, such as `AskUserQuestion`, may need a nudge.
