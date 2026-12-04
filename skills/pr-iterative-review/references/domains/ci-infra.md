@@ -54,4 +54,3 @@ Which checks are required for merging, which secrets and environments the workfl
 
 - **static**: `actionlint` on copies of the workflow files in a scratch directory (it reads the repository's own configuration otherwise), a workflow security linter such as `zizmor` run the same way and offline, and `hadolint` on a copied `Dockerfile`; read the workflow run of the pull request itself.
 - **CI only**: building the container, `terraform plan` (it also needs credentials), running the workflow locally.
-- Apply the `shell-practices` guide's Preferences and Not findings to the shell inside `run:` steps.

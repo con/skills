@@ -86,7 +86,7 @@ Each plugin installs a group of the skills above:
 | `con-writing` | Papers and prose |
 
 [`marketplace.json`](.claude-plugin/marketplace.json) lists each plugin's skills.
-`con-code-quality` uses skills from `con-common` and `con-practices`, and `con-project-setup` uses skills from `con-common`.
+`con-code-quality` uses skills from `con-common` and `con-practices`, `con-maintenance` uses skills from `con-practices`, and `con-project-setup` uses skills from `con-common`.
 Installing a plugin also installs the plugins it uses.
 In a Claude Code 2.1.275 or later session, install the plugins you want in one step:
 
@@ -108,9 +108,9 @@ Auto-update is off for third-party marketplaces: turn it on for `con-skills` in 
 A plugin install records nothing in your project; use APM (above) when a project should pin the skills it uses.
 
 In Claude Code on the web, neither plugins installed on your computer nor marketplaces declared in a repository's settings are added to a session.
-Add the marketplace or its plugins to your claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), including `con-common` and `con-practices` with `con-code-quality`, and `con-common` with `con-project-setup`, and start a new session.
+Add the marketplace or its plugins to your claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), including `con-common` and `con-practices` with `con-code-quality`, `con-practices` with `con-maintenance`, and `con-common` with `con-project-setup`, and start a new session.
 There a plugin holds only its own skills, so a step that looks for a skill of another plugin by relative path, such as the closing `suggest-skill-fixes` step, is skipped.
-The code-quality reviews load `general-practices` by name there instead, and find the language guides beside it.
+The code-quality reviews and `pr-iterative-review` load `general-practices` by name there instead, and find the language guides beside it.
 
 ## Codex
 
@@ -124,7 +124,7 @@ codex plugin add con-practices@con-skills
 codex plugin add con-code-quality@con-skills
 ```
 
-Codex does not install a plugin's `dependencies`, so add `con-common` and `con-practices` yourself with `con-code-quality`, and `con-common` with `con-project-setup`.
+Codex does not install a plugin's `dependencies`, so add `con-common` and `con-practices` yourself with `con-code-quality`, `con-practices` with `con-maintenance`, and `con-common` with `con-project-setup`.
 Mention a skill with `$` and its listed name, for example `$con-code-quality:review-repo-code-quality`.
 Codex ignores the Claude Code frontmatter fields `allowed-tools` and `user-invocable`: its sandbox and approval settings decide what a skill may run, and helper skills such as `code-quality-report-conventions` appear in its skill list.
 The skills were written for Claude Code, so a step that names a Claude Code tool, such as `AskUserQuestion`, may need a nudge.

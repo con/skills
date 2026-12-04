@@ -10,7 +10,6 @@ Request handlers, routes, views and controllers; `api/`, `server/`, `services/`,
 
 The compatibility promise: semantic versioning, a deprecation policy, a changelog, API documentation.
 The authentication and authorization model; the database and migration tooling and how the project deploys (rolling deploys mean old and new code run against one schema); the error-handling and logging conventions; who calls the changed interface (other services, the frontend, scripts, downstream packages).
-The Public surface and deprecation section of each language guide you were given (`<language>-practices`) says what is public in that language and how internals are marked.
 
 ## Checks
 
@@ -21,7 +20,6 @@ The Public surface and deprecation section of each language guide you were given
 **Deprecation** (tiers as in the brief's Deprecation section)
 - Retiring any of those goes through the deprecation cycle, in the form the interface offers:
   - Library APIs: the old name, argument or default keeps working beside the new one, marked as the language guide's Public surface and deprecation section says, or the language's own way where no guide covers it.
-    The tools that list breaking API changes, which that section points to, build or import the project: only CI's run of one counts.
   - Command-line tools: an old flag stays as an alias that warns on stderr and leaves the exit status alone.
   - Web APIs: `deprecated: true` in OpenAPI, `@deprecated(reason: …)` in GraphQL, `[deprecated = true]` in Protocol Buffers (a removed field's number and name then `reserved`); the `Deprecation` and `Sunset` response headers (RFC 9745, RFC 8594) announce the dates.
     Removal waits for a new API version.

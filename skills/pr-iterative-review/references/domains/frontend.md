@@ -10,7 +10,6 @@ A `package.json` that depends on React, Vue, Svelte, Angular or similar marks th
 ## Context to read
 
 The component library or design system the project already uses; how it fetches data and holds state; its browser support (`browserslist`); its accessibility and internationalization setup; whether it tests visual changes (Storybook, Chromatic, Playwright snapshots); the backend contract the changed views consume (schema, types, API client).
-The guides you were given (`ts-practices`, with `ts-vue-practices` and `ts-vuetify-practices` for a Vue or Vuetify project) add the framework's own Preferences, Public surface and deprecation section and Not findings: apply them to the changed components.
 
 ## Checks
 
@@ -42,8 +41,8 @@ The guides you were given (`ts-practices`, with `ts-vue-practices` and `ts-vueti
 - New user-facing strings outside the project's translation mechanism; dates and numbers formatted without the locale; fixed widths that break on small screens or with long words.
 
 **Public surface** (tiers as in the brief's Deprecation section)
-- Routes and query parameters people bookmark or link to: a renamed route keeps the old path as a redirect, and a renamed parameter is still read.
-  In a component library, props, events and slots are its API and go through the deprecation cycle; the guides' Public surface and deprecation sections give the framework's form.
+- A renamed route keeps the old path as a redirect, and a renamed query parameter is still read.
+  In a component library, props, events and slots are its API and go through the deprecation cycle.
 
 **Tests** (should-fix for new behaviour)
 - Behaviour tested through what the user sees (roles, labels, text), not component internals; visual changes covered by the project's stories or snapshots when it uses them.

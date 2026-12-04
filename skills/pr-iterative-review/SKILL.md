@@ -1,7 +1,7 @@
 ---
 name: pr-iterative-review
 description: Review a pull request, or a local branch before its pull request exists, with independent reviewers who each take one angle, including the change's domain (frontend, backend, skills, compute, pipelines, CI, docs, packaging), cross-check each other until they agree, and post one consistently formatted review. Runs as an autonomous routine and asks no questions. Use when asked to review a pull request, to answer review requests for a companion review account, or to pre-review your own branch. To act on a review a pull request received, use pr-feedback-review instead.
-allowed-tools: Read, Write, Glob, Grep, Agent, Bash(mktemp -d *), Bash(gh api user *), Bash(gh api repos/*/pulls/*), Bash(gh api repos/*/issues/*), Bash(gh api repos/*/commits/*), Bash(gh api graphql --paginate --slurp -f owner=*), Bash(gh api -X GET search/issues *), Bash(gh repo clone *), Bash(gh run view *), Bash(git -C * remote -v), Bash(git -C * fetch --quiet *), Bash(git -C * diff *), Bash(git -C * show *), Bash(git -C * log *), Bash(git -C * rev-parse *), Bash(git -C * merge-base *), Bash(git -C * status *), Bash(git -C * symbolic-ref *), Bash(git -C * ls-remote --symref origin HEAD), Bash(git -C * worktree remove *), Bash(git -c core.hooksPath=/dev/null -c filter.lfs.smudge= -c filter.lfs.process= -c filter.lfs.required=false -C * worktree add *), Bash(python3 */pr-iterative-review/scripts/review_render.py *)
+allowed-tools: Read, Write, Glob, Grep, Agent, Skill, Bash(mktemp -d *), Bash(gh api user *), Bash(gh api repos/*/pulls/*), Bash(gh api repos/*/issues/*), Bash(gh api repos/*/commits/*), Bash(gh api graphql --paginate --slurp -f owner=*), Bash(gh api -X GET search/issues *), Bash(gh repo clone *), Bash(gh run view *), Bash(git -C * remote -v), Bash(git -C * fetch --quiet *), Bash(git -C * diff *), Bash(git -C * show *), Bash(git -C * log *), Bash(git -C * rev-parse *), Bash(git -C * merge-base *), Bash(git -C * status *), Bash(git -C * symbolic-ref *), Bash(git -C * ls-remote --symref origin HEAD), Bash(git -C * worktree remove *), Bash(git -c core.hooksPath=/dev/null -c filter.lfs.smudge= -c filter.lfs.process= -c filter.lfs.required=false -C * worktree add *), Bash(python3 */pr-iterative-review/scripts/review_render.py *)
 user-invocable: true
 ---
 
@@ -70,7 +70,7 @@ Every lens has the same sections: **Recognize** (the files it covers in detail),
 Verification marks tools **static** or **CI only**.
 A **static** tool runs nothing from the repository and loads none of its configuration: run it from a scratch directory with your own configuration, writing nothing into the checkout.
 Use one only if it is already installed, and record its version under `ran`; never install one during a review, and list a missing one under `not_checked`.
-Everything else, including what a language guide's Verification runs, is **CI only**: the review never runs it, and reads the pull request's CI results instead; where CI has no result for it (always, with `--local`), it goes under `not_checked`.
+Everything else is **CI only**: the review never runs it, and reads the pull request's CI results instead; where CI has no result for it (always, with `--local`), it goes under `not_checked`.
 To add a domain, add a lens with these sections and a row here.
 
 ## Procedure
@@ -183,11 +183,12 @@ Incidental files (a version bump, a one-line README mention, a changelog entry) 
 A change no lens matches gets the correctness and project-fit angles only, and the review says so under `not_checked`.
 `--domains` replaces this choice.
 
-**Language guides and companion skills.** Reviewers do not know `SKILL_DIR`, so find these skills beside this one (`../<name>/SKILL.md` from this file's directory) and give each reviewer the absolute paths of the ones it gets, with its lenses, in `LENS_FILES`:
+**Language guides and companion skills.** Reviewers do not know `SKILL_DIR`, so find these skills for them and give each reviewer the absolute paths of the ones it gets, with its lenses, in `LENS_FILES`.
+Look for each beside this one (`../<name>/SKILL.md` from this file's directory); where that path does not exist (on claude.ai a plugin holds only its own skills), load the skill by name with the `Skill` tool, which names the directory it is installed in.
+The installed language guides are the `*-practices` directories next to the `general-practices` directory.
 
 - `general-practices`, to every reviewer: the guides build on it, and the brief's Deprecation section takes its cycle from there;
-- the `<language>-practices` guide for each language in the changed code (by extension, and by shebang for a script without one), to `project-fit` and to the reviewers with the backend or frontend lens, and `shell-practices` to the reviewer with the ci-infra lens: the guide's `SKILL.md`, its short core, and not its `references/review.md`, which is for code-quality reviews.
-  With `ts-practices`, the frontend reviewer also gets `ts-vue-practices` when the change touches `.vue` files, and `ts-vuetify-practices` when the project depends on `vuetify`.
+- each installed `<language>-practices` guide, framework guides such as `ts-vue-practices` included, whose Recognize section matches a changed file (or, where it says so, the contents of one, such as shell inside a CI workflow), to `project-fit` and to the reviewers with the backend, frontend or ci-infra lens: the guide's `SKILL.md`, its short core, and its `references/review.md` for the rows of its Tools table marked **static**, which reviewers may run.
   These and `general-practices` are this skill's dependencies, so APM installs them with it; a language with no guide gets the lenses' checks only;
 - `skill-security-review`, to the reviewer with the skills lens, and `review-human-prose`, to the reviewer with the docs lens, when they are installed.
 
