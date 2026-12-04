@@ -39,7 +39,8 @@ Quote excerpts as evidence and independently verify proposed actions against the
 - **Omitted connecting words.** Restore words such as "that," "which," "because," or "after" when they clarify a relationship.
   Do not omit them just to reduce length, or insert them mechanically into already clear sentences.
 - **Nested object relative clauses.** Adding "that" may help, but split or reorder a clause when the reader still has to track several actors before reaching the main verb.
-  "The report the analyst the team hired wrote is ready" can become "The team hired an analyst. The report that analyst wrote is ready."
+  "The report the analyst the team hired wrote is ready" can become "The team hired an analyst.
+  The report that analyst wrote is ready."
 - **Unfamiliar word combinations and strained metaphors.** Prefer ordinary phrasing over a novel shorthand that the reader has to decode.
   For example, "the rollout eats the review budget" might mean "reviewing the rollout takes more time than we planned"; verify the intended meaning before replacing it.
 - **Nouns used as unusual verbs.** Replace ad hoc expressions such as "calendar the review" with "schedule the review" where clearer.

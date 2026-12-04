@@ -1,16 +1,13 @@
 # CRediT Roles — Canonical Reference
 
-The **Contributor Roles Taxonomy** (CRediT) is the NISO/ANSI Z39.104-2022
-standard for attributing contributions to scholarly works. There are
-exactly **14 roles**. Each has a stable URI that goes into machine-readable
-records (JATS XML, JSON-LD, RDF).
+The **Contributor Roles Taxonomy** (CRediT) is the NISO/ANSI Z39.104-2022 standard for attributing contributions to scholarly works.
+There are exactly **14 roles**.
+Each has a stable URI that goes into machine-readable records (JATS XML, JSON-LD, RDF).
 
 **Vocabulary URI**: `https://credit.niso.org/`
 
-When rendering or validating, role names MUST match one of the canonical
-strings below (case-sensitive comparison after Unicode-normalising dashes
-and the ampersand). The renderer accepts a few common variants (ASCII
-hyphen for the en-dash, "and" for "&") and normalises on output.
+When rendering or validating, role names MUST match one of the canonical strings below (case-sensitive comparison after Unicode-normalising dashes and the ampersand).
+The renderer accepts a few common variants (ASCII hyphen for the en-dash, "and" for "&") and normalises on output.
 
 ## The 14 Roles
 
@@ -31,8 +28,7 @@ hyphen for the en-dash, "and" for "&") and normalises on output.
 | 13 | Writing – original draft | `writing-original-draft` | Preparation, creation and/or presentation of the published work, specifically writing the initial draft (including substantive translation). |
 | 14 | Writing – review & editing | `writing-review-editing` | Preparation, creation and/or presentation of the published work by those from the original research group, specifically critical review, commentary or revision — including pre- or post-publication stages. |
 
-Role names and definitions © NISO, from <https://credit.niso.org/>, licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); definitions abridged here.
+Role names and definitions © NISO, from <https://credit.niso.org/>, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); definitions abridged here.
 The full URI for each role is `https://credit.niso.org/contributor-roles/<URI suffix>/`.
 
 ## Degree of Contribution (Optional)
@@ -43,8 +39,8 @@ CRediT optionally allows annotating each role with a degree of contribution:
 - `equal` — shares the role equally with one or more other contributors
 - `supporting` — assisted but did not lead
 
-This shows up in the rendered prose as e.g. *"...A.B. (lead), C.D. (supporting)"*
-and in JATS XML as `<role specific-use="lead">…</role>` (per JATS4R guidance).
+This shows up in the rendered prose as e.g. *"...A.B.
+(lead), C.D. (supporting)"* and in JATS XML as `<role specific-use="lead">…</role>` (per JATS4R guidance).
 
 ## Sources
 
