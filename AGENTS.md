@@ -91,6 +91,7 @@ A plugin's `license` names exactly the licenses its skills' `apm.yml` files decl
 Each entry is its plugin's whole manifest and says `"strict": false`, which E012 also checks: without it, claude.ai rejects a plugin that has no `plugin.json`.
 Each plugin's `source` is the repository root.
 In Claude Code and in Codex an installed plugin then holds the whole repository, so relative paths into sibling skills (`../<skill>/...`) resolve; claude.ai installs only the plugin's own skills, so there such a path reaches only a skill in the same plugin.
+A skill that needs a skill of another plugin falls back to loading it by name with the `Skill` tool where the path does not exist, as `review-repo-code-quality` does for `general-practices`.
 Plugins declare no `version`: Claude Code versions them by commit, so every merge is a new plugin version without a bump.
 Codex (0.172.0) installs from the same file.
 Add no plugin manifest at the repository root (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`): Codex would use it for every plugin and refuse each install on the name mismatch.
