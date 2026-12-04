@@ -70,12 +70,72 @@ It also supports other APM-compatible sources and user-level installations.
 For configuration options, see each skill’s `SKILL.md` (for example, [pr-review-update](skills/pr-review-update/SKILL.md#configuration) and [pr-feedback-review](skills/pr-feedback-review/SKILL.md#configuration)); supply values in your request rather than editing installed copies.
 To customize a skill for every run, add a section named after it (for example `## setup-codespell`) to your own agent instruction file (for example `~/.claude/CLAUDE.md`, or `CLAUDE.local.md` in a project); skills that follow [con-skill-conventions](skills/con-skill-conventions/conventions.md) treat it as overriding their defaults.
 
+## Claude Code plugins
+
+This repository is also a Claude Code [plugin marketplace](https://code.claude.com/docs/en/discover-plugins), `con-skills` ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)).
+Each plugin installs a group of the skills above:
+
+| Plugin | For |
+|--------|-----|
+| `con-common` | Skills the other plugins build on |
+| `con-practices` | Per-language practices for writing and reviewing code |
+| `con-code-quality` | Code-quality reviews of a repository or an organization |
+| `con-project-setup` | Setting up project tooling |
+| `con-maintenance` | Pull requests, issues, changelogs and CI regressions |
+| `con-skill-authoring` | Writing, installing and security-reviewing skills |
+| `con-writing` | Papers and prose |
+
+[`marketplace.json`](.claude-plugin/marketplace.json) lists each plugin's skills.
+`con-code-quality` uses skills from `con-common` and `con-practices`, and `con-project-setup` uses skills from `con-common`.
+Installing a plugin also installs the plugins it uses.
+In a Claude Code 2.1.275 or later session, install the plugins you want in one step:
+
+```text
+/plugin install con-common --marketplace con/skills
+/plugin install con-practices --marketplace con/skills
+/plugin install con-code-quality --marketplace con/skills
+/plugin install con-project-setup --marketplace con/skills
+/plugin install con-maintenance --marketplace con/skills
+/plugin install con-skill-authoring --marketplace con/skills
+/plugin install con-writing --marketplace con/skills
+```
+
+In older versions, add the marketplace first (`/plugin marketplace add con/skills`), then install by name (`/plugin install con-code-quality@con-skills`).
+A plugin's skills are named after it, for example `/con-code-quality:review-repo-code-quality`.
+
+The plugins declare no version, so every commit to `master` is a new version.
+Auto-update is off for third-party marketplaces: turn it on for `con-skills` in `/plugin` (Marketplaces tab), or update a plugin with `claude plugin update con-code-quality@con-skills`.
+A plugin install records nothing in your project; use APM (above) when a project should pin the skills it uses.
+
+In Claude Code on the web, neither plugins installed on your computer nor marketplaces declared in a repository's settings are added to a session.
+Add the marketplace or its plugins to your claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), including `con-common` and `con-practices` with `con-code-quality`, and `con-common` with `con-project-setup`, and start a new session.
+There a plugin holds only its own skills, so a step that looks for a skill of another plugin by relative path, such as the closing `suggest-skill-fixes` step, is skipped.
+The code-quality reviews load `general-practices` by name there instead, and find the language guides beside it.
+
+## Codex
+
+Codex reads skills from `.agents/skills/` in a repository and from `~/.agents/skills/`, where APM's `--target agent-skills` installs them, so the APM instructions above work for Codex unchanged.
+Codex can also install the plugins above from this repository's Claude Code marketplace (tested with Codex CLI 0.172.0):
+
+```console
+codex plugin marketplace add con/skills
+codex plugin add con-common@con-skills
+codex plugin add con-practices@con-skills
+codex plugin add con-code-quality@con-skills
+```
+
+Codex does not install a plugin's `dependencies`, so add `con-common` and `con-practices` yourself with `con-code-quality`, and `con-common` with `con-project-setup`.
+Mention a skill with `$` and its listed name, for example `$con-code-quality:review-repo-code-quality`.
+Codex ignores the Claude Code frontmatter fields `allowed-tools` and `user-invocable`: its sandbox and approval settings decide what a skill may run, and helper skills such as `code-quality-report-conventions` appear in its skill list.
+The skills were written for Claude Code, so a step that names a Claude Code tool, such as `AskUserQuestion`, may need a nudge.
+`issue-triage` keeps its state under `.git/`, which Codex's sandbox keeps read-only.
+
 ## Development
 
 Skill sources live in `skills/<name>/`, each with its own `apm.yml`.
 Versioning is described in [`AGENTS.md`](AGENTS.md#skill-versions).
 See [author-apm-skills](skills/author-apm-skills/SKILL.md) for authoring and validation guidance.
-Run `tox -e validate,apm,reuse,security-static,security-deps` before submitting changes (environment requirements are in `tox.ini`).
+Run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --all-files` before submitting changes (environment requirements are in `tox.ini`).
 `pre-commit install` adds the [REUSE](https://reuse.software/) licensing check, the check that each `apm.yml` `license` matches it, and [md-lines](https://github.com/CodyCBakerPhD/md-lines-pre-commit), which puts each Markdown sentence on its own line, as commit hooks.
 CI checks skill structure, package restoration, licensing, and security; passing checks do not guarantee safety.
 

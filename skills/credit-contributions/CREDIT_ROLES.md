@@ -39,8 +39,7 @@ CRediT optionally allows annotating each role with a degree of contribution:
 - `equal` — shares the role equally with one or more other contributors
 - `supporting` — assisted but did not lead
 
-This shows up in the rendered prose as e.g. *"...A.B.
-(lead), C.D. (supporting)"* and in JATS XML as `<role specific-use="lead">…</role>` (per JATS4R guidance).
+This shows up in the rendered prose as e.g. *"... A.B. (lead), C.D. (supporting)"* and in JATS XML as `<role specific-use="lead">…</role>` (per JATS4R guidance).
 
 ## Sources
 
