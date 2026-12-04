@@ -184,7 +184,8 @@ A change no lens matches gets the correctness and project-fit angles only, and t
 `--domains` replaces this choice.
 
 **Language guides and companion skills.** Reviewers do not know `SKILL_DIR`, so find these skills for them and give each reviewer the absolute paths of the ones it gets, with its lenses, in `LENS_FILES`.
-Look for each beside this one (`../<name>/SKILL.md` from this file's directory); where that path does not exist (on claude.ai a plugin holds only its own skills), load the skill by name with the `Skill` tool, which names the directory it is installed in.
+Look for each beside this one (`../<name>/SKILL.md` from this file's directory).
+Where `../general-practices/SKILL.md` does not exist (on claude.ai a plugin holds only its own skills), load the `general-practices` skill with the `Skill` tool, which names the directory it is installed in.
 The installed language guides are the `*-practices` directories next to the `general-practices` directory.
 
 - `general-practices`, to every reviewer: the guides build on it, and the brief's Deprecation section takes its cycle from there;

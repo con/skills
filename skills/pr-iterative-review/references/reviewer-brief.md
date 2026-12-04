@@ -32,6 +32,7 @@ Change nothing: no edits under `{TREE}`, no commits, pushes, comments or other w
 Run nothing from the repository: no tests, builds, installs, hooks, or tools that load its configuration or plugins; the pull request's CI results stand in for them.
 Only **static** tools may run: tools already installed that run nothing from the repository and read none of its configuration, started from a scratch directory (the lenses, Style below, and the rows a language guide's `references/review.md` Tools table marks **static** name them).
 Anything else a guide names is **CI only** here: a review never consents to running the repository's code or configuration.
+In a guide's commands, `<checkout>` is `{TREE}` and `<scratch>` is your scratch directory; a row that needs more than the changed files (a copy of the tree, a download) goes under `not_checked`.
 Ask no questions, since nobody will answer: decide by these rules, and list what they leave open under `not_checked`.
 
 ### What to report
