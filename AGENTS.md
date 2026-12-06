@@ -90,3 +90,19 @@ A consumer still on the repository-root form (`git: con/skills` with `skills: [.
 Use `author-apm-skills` for APM authoring and maintenance, and `install-apm-skills` for metadata-only consumer setup.
 Keep generated copies out of consumer Git history.
 Run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --all-files`.
+
+## Claude Code plugin marketplace
+
+`.claude-plugin/marketplace.json` also publishes the skills as Claude Code plugins (marketplace `con-skills`).
+Every skill in `skills/` belongs to exactly one plugin, listed there as `./skills/<name>` (`ci/validate_skills.py` fails with E012 otherwise): add a new skill to the plugin whose topic fits, or start a plugin for it.
+Plugin names start with `con-`, which E012 also checks: a plugin's name becomes the namespace of its skills (`/con-code-quality:review-repo-code-quality`), and a generic name would share that namespace with other marketplaces' plugins.
+A plugin whose skills depend on a skill in another plugin (their `apm.yml` `dependencies`) lists that plugin under its own `dependencies`, as `con-code-quality` and `con-project-setup` do with `con-common`; E012 checks this too.
+A plugin's `license` names exactly the licenses its skills' `apm.yml` files declare (`ci/check_reuse.py` checks it).
+Each entry is its plugin's whole manifest and says `"strict": false`, which E012 also checks: without it, claude.ai rejects a plugin that has no `plugin.json`.
+Each plugin's `source` is the repository root.
+In Claude Code and in Codex an installed plugin then holds the whole repository, so relative paths into sibling skills (`../<skill>/...`) resolve; claude.ai installs only the plugin's own skills, so there such a path reaches only a skill in the same plugin.
+A skill that needs a skill of another plugin falls back to loading it by name with the `Skill` tool where the path does not exist, as `review-repo-code-quality` does for `general-practices`.
+Plugins declare no `version`: Claude Code versions them by commit, so every merge is a new plugin version without a bump.
+Codex (0.172.0) installs from the same file.
+Add no plugin manifest at the repository root (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`): Codex would use it for every plugin and refuse each install on the name mismatch.
+Add no `.agents/plugins/marketplace.json` either: Codex would read it instead of this file.
