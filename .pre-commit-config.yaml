@@ -1,10 +1,11 @@
 # The reuse and pyyaml versions follow tox.ini ([testenv:reuse] and [testenv:validate]); update them together.
 repos:
   # Needs Python 3.13 or newer.
-  - repo: https://github.com/CodyCBakerPhD/md-lines-pre-commit
-    rev: v0.1.0
+  # No release has the sentence-lines hook id yet, so this pins a commit on main.
+  - repo: https://github.com/CodyCBakerPhD/sentence-lines-pre-commit
+    rev: 615b010a92c7b7c1e71667e6b3b5903c1ca1dd21
     hooks:
-      - id: md-lines
+      - id: sentence-lines
         args: [--split-lists, "--abbreviations=..."]
   - repo: https://github.com/fsfe/reuse-tool
     rev: v6.3.0
