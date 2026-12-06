@@ -24,6 +24,29 @@
       "repository": "https://github.com/con/skills"
     },
     {
+      "name": "con-practices",
+      "description": "House practices per language, for writing code and reviewing pull requests or repositories: a shared general-practices base, and guides for Python, TypeScript (with Vue and Vuetify), Go, Rust, Haskell, shell, and awk.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/general-practices",
+        "./skills/python-practices",
+        "./skills/ts-practices",
+        "./skills/ts-vue-practices",
+        "./skills/ts-vuetify-practices",
+        "./skills/go-practices",
+        "./skills/rust-practices",
+        "./skills/haskell-practices",
+        "./skills/shell-practices",
+        "./skills/awk-practices"
+      ],
+      "license": "MIT",
+      "keywords": ["code-review", "python", "typescript", "vue", "vuetify", "go", "rust", "haskell", "shell", "awk"],
+      "category": "development",
+      "homepage": "https://github.com/con/skills",
+      "repository": "https://github.com/con/skills"
+    },
+    {
       "name": "con-code-quality",
       "description": "Functionality-preserving code-quality reviews of one repository or of an organization of related repositories, with shared report conventions and the project inventory and status checks the organization review uses.",
       "source": "./",
@@ -35,7 +58,7 @@
         "./skills/scan-projects",
         "./skills/github-project-status"
       ],
-      "dependencies": ["con-common"],
+      "dependencies": ["con-common", "con-practices"],
       "license": "MIT",
       "keywords": ["code-review", "code-quality", "refactoring"],
       "category": "development",
