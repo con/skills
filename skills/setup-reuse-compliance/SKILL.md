@@ -32,8 +32,8 @@ Includes special support for BIDS datasets, Data Use Ontology (DUO) integration,
 These override anything later in the skill that suggests otherwise:
 
 1. **Stay close to what the project already says.** Your job is to make existing licensing *machine-readable*, not to relicense parts of the project.
-   If the project already ships a single `LICENSE` (e.g.
-   Apache-2.0), the default outcome is **one** annotation block covering everything under that same license. Do **not** introduce additional licenses (CC-BY-4.0 for docs, CC0-1.0 for configs, MIT for scripts, etc.) on your own initiative — those are governance decisions for the maintainers, not cleanup the linter requires.
+   If the project already ships a single `LICENSE` (e.g. Apache-2.0), the default outcome is **one** annotation block covering everything under that same license.
+   Do **not** introduce additional licenses (CC-BY-4.0 for docs, CC0-1.0 for configs, MIT for scripts, etc.) on your own initiative — those are governance decisions for the maintainers, not cleanup the linter requires.
 2. **Only introduce a second license when the repo already declares one.** Triggers: `dataset_description.json` has its own `License` field; `package.json`/`pyproject.toml` declares a different license for a sub-package; a docs directory has its own `LICENSE`; in-file SPDX headers in vendored code; an explicit user request.
    Absent those, do not split.
 3. **Scope = git-tracked files.** `reuse lint` walks the working tree and will surface untracked-but-not-gitignored paths (caches, tool output, scratch dirs).

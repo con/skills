@@ -26,9 +26,9 @@ What holds for one language only lives in that language's guide, a sibling skill
 
 Each guide is two files, laid out as `general-practices` describes: a short `SKILL.md` with the language's preferences, which also serves writing code and reviewing pull requests, and a `references/review.md` with what this review needs beyond them: **Project rules** in full, **Tools** (for each sweep, a tool marked **static** or **consent**, including a way to draw the import graph), **Checks** (each with the report category it usually lands in, among them the idiom for a closed set of values and a Currency group), **Not findings** (what looks dead or wrong in that language but is not), and **Verification** (the commands that show a change preserved behavior).
 In this skill, "the guide" means both files, and the steps below refer to those sections.
-`general-practices` (`../general-practices/SKILL.md`), which every guide builds on, says how to weigh them and how to add one, and defines the tool marks, the categories, and the architecture principles used below.
-Step 1 reads it before the guides.
-APM installs the guides, `general-practices`, the report conventions, and `analyze-duplicates` with this skill.
+`general-practices`, which every guide builds on, says how to weigh them and how to add one, and defines the tool marks, the categories, and the architecture principles used below.
+Step 1 reads it before the guides and finds the guides beside it.
+APM installs the guides, `general-practices`, the report conventions, and `analyze-duplicates` with this skill; as Claude Code plugins, `con-practices` holds the guides and `general-practices`.
 
 Shared rules — where the report goes, the provenance stamp that records which version of this skill produced it, evidence standards, re-review, and confidence/status labels — live in [`../code-quality-report-conventions/report-conventions.md`](../code-quality-report-conventions/report-conventions.md), a sibling skill installed alongside this one.
 Read that file first; it is part of this skill's contract.
@@ -135,10 +135,12 @@ Before Step 1, in this order: (1) the `MULTI_AGENT_MODE` check (Configuration); 
 
 Read `AGENTS.md` / `CLAUDE.md` and `CONTRIBUTING.md`, whichever exist.
 
-Read `../general-practices/SKILL.md`; if it is not installed, stop and report that `general-practices` must be installed.
+Read `general-practices`: `../general-practices/SKILL.md`, or, where that path does not exist (on claude.ai a plugin holds only its own skills), load the `general-practices` skill with the `Skill` tool, which names the directory it is installed in.
+If neither finds it, stop and report that `general-practices` must be installed (with APM, or as the `con-practices` plugin).
+The installed guides are the `*-practices` directories next to the `general-practices` directory.
 
 Then find the languages in scope: list the tracked files (`git ls-files`) by extension, and by shebang for scripts without one, leaving out what the scope excludes.
-Read the Recognize section of every installed `../*-practices/SKILL.md` (the table's guides and any others), match them against that list and, where a guide says so, against file contents (shell inside CI workflows, for example), and load each guide that matches: its `SKILL.md` and its `references/review.md`.
+Read the Recognize section of every installed guide's `SKILL.md` (the table's guides and any others), match them against that list and, where a guide says so, against file contents (shell inside CI workflows, for example), and load each guide that matches: its `SKILL.md` and its `references/review.md`.
 A language still unmatched gets the general checks only, whether its guide in the table is not installed (Method & limits names it) or it has no guide.
 The general checks are the language-independent parts of this procedure: Step 2's duplication, project-rule-drift, inert-configuration and currency sweeps and its "in any language" idiom checks, `lizard` where it supports the language, plain searches, and Step 3.
 Say in Method & limits which languages got only these.

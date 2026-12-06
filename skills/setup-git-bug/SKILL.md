@@ -261,7 +261,7 @@ Good insertion points:
 
 Insert the following section, adapting to the project's documentation style:
 
-```markdown
+````markdown
 ## Git-bug: Local Issue Tracking
 
 This project uses [git-bug](https://github.com/git-bug/git-bug) for distributed,
@@ -328,10 +328,12 @@ git bug push origin
 
 ### Known Limitations
 
-- **Images/media**: Bridge importers preserve image URLs as markdown text but do not download image blobs.
-  Images from `user-images.githubusercontent.com` are accessible only while GitHub hosts them.
-- **Two-way sync**: While git-bug supports pushing changes back to GitHub, the primary workflow is pull-from-GitHub for offline access.
-```
+- **Images/media**: Bridge importers preserve image URLs as markdown text but
+  do not download image blobs. Images from `user-images.githubusercontent.com`
+  are accessible only while GitHub hosts them.
+- **Two-way sync**: While git-bug supports pushing changes back to GitHub,
+  the primary workflow is pull-from-GitHub for offline access.
+````
 
 **Important**: Adapt the backtick fencing to match the project's existing style.
 Some projects use 4-space indentation for code blocks instead of triple backticks.
