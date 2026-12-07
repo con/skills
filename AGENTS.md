@@ -31,7 +31,7 @@ Keep operational instructions self-contained in each skill; this convention prov
 
 ### Line breaks in Markdown
 
-Write Markdown in this repository one sentence per line; the `md-lines` pre-commit hook fixes most of it.
+Write Markdown in this repository one sentence per line; the `sentence-lines` pre-commit hook fixes most of it.
 In PR bodies and comments, write one line per paragraph.
 
 ### Skill versions

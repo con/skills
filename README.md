@@ -137,7 +137,7 @@ Skill sources live in `skills/<name>/`, each with its own `apm.yml`.
 Versioning is described in [`AGENTS.md`](AGENTS.md#skill-versions).
 See [author-apm-skills](skills/author-apm-skills/SKILL.md) for authoring and validation guidance.
 Run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --all-files` before submitting changes (environment requirements are in `tox.ini`).
-`pre-commit install` adds the [REUSE](https://reuse.software/) licensing check, the check that each `apm.yml` `license` matches it, and [md-lines](https://github.com/CodyCBakerPhD/md-lines-pre-commit), which puts each Markdown sentence on its own line, as commit hooks.
+`pre-commit install` adds the [REUSE](https://reuse.software/) licensing check, the check that each `apm.yml` `license` matches it, and [sentence-lines](https://github.com/con/sentence-lines-pre-commit), which puts each Markdown sentence on its own line, as commit hooks.
 CI checks skill structure, package restoration, licensing, and security; passing checks do not guarantee safety.
 
 ## Repo-wide conventions
