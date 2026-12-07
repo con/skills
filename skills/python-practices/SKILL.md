@@ -21,8 +21,8 @@ Generated code is out of scope unless the project edits it by hand: version file
 
 ## Project rules
 
-Read `pyproject.toml` (`[project]`, `requires-python`, the `[tool.*]`
-tables), the environment and lock files (`pixi.toml` / `pixi.lock`, `uv.lock`, `environment.yml`), `tox.ini` or `noxfile.py`, `.pre-commit-config.yaml`, and the CI matrix. The oldest supported Python bounds what may be proposed: no `match` or run-time `X | Y` before 3.10, no `enum.StrEnum` or `typing.Self` before 3.11.
+Read `pyproject.toml` (`[project]`, `requires-python`, the `[tool.*]` tables), the environment and lock files (`pixi.toml` / `pixi.lock`, `uv.lock`, `environment.yml`), `tox.ini` or `noxfile.py`, `.pre-commit-config.yaml`, and the CI matrix.
+The oldest supported Python bounds what may be proposed: no `match` or run-time `X | Y` before 3.10, no `enum.StrEnum` or `typing.Self` before 3.11.
 
 ## Preferences
 
