@@ -14,6 +14,7 @@ Track `apm.yml`, `apm.lock.yaml`, and setup files.
 For a collection whose skills are packages of their own (each `skills/<name>/` has an `apm.yml`, as in `con/skills`), list one dependency per skill so the lock records each skill's version:
 
 ```yaml
+targets: [agent-skills]
 dependencies:
   apm:
     - git: con/skills
@@ -28,7 +29,7 @@ A version works only where the source tags each skill's versions (`con/skills` d
 For a project with only generated `.agents/` content:
 
 ```gitignore
-/apm_modules/
+apm_modules/
 /.agents/
 ```
 
