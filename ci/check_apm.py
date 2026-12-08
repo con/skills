@@ -118,13 +118,20 @@ def check_local_versions(lock: object, versions: dict[str, str]) -> None:
             raise RuntimeError(f'lock records {name} as {locked.get(name)!r}, apm.yml says {version!r}')
 
 
-def check_deployed(consumer: Path, package: Path, selection: list[str]) -> dict[str, bytes]:
+def check_deployed(consumer: Path, package: Path, selection: list[str],
+                   source_license: bytes | None = None) -> dict[str, bytes]:
     installed = snapshot(consumer / '.agents/skills')
     actual_names = {p.parts[0] for p in map(Path, installed)}
     if actual_names != set(selection):
         raise RuntimeError(f'unexpected deployed skills: {actual_names}')
     expected = {relative: content for relative, content in snapshot(package / 'skills').items()
                 if Path(relative).parts[0] in selection}
+    if source_license is not None:
+        # Newer APM clients carry the repository license into Git subpackages.
+        for name in selection:
+            relative = f'{name}/LICENSE'
+            if relative in installed:
+                expected.setdefault(relative, source_license)
     if installed.keys() != expected.keys():
         raise RuntimeError('deployed resource paths differ from package')
     for relative, content in expected.items():
@@ -309,7 +316,8 @@ def main() -> None:
             f'/.agents/skills/{name}/\n' for name in deployed))
         metadata = {name: (consumer / name).read_bytes()
                     for name in ('apm.yml', 'apm.lock.yaml', '.gitignore')}
-        installed = check_deployed(consumer, package, deployed)
+        source_license = (ROOT / 'LICENSE').read_bytes() if args.source else None
+        installed = check_deployed(consumer, package, deployed, source_license)
         lock = yaml.safe_load(metadata['apm.lock.yaml'])
         if args.source:
             check_pin(lock, args.source, versions)
