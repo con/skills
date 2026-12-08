@@ -24,7 +24,8 @@ on:
 
 concurrency:
   group: tag-skills
-  cancel-in-progress: false
+  # Keep pending bumps when several merges arrive while a release is running.
+  queue: max
 
 permissions: {}
 

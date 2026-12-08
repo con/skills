@@ -82,7 +82,8 @@ Consumers depend on a skill as a subdirectory of this repository, by version or 
 Either way the lock records the commit and that skill's version from its `apm.yml` there.
 
 APM resolves a version `ref` only against Git tags, so every skill version has one, named `<name>--v<version>` (e.g. `suggest-skill-fixes--v0.2.0`): APM's per-package tag pattern `{name}--v{version}`, where it takes `{name}` from the last segment of the dependency's `path`, which is the skill's directory and package name.
-The tags are created automatically (see "Skill versions"); `ci/check_apm.py` checks the format against APM's resolver.
+The tags are created automatically (see "Skill versions").
+`ci/check_apm.py` tests versioned installs and updates with the APM CLI against a tagged Git fixture.
 Versions current when tagging began are tagged at the commit that introduced the workflow; earlier versions have no tag and stay reachable by SHA only.
 A SHA pin is moved by editing the SHA, not with `apm update`.
 Avoid a comparison range (`>=0.3.0`, also with an upper bound as in `>=0.3.0 <1.0.0`): when no tag of the skill satisfies it, APM falls back to bare `<version>` tags and lands on the old repository-wide tag `0.20261015.0`, where most skills do not exist; a caret or tilde range (`^0.3.0`) cannot match that tag and fails instead.

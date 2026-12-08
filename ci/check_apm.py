@@ -8,13 +8,14 @@ way into a disposable consumer, verifies the deployed files (a skill's
 ``path: ../<sibling>`` dependencies included) and the versions in the lock,
 restores a fresh consumer from the manifest and lock with
 ``apm install --frozen``, audits it, and confirms the audit catches tampering.
-It also asks APM's own tag resolver whether a consumer's ``ref: <version>``
-for each skill selects the tag ``ci/tag_skills.py`` creates for that version.
+It also installs a skill by version from a disposable Git monorepo with
+real release tags, restores the result from the lock, and updates a range.
 The repository root is not a package: nobody installs con/skills as a whole.
 """
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 import re
 import shutil
@@ -28,8 +29,8 @@ from skill_common import find_skill_dirs, version_tag
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def run(*args: str, cwd: Path) -> None:
-    subprocess.run(args, cwd=cwd, check=True)
+def run(*args: str, cwd: Path, env: dict[str, str] | None = None) -> None:
+    subprocess.run(args, cwd=cwd, env=env, check=True)
 
 
 def snapshot(root: Path) -> dict[str, bytes]:
@@ -117,13 +118,20 @@ def check_local_versions(lock: object, versions: dict[str, str]) -> None:
             raise RuntimeError(f'lock records {name} as {locked.get(name)!r}, apm.yml says {version!r}')
 
 
-def check_deployed(consumer: Path, package: Path, selection: list[str]) -> dict[str, bytes]:
+def check_deployed(consumer: Path, package: Path, selection: list[str],
+                   source_license: bytes | None = None) -> dict[str, bytes]:
     installed = snapshot(consumer / '.agents/skills')
     actual_names = {p.parts[0] for p in map(Path, installed)}
     if actual_names != set(selection):
         raise RuntimeError(f'unexpected deployed skills: {actual_names}')
     expected = {relative: content for relative, content in snapshot(package / 'skills').items()
                 if Path(relative).parts[0] in selection}
+    if source_license is not None:
+        # Newer APM clients carry the repository license into Git subpackages.
+        for name in selection:
+            relative = f'{name}/LICENSE'
+            if relative in installed:
+                expected.setdefault(relative, source_license)
     if installed.keys() != expected.keys():
         raise RuntimeError('deployed resource paths differ from package')
     for relative, content in expected.items():
@@ -133,42 +141,123 @@ def check_deployed(consumer: Path, package: Path, selection: list[str]) -> dict[
     return installed
 
 
-def check_version_tags(versions: dict[str, str]) -> None:
-    """APM resolves ``ref: <version>`` for each skill to that skill's own tag.
+def fixture_commit(repo: Path) -> str:
+    run('git', 'add', '.', cwd=repo)
+    run('git', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgSign=false',
+        '-c', 'user.name=APM test fixture', '-c', 'user.email=fixture@example.invalid',
+        'commit', '--quiet', '--message', 'Record synthetic skill release', cwd=repo)
+    return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip()
 
-    A consumer writes ``{git: con/skills, path: skills/<name>, ref: <version>}``.
-    This runs the installed APM's parsing of that entry, its choice of the
-    name it looks for in tags, and its tag matching, against the tags
-    ``ci/tag_skills.py`` would have created plus the old repository-wide one.
-    No network: the tag list is handed to the resolver directly.  It uses APM
-    internals, so an APM upgrade that moves them fails here, which is the
-    moment to re-check the tag format.
-    """
-    from apm_cli.deps.git_semver_resolver import GitSemverResolver
-    from apm_cli.install.helpers import ref_reuse
-    from apm_cli.marketplace.ref_resolver import RemoteRef
-    from apm_cli.models.dependency.reference import DependencyReference
 
-    package_name = ref_reuse._git_semver_package_name
-    tags = [version_tag(name, version) for name, version in versions.items()]
-    tags.append('0.20261015.0')
+def check_fixture_lock(consumer: Path, repository: str, revision: str,
+                       version: str, helper_version: str) -> None:
+    lock = yaml.safe_load((consumer / 'apm.lock.yaml').read_text())
+    check_pin(lock, f'{repository}#{revision}', {'primary': version, 'helper': helper_version})
+    primary = next(entry for entry in lock_entries(lock) if entry.get('virtual_path') == 'skills/primary')
+    tag = version_tag('primary', version)
+    if primary.get('resolved_tag') != tag:
+        raise RuntimeError(f'expected {tag} in the lock, got {primary.get("resolved_tag")!r}')
 
-    class Tags:
-        def list_remote_refs(self, *_args: object, **_kwargs: object) -> list:
-            return [RemoteRef(name=f'refs/tags/{tag}', sha=f'{index:040x}')
-                    for index, tag in enumerate(tags)]
 
-    resolver = GitSemverResolver(Tags())
-    for name, version in versions.items():
-        dependency = DependencyReference.parse_from_dict(
-            {'git': 'con/skills', 'path': f'skills/{name}', 'ref': version})
-        if not ref_reuse.is_git_semver_resolution_eligible(dependency):
-            raise RuntimeError(f'APM does not resolve ref {version!r} of {name} from tags')
-        resolved = resolver.resolve(owner_repo='con/skills', constraint=version,
-                                    package_name=package_name(dependency))
-        if resolved.resolved_tag != version_tag(name, version):
-            raise RuntimeError(f'APM resolves {name} {version} to tag {resolved.resolved_tag!r}, '
-                               f'not {version_tag(name, version)!r}')
+def check_versioned_install(base: Path) -> None:
+    # Test APM's Git transport and public CLI rather than importing its resolver.
+    # Rewrite only this fixture's remote, with a separate config and cache.
+    repo = base / 'versioned-source'
+    repo.mkdir()
+    run('git', 'init', '--quiet', cwd=repo)
+    repository = 'apm-fixtures/skill-monorepo'
+    git_config = base / 'fixture.gitconfig'
+    run('git', 'config', '--file', str(git_config), f'url.{repo.as_uri()}.insteadOf',
+        f'https://github.com/{repository}.git', cwd=base)
+    env = {
+        **os.environ,
+        'GIT_CONFIG_GLOBAL': str(git_config),
+        'GIT_CONFIG_NOSYSTEM': '1',
+        'APM_HOME': str(base / 'fixture-apm-home'),
+        'APM_CACHE_DIR': str(base / 'fixture-apm-cache'),
+    }
+
+    version = '0.2.0'
+    for name in ('primary', 'helper'):
+        skill = repo / 'skills' / name
+        skill.mkdir(parents=True)
+        (skill / 'SKILL.md').write_text(f'---\nname: {name}\ndescription: Test skill\n---\n\n# {name}\n')
+        manifest = {'name': name, 'version': version, 'description': 'Test package', 'type': 'skill'}
+        if name == 'primary':
+            manifest['dependencies'] = {'apm': [{'path': '../helper'}]}
+        (skill / 'apm.yml').write_text(yaml.safe_dump(manifest))
+
+    revision = fixture_commit(repo)
+    tag = version_tag('primary', version)
+    run('git', 'tag', tag, revision, cwd=repo)
+    run('git', 'tag', version_tag('helper', version), revision, cwd=repo)
+    run('git', 'tag', '0.20261015.0', revision, cwd=repo)
+
+    consumer = base / 'versioned-consumer'
+    consumer.mkdir()
+    run('git', 'init', '--quiet', cwd=consumer, env=env)
+    run('apm', 'install', f'{repository}/skills/primary#{version}',
+        '--target', 'agent-skills', '--no-policy', cwd=consumer, env=env)
+    check_fixture_lock(consumer, repository, revision, version, version)
+    installed = check_deployed(consumer, repo, ['primary', 'helper'])
+
+    fresh = base / 'versioned-fresh'
+    fresh.mkdir()
+    metadata = {name: (consumer / name).read_bytes() for name in ('apm.yml', 'apm.lock.yaml')}
+    for name, content in metadata.items():
+        (fresh / name).write_bytes(content)
+    fresh_env = {**env, 'APM_CACHE_DIR': str(base / 'fixture-fresh-cache')}
+    run('apm', 'install', '--frozen', '--no-policy', cwd=fresh, env=fresh_env)
+    run('apm', 'audit', '--ci', '--no-policy', cwd=fresh, env=fresh_env)
+    if any((fresh / name).read_bytes() != content for name, content in metadata.items()):
+        raise RuntimeError('frozen restore changed versioned dependency metadata')
+    if snapshot(fresh / '.agents/skills') != installed:
+        raise RuntimeError('frozen restore changed the versioned skill or its dependency')
+
+    ranged = base / 'ranged-consumer'
+    ranged.mkdir()
+    run('git', 'init', '--quiet', cwd=ranged, env=env)
+    (ranged / 'apm.yml').write_text(yaml.safe_dump({
+        'name': 'ranged-consumer',
+        'version': '0.0.0',
+        'targets': ['agent-skills'],
+        'dependencies': {'apm': [{'git': repository, 'path': 'skills/primary', 'ref': '^0.2.0'}]},
+    }))
+    run('apm', 'install', '--no-policy', cwd=ranged, env=env)
+    check_fixture_lock(ranged, repository, revision, version, version)
+
+    new_version = '0.2.1'
+    manifest_path = repo / 'skills/primary/apm.yml'
+    manifest = yaml.safe_load(manifest_path.read_text())
+    manifest['version'] = new_version
+    manifest_path.write_text(yaml.safe_dump(manifest))
+    new_revision = fixture_commit(repo)
+    run('git', 'tag', version_tag('primary', new_version), new_revision, cwd=repo)
+
+    previous_manifest = (ranged / 'apm.yml').read_bytes()
+    previous_files = snapshot(ranged / '.agents/skills')
+    run('apm', 'install', '--frozen', '--no-policy', cwd=ranged, env=env)
+    # APM 0.31 can normalize a sibling's ref spelling on frozen replay.
+    check_fixture_lock(ranged, repository, revision, version, version)
+    if snapshot(ranged / '.agents/skills') != previous_files:
+        raise RuntimeError('frozen restore changed files in the ranged install')
+    run('apm', 'update', '--yes', cwd=ranged, env=env)
+    check_fixture_lock(ranged, repository, new_revision, new_version, version)
+    check_deployed(ranged, repo, ['primary', 'helper'])
+    if (ranged / 'apm.yml').read_bytes() != previous_manifest:
+        raise RuntimeError('updating the version range changed the manifest')
+    run('apm', 'audit', '--ci', '--no-policy', cwd=ranged, env=env)
+
+    missing = base / 'missing-release-consumer'
+    missing.mkdir()
+    result = subprocess.run(
+        ['apm', 'install', f'{repository}/skills/primary#^0.3.0',
+         '--target', 'agent-skills', '--no-policy'],
+        cwd=missing, env=env, capture_output=True, text=True,
+    )
+    if (result.returncode == 0 or 'no matching tag' not in (result.stdout + result.stderr).lower()
+            or (missing / 'apm.lock.yaml').exists()):
+        raise RuntimeError(f'expected no matching release for ^0.3.0:\n{result.stdout}{result.stderr}')
 
 
 def main() -> None:
@@ -191,10 +280,10 @@ def main() -> None:
         selection = names
     deployed = with_dependencies(selection)
     versions = {p.name: skill_version(p) for p in skill_dirs if p.name in deployed}
-    if not args.source:
-        check_version_tags(versions)
     with tempfile.TemporaryDirectory(prefix='con-skills-apm-') as directory:
         base = Path(directory)
+        if not args.source:
+            check_versioned_install(base)
         package = base / 'package'
         package.mkdir()
         for name in names:
@@ -227,7 +316,8 @@ def main() -> None:
             f'/.agents/skills/{name}/\n' for name in deployed))
         metadata = {name: (consumer / name).read_bytes()
                     for name in ('apm.yml', 'apm.lock.yaml', '.gitignore')}
-        installed = check_deployed(consumer, package, deployed)
+        source_license = (ROOT / 'LICENSE').read_bytes() if args.source else None
+        installed = check_deployed(consumer, package, deployed, source_license)
         lock = yaml.safe_load(metadata['apm.lock.yaml'])
         if args.source:
             check_pin(lock, args.source, versions)
@@ -254,8 +344,7 @@ def main() -> None:
         audit = subprocess.run(['apm', 'audit', '--ci', '--no-policy'], cwd=fresh)
         if audit.returncode == 0:
             raise RuntimeError('audit accepted tampered skill content')
-    print('Per-skill packages, versions in the lock, version tag names, and metadata-only '
-          'restoration verified.')
+    print('Per-skill packages, versions in the lock, and metadata-only restoration verified.')
 
 
 if __name__ == '__main__':
