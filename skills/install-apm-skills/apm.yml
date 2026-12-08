@@ -1,5 +1,5 @@
 name: install-apm-skills
-version: "0.1.1"
+version: "0.2.0"
 description: "Install and update pinned skills in a project, tracking metadata only"
 author: John Lee
 license: MIT
