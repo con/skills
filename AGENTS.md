@@ -45,7 +45,7 @@ The per-skill `apm.yml` versions start with the pull request that introduced the
 
 A version bump merged to `master` is the release.
 The `Tag skill versions` workflow (`.github/workflows/tag-skills.yml`, running `ci/tag_skills.py`) then creates the Git tag `<name>--v<version>` at that commit for every `skills/<name>/apm.yml` whose version has no tag yet; that tag is what lets a consumer ask for the skill by version (see "APM distribution").
-Do not create, move or delete these tags by hand, and do not add a repository-wide `v<version>` tag: APM would take it for a version of every skill.
+Do not create, move or delete these tags by hand, and do not add a repository-wide `v<version>` or bare `<version>` tag: APM would take it for a version of every skill.
 The workflow never moves a tag, so a change to a skill's files without a bump stays invisible to consumers who depend on the version: one more reason to bump in the same commit.
 
 `apm.yml` is the only place a skill's version lives: a `SKILL.md` frontmatter carries no `version:` (`ci/validate_skills.py` fails with E011).
@@ -86,7 +86,7 @@ The tags are created automatically (see "Skill versions").
 `ci/check_apm.py` tests versioned installs and updates with the APM CLI against a tagged Git fixture.
 Versions current when tagging began are tagged at the commit that introduced the workflow; earlier versions have no tag and stay reachable by SHA only.
 A SHA pin is moved by editing the SHA, not with `apm update`.
-Avoid a comparison range (`>=0.3.0`, also with an upper bound as in `>=0.3.0 <1.0.0`): when no tag of the skill satisfies it, APM falls back to bare `<version>` tags and lands on the old repository-wide tag `0.20261015.0`, where most skills do not exist; a caret or tilde range (`^0.3.0`) cannot match that tag and fails instead.
+Avoid a comparison range (`>=0.3.0`, also with an upper bound as in `>=0.3.0 <1.0.0`): when no tag of the skill satisfies it, APM falls back to any bare `<version>` tag in the repository, which is why this repository keeps none; an unsatisfied caret or tilde range (`^0.3.0`) fails instead.
 A consumer still on the repository-root form (`git: con/skills` with `skills: [...]`) replaces it with one subdirectory dependency per skill on its next pin move.
 Use `author-apm-skills` for APM authoring and maintenance, and `install-apm-skills` for metadata-only consumer setup.
 Keep generated copies out of consumer Git history.

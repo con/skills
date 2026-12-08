@@ -24,7 +24,8 @@ on:
 
 concurrency:
   group: tag-skills
-  # Keep pending bumps when several merges arrive while a release is running.
+  # Run every push: a replaced pending run would leave a version that was
+  # bumped again meanwhile untagged, and tag the others at a later commit.
   queue: max
 
 permissions: {}

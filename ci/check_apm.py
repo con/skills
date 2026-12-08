@@ -127,7 +127,8 @@ def check_deployed(consumer: Path, package: Path, selection: list[str],
     expected = {relative: content for relative, content in snapshot(package / 'skills').items()
                 if Path(relative).parts[0] in selection}
     if source_license is not None:
-        # Newer APM clients carry the repository license into Git subpackages.
+        # apm-cli 0.40 (not exercised at the 0.31.0 pin) copies the repository
+        # LICENSE into Git subpackages.
         for name in selection:
             relative = f'{name}/LICENSE'
             if relative in installed:
@@ -141,12 +142,10 @@ def check_deployed(consumer: Path, package: Path, selection: list[str],
     return installed
 
 
-def fixture_commit(repo: Path) -> str:
-    run('git', 'add', '.', cwd=repo)
-    run('git', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgSign=false',
-        '-c', 'user.name=APM test fixture', '-c', 'user.email=fixture@example.invalid',
-        'commit', '--quiet', '--message', 'Record synthetic skill release', cwd=repo)
-    return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip()
+def fixture_commit(repo: Path, env: dict[str, str]) -> str:
+    run('git', 'add', '.', cwd=repo, env=env)
+    run('git', 'commit', '--quiet', '--message', 'Record synthetic skill release', cwd=repo, env=env)
+    return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, env=env, text=True).strip()
 
 
 def check_fixture_lock(consumer: Path, repository: str, revision: str,
@@ -162,13 +161,17 @@ def check_fixture_lock(consumer: Path, repository: str, revision: str,
 def check_versioned_install(base: Path) -> None:
     # Test APM's Git transport and public CLI rather than importing its resolver.
     # Rewrite only this fixture's remote, with a separate config and cache.
+    # Every Git call of the fixture uses that config and not the user's, whose
+    # signing or hooks settings would otherwise apply to the commits and tags.
     repo = base / 'versioned-source'
     repo.mkdir()
-    run('git', 'init', '--quiet', cwd=repo)
     repository = 'apm-fixtures/skill-monorepo'
     git_config = base / 'fixture.gitconfig'
-    run('git', 'config', '--file', str(git_config), f'url.{repo.as_uri()}.insteadOf',
-        f'https://github.com/{repository}.git', cwd=base)
+    for suffix in ('', '.git'):  # APM tries both spellings
+        run('git', 'config', '--file', str(git_config), '--add', f'url.{repo.as_uri()}.insteadOf',
+            f'https://github.com/{repository}{suffix}', cwd=base)
+    run('git', 'config', '--file', str(git_config), 'user.name', 'APM test fixture', cwd=base)
+    run('git', 'config', '--file', str(git_config), 'user.email', 'fixture@example.invalid', cwd=base)
     env = {
         **os.environ,
         'GIT_CONFIG_GLOBAL': str(git_config),
@@ -176,6 +179,7 @@ def check_versioned_install(base: Path) -> None:
         'APM_HOME': str(base / 'fixture-apm-home'),
         'APM_CACHE_DIR': str(base / 'fixture-apm-cache'),
     }
+    run('git', 'init', '--quiet', cwd=repo, env=env)
 
     version = '0.2.0'
     for name in ('primary', 'helper'):
@@ -187,11 +191,11 @@ def check_versioned_install(base: Path) -> None:
             manifest['dependencies'] = {'apm': [{'path': '../helper'}]}
         (skill / 'apm.yml').write_text(yaml.safe_dump(manifest))
 
-    revision = fixture_commit(repo)
-    tag = version_tag('primary', version)
-    run('git', 'tag', tag, revision, cwd=repo)
-    run('git', 'tag', version_tag('helper', version), revision, cwd=repo)
-    run('git', 'tag', '0.20261015.0', revision, cwd=repo)
+    revision = fixture_commit(repo, env)
+    run('git', 'tag', version_tag('primary', version), revision, cwd=repo, env=env)
+    run('git', 'tag', version_tag('helper', version), revision, cwd=repo, env=env)
+    # A bare version tag, as con/skills once had: APM must not choose it.
+    run('git', 'tag', '0.20261015.0', revision, cwd=repo, env=env)
 
     consumer = base / 'versioned-consumer'
     consumer.mkdir()
@@ -231,8 +235,8 @@ def check_versioned_install(base: Path) -> None:
     manifest = yaml.safe_load(manifest_path.read_text())
     manifest['version'] = new_version
     manifest_path.write_text(yaml.safe_dump(manifest))
-    new_revision = fixture_commit(repo)
-    run('git', 'tag', version_tag('primary', new_version), new_revision, cwd=repo)
+    new_revision = fixture_commit(repo, env)
+    run('git', 'tag', version_tag('primary', new_version), new_revision, cwd=repo, env=env)
 
     previous_manifest = (ranged / 'apm.yml').read_bytes()
     previous_files = snapshot(ranged / '.agents/skills')
@@ -312,7 +316,7 @@ def main() -> None:
             run('apm', 'install', '--no-policy', cwd=consumer)
         ignore = consumer / '.gitignore'
         existing = ignore.read_text() if ignore.exists() else ''
-        ignore.write_text(existing.rstrip('\n') + '\n/apm_modules/\n' + ''.join(
+        ignore.write_text(existing.rstrip('\n') + '\n' + ''.join(
             f'/.agents/skills/{name}/\n' for name in deployed))
         metadata = {name: (consumer / name).read_bytes()
                     for name in ('apm.yml', 'apm.lock.yaml', '.gitignore')}
