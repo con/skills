@@ -9,7 +9,7 @@ way into a disposable consumer, verifies the deployed files (a skill's
 restores a fresh consumer from the manifest and lock with
 ``apm install --frozen``, audits it, and confirms the audit catches tampering.
 It also installs a skill by version from a disposable Git monorepo with
-real release tags and restores the result from the lock.
+real release tags, restores the result from the lock, and updates a range.
 The repository root is not a package: nobody installs con/skills as a whole.
 """
 from __future__ import annotations
@@ -142,6 +142,16 @@ def fixture_commit(repo: Path) -> str:
     return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip()
 
 
+def check_fixture_lock(consumer: Path, repository: str, revision: str,
+                       version: str, helper_version: str) -> None:
+    lock = yaml.safe_load((consumer / 'apm.lock.yaml').read_text())
+    check_pin(lock, f'{repository}#{revision}', {'primary': version, 'helper': helper_version})
+    primary = next(entry for entry in lock_entries(lock) if entry.get('virtual_path') == 'skills/primary')
+    tag = version_tag('primary', version)
+    if primary.get('resolved_tag') != tag:
+        raise RuntimeError(f'expected {tag} in the lock, got {primary.get("resolved_tag")!r}')
+
+
 def check_versioned_install(base: Path) -> None:
     # Test APM's Git transport and public CLI rather than importing its resolver.
     # Rewrite only this fixture's remote, with a separate config and cache.
@@ -181,11 +191,7 @@ def check_versioned_install(base: Path) -> None:
     run('git', 'init', '--quiet', cwd=consumer, env=env)
     run('apm', 'install', f'{repository}/skills/primary#{version}',
         '--target', 'agent-skills', '--no-policy', cwd=consumer, env=env)
-    lock = yaml.safe_load((consumer / 'apm.lock.yaml').read_text())
-    check_pin(lock, f'{repository}#{revision}', {'primary': version, 'helper': version})
-    primary = next(entry for entry in lock_entries(lock) if entry.get('virtual_path') == 'skills/primary')
-    if primary.get('resolved_tag') != tag:
-        raise RuntimeError(f'expected {tag} in the lock, got {primary.get("resolved_tag")!r}')
+    check_fixture_lock(consumer, repository, revision, version, version)
     installed = check_deployed(consumer, repo, ['primary', 'helper'])
 
     fresh = base / 'versioned-fresh'
@@ -200,6 +206,51 @@ def check_versioned_install(base: Path) -> None:
         raise RuntimeError('frozen restore changed versioned dependency metadata')
     if snapshot(fresh / '.agents/skills') != installed:
         raise RuntimeError('frozen restore changed the versioned skill or its dependency')
+
+    ranged = base / 'ranged-consumer'
+    ranged.mkdir()
+    run('git', 'init', '--quiet', cwd=ranged, env=env)
+    (ranged / 'apm.yml').write_text(yaml.safe_dump({
+        'name': 'ranged-consumer',
+        'version': '0.0.0',
+        'targets': ['agent-skills'],
+        'dependencies': {'apm': [{'git': repository, 'path': 'skills/primary', 'ref': '^0.2.0'}]},
+    }))
+    run('apm', 'install', '--no-policy', cwd=ranged, env=env)
+    check_fixture_lock(ranged, repository, revision, version, version)
+
+    new_version = '0.2.1'
+    manifest_path = repo / 'skills/primary/apm.yml'
+    manifest = yaml.safe_load(manifest_path.read_text())
+    manifest['version'] = new_version
+    manifest_path.write_text(yaml.safe_dump(manifest))
+    new_revision = fixture_commit(repo)
+    run('git', 'tag', version_tag('primary', new_version), new_revision, cwd=repo)
+
+    previous_manifest = (ranged / 'apm.yml').read_bytes()
+    previous_files = snapshot(ranged / '.agents/skills')
+    run('apm', 'install', '--frozen', '--no-policy', cwd=ranged, env=env)
+    # APM 0.31 can normalize a sibling's ref spelling on frozen replay.
+    check_fixture_lock(ranged, repository, revision, version, version)
+    if snapshot(ranged / '.agents/skills') != previous_files:
+        raise RuntimeError('frozen restore changed files in the ranged install')
+    run('apm', 'update', '--yes', cwd=ranged, env=env)
+    check_fixture_lock(ranged, repository, new_revision, new_version, version)
+    check_deployed(ranged, repo, ['primary', 'helper'])
+    if (ranged / 'apm.yml').read_bytes() != previous_manifest:
+        raise RuntimeError('updating the version range changed the manifest')
+    run('apm', 'audit', '--ci', '--no-policy', cwd=ranged, env=env)
+
+    missing = base / 'missing-release-consumer'
+    missing.mkdir()
+    result = subprocess.run(
+        ['apm', 'install', f'{repository}/skills/primary#^0.3.0',
+         '--target', 'agent-skills', '--no-policy'],
+        cwd=missing, env=env, capture_output=True, text=True,
+    )
+    if (result.returncode == 0 or 'no matching tag' not in (result.stdout + result.stderr).lower()
+            or (missing / 'apm.lock.yaml').exists()):
+        raise RuntimeError(f'expected no matching release for ^0.3.0:\n{result.stdout}{result.stderr}')
 
 
 def main() -> None:
