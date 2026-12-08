@@ -86,7 +86,7 @@ The tags are created automatically (see "Skill versions").
 `ci/check_apm.py` tests versioned installs and updates with the APM CLI against a tagged Git fixture.
 Versions current when tagging began are tagged at the commit that introduced the workflow; earlier versions have no tag and stay reachable by SHA only.
 A SHA pin is moved by editing the SHA, not with `apm update`.
-Avoid a comparison range (`>=0.3.0`, also with an upper bound as in `>=0.3.0 <1.0.0`): when no tag of the skill satisfies it, APM falls back to any bare `<version>` tag in the repository, which is why this repository keeps none; an unsatisfied caret or tilde range (`^0.3.0`) fails instead.
+Avoid a comparison range (`>=0.3.0`, also with an upper bound as in `>=0.3.0 <1.0.0`): when no tag of the skill satisfies it, APM falls back to a bare `<version>` tag that does, which is why this repository keeps none; an unsatisfied caret or tilde range (`^0.3.0`) fails instead.
 A consumer still on the repository-root form (`git: con/skills` with `skills: [...]`) replaces it with one subdirectory dependency per skill on its next pin move.
 Use `author-apm-skills` for APM authoring and maintenance, and `install-apm-skills` for metadata-only consumer setup.
 Keep generated copies out of consumer Git history.

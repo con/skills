@@ -263,6 +263,24 @@ def check_versioned_install(base: Path) -> None:
             or (missing / 'apm.lock.yaml').exists()):
         raise RuntimeError(f'expected no matching release for ^0.3.0:\n{result.stdout}{result.stderr}')
 
+    # The fallback AGENTS.md warns about: a comparison range that no tag of the
+    # skill satisfies takes a bare version tag that does.
+    fallback = base / 'fallback-consumer'
+    fallback.mkdir()
+    run('git', 'init', '--quiet', cwd=fallback, env=env)
+    (fallback / 'apm.yml').write_text(yaml.safe_dump({
+        'name': 'fallback-consumer',
+        'version': '0.0.0',
+        'targets': ['agent-skills'],
+        'dependencies': {'apm': [{'git': repository, 'path': 'skills/primary', 'ref': '>=0.3.0 <1.0.0'}]},
+    }))
+    run('apm', 'install', '--no-policy', cwd=fallback, env=env)
+    lock = yaml.safe_load((fallback / 'apm.lock.yaml').read_text())
+    primary = next(entry for entry in lock_entries(lock) if entry.get('virtual_path') == 'skills/primary')
+    if primary.get('resolved_tag') != '0.20261015.0':
+        raise RuntimeError('expected the comparison range to fall back to the bare version tag, '
+                           f'got {primary.get("resolved_tag")!r}')
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,

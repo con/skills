@@ -76,7 +76,7 @@ A merged version bump is the release.
 Consumers pin a commit, where APM reads the skill's `apm.yml`, or ask for the version, which APM resolves only against Git tags.
 So tag each released skill version, in a monorepo as `SKILL--vVERSION` (APM's `{name}--v{version}` pattern; for a subdirectory dependency `{name}` is the last segment of its path), by automation that creates missing tags and never moves one.
 In `con/skills` the `Tag skill versions` workflow does this on every push to `master`; do not tag by hand there.
-Check a new tag format against APM's resolver before relying on it, and do not add a repository-wide `vVERSION` tag to a monorepo: it matches every package.
+Check a new tag format against APM's resolver before relying on it, and do not add a repository-wide `vVERSION` or bare `VERSION` tag to a monorepo: it matches every package.
 
 After publication, downstream adoption changes the requested APM source/ref and generated lock.
 Use the consumer's pinned APM environment, explicit target and skill selection, ignored deployment paths, setup task, AGENTS.md note, and fresh-checkout validation.
