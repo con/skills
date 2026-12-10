@@ -86,14 +86,14 @@ Record them in Method & limits.
 
 ### Recommended run settings
 
-This skill recommends the most capable model the agent offers, at the reasoning effort that model's own guidance gives for long agentic work.
+This skill recommends the most capable model the agent offers, at its highest reasoning effort.
 The steps that decide a review's worth (Step 3's architecture pass, Step 4's judgment of whether a change preserves behavior, Step 6's re-review) are judgment no tool makes, and a weaker model or a lower effort gives a thinner review that looks complete.
 What a review costs is held down by the other rows: no multi-agent mode and few subagents.
 
 | Setting | Recommended | Why |
 |---|---|---|
 | Model | the most capable one the agent offers | the design and safety judgments are the review |
-| Reasoning effort | the level the model's own guidance gives for long agentic work, on the main session and on every subagent that judges ("Model and effort per step"); the highest level where the model has no such guidance | a provider may say that gains above some level are uneven and keep the highest for rare tasks, and then that level is the recommendation |
+| Reasoning effort | the highest level, on the main session and on every subagent that judges ("Model and effort per step") | the same |
 | Multi-agent or workflow modes | off (`MULTI_AGENT_MODE: stop` ends the review when one is on) | they start many subagents at once, past `MAX_SUBAGENTS` |
 
 **Find what the session runs and what it could run.**
@@ -102,7 +102,7 @@ For the model, do not write "could not be checked" before looking in these place
 
 1. the models the agent's environment or system context lists;
 2. the models its subagent tool offers;
-3. any model reference the agent ships (a bundled API or model guide), which is also where a model's effort guidance is found;
+3. any model reference the agent ships (a bundled API or model guide);
 4. the provider's models API, where credentials exist.
 
 Prefer a source that ranks capability: a higher price or a "costlier" flag suggests a higher tier and does not prove it.
@@ -111,13 +111,12 @@ Only when none of these settles it, say so, and point the person to where they c
 
 **The run-settings gate.**
 A skill cannot change the session's model, reasoning effort or modes; only the person can, and for the model and the effort that usually means starting a new session.
-So when a person started the review in a conversation, and the model is less capable or the effort lower than recommended without the request having asked for it, ask one question first and alone, in its own `AskUserQuestion` prompt, right after the `MULTI_AGENT_MODE` check and before the Inputs prompt.
+So when a person started the review in a conversation, and the model is not the most capable one or the effort is not the highest, without the request having asked for that, ask one question first and alone, in its own `AskUserQuestion` prompt, right after the `MULTI_AGENT_MODE` check and before the Inputs prompt.
 A question that shares a prompt with others takes effect only once all of them are answered, and a "stop" then throws the other answers away.
-The question opens with "This skill recommends the most capable model available at the reasoning effort its guidance gives for long agentic work", names each differing setting with its value and the recommended one, and offers two answers, the recommended one first: stop, so the person can start a new session with those settings and run the review there (say how in this agent), or continue as set.
+The question opens with "This skill recommends the most capable model available at its highest reasoning effort", names each differing setting with its value and the recommended one, and offers two answers, the recommended one first: stop, so the person can start a new session with those settings and run the review there (say how in this agent), or continue as set.
 Until that answer is "continue", read nothing beyond the session's settings and this skill's own files: no file of the reviewed repository, no clone, no listing made to prepare a later question.
 On "stop", end the review there, having read nothing and written no report.
 Stop only on that answer.
-An effort above the recommended level is not asked about: carry on, and say in the closing reply what the model's guidance recommends.
 A schedule or a calling skill is asked nothing: carry on, and open the closing reply with one line per differing setting, so the next run can be set up differently.
 Either way, keep to `MAX_SUBAGENTS` and batch whatever mode is on.
 The Run settings table records the values in effect.
@@ -125,7 +124,7 @@ The Run settings table records the values in effect.
 ### Model and effort per step
 
 A subagent's model or effort can be set per call where the agent's subagent tool allows it.
-With `SUBAGENT_TIERS` `split`, the default, gathering (running a sweep's tools, fetching live sources, Step 4 item 1's call-site search, checking the report against the repository's Markdown checks) may go to subagents on a cheaper model or lower effort; all other work is judging and stays at the session's model and effort.
+With `SUBAGENT_TIERS` `split`, the default, gathering (running a sweep's tools, fetching live sources, Step 4 item 1's call-site search, checking the report against the repository's Markdown checks) may go to subagents on a cheaper model or lower effort; all other work is judging and stays at the session's model and highest effort.
 
 A gathering subagent returns evidence, not verdicts: the exact commands it ran, their output, and hits as `path:line` with the quoted line.
 It does not decide that something is dead, duplicated or safe.
