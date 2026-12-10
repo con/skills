@@ -76,7 +76,7 @@ Suggested by: con/skills `suggest-skill-fixes` v{version} for `{calling skill}` 
 - **Versions.** Read `version` from the `apm.yml` beside this file and beside the calling skill's `SKILL.md`; do not guess either from memory.
   A skill without an `apm.yml` is `unversioned`.
 - **`{skill source}`.** Take it as `code-quality-report-conventions` §1 does (`../code-quality-report-conventions/report-conventions.md`).
-  If that skill is not installed, use `git -C {skill dir} rev-parse --short HEAD` only when `git -C {skill dir} rev-parse --show-prefix` prints `skills/{calling skill}/` and `git -C {skill dir} ls-files --error-unmatch SKILL.md` succeeds (a checkout of the collection, not a copy installed in another project); otherwise `source commit unknown`.
+  If that skill is not installed, use `{source repo}@` and `git -C {skill dir} rev-parse --short HEAD`, where `{source repo}` is the `owner/name` of the checkout's `origin` remote (`local checkout` without one) and `+dirty` follows the SHA when `git -C {skill dir} status --porcelain -- .` prints anything, only when `git -C {skill dir} rev-parse --show-prefix` prints `skills/{calling skill}/` and `git -C {skill dir} ls-files --error-unmatch SKILL.md` succeeds (a checkout of the collection, not a copy installed in another project); otherwise `source commit unknown`.
   In a pull request body it is a commit SHA (with or without `con/skills@`) or `source commit unknown`, never a local path or URL.
   For a skill whose source is not `con/skills`, name its source repository in place of `con/skills@`.
 - **A calling skill's own stamp** records this skill as its own rules say (for the review skills, `code-quality-report-conventions` §1).

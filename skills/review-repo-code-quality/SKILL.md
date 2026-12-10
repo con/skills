@@ -57,7 +57,7 @@ Whatever is still unset takes the default given here.
   Step 4 says what a comparison owes the report.
 - Whether changes should be applied after the report is written (default: **no** — write the report only).
 - How the report is kept: left in the working tree, committed on a review branch, or opened as a pull request (default: left in the working tree; report-conventions §2 says when to ask and what an unasked run reports).
-- Whether this repository's tests and tooling may run (Step 1): yes, no, or sandbox only, meaning a sandbox the request names or a throwaway checkout you create, never the user's working tree (default: **yes**; a review that must stay read-only, an unattended one included, says no in its request).
+- Whether this repository's tests and tooling may run (Step 1): yes, no, or sandbox only, meaning a sandbox the request names or a throwaway checkout you create, never the user's working tree (default: **yes** when a person answers the Inputs prompt; **sandbox only** for a run that is asked nothing, scheduled or skill-called, which runs them in a throwaway checkout it creates; a review that must stay read-only says no in its request).
 
 ## Configuration
 
@@ -200,7 +200,8 @@ In a review:
 A review installs no tool: where one is missing, its sweep uses the guide's other tool or plain searches, and Method & limits says so.
 Method & limits records each tool's version.
 
-Run the project's own linter and test suite once to get a **baseline** (count of tests passing, lint clean or not; the project's own entry point — a CI step, task runner, or Makefile target — comes first, and each guide's Verification section names the usual commands), but only with **consent**: the Inputs answer on running this repository's tests and tooling is yes, the default when nothing sets it, or sandbox only, and then only in that sandbox or a throwaway checkout (prefer a container, VM, or throwaway checkout either way).
+Run the project's own linter and test suite once to get a **baseline** (count of tests passing, lint clean or not; the project's own entry point — a CI step, task runner, or Makefile target — comes first, and each guide's Verification section names the usual commands), but only with **consent**: the Inputs answer on running this repository's tests and tooling is yes, the prompt's default, or sandbox only, the default for a run that is asked nothing, and then only in that sandbox or a throwaway checkout (prefer a container, VM, or throwaway checkout either way).
+A throwaway checkout keeps the working tree untouched; the repository's code still runs on the machine, so Method & limits says where it ran.
 Only a no withholds it.
 A calling skill passes its own answer on.
 Nothing is asked after Step 1 begins (Inputs).
