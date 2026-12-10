@@ -50,7 +50,7 @@ Inputs you have:
 - Subagents at a time (default 3; 0 for none; `review-repo-code-quality`'s `MAX_SUBAGENTS`): {FILL}
 - If a multi-agent or workflow mode (Claude Code's ultracode, for example) is on for the session (stop / allow, default stop; `review-repo-code-quality`'s `MULTI_AGENT_MODE`): {FILL}
 - House preferences: the tools your team prefers, which reviews recommend where a repository uses something else (default "guides": the language guides' own, such as pixi for Python environments; or name yours per concern, or "none"): {FILL}
-- May Phase 4 depth reviews execute those repositories' tests and tooling (yes / no / sandbox only, default no — "sandbox only" means a sandbox the request names, or a throwaway checkout you create, never the user's working tree): {FILL}
+- May Phase 4 depth reviews execute those repositories' tests and tooling (yes / no / sandbox only; default yes when a person answers the prompt, sandbox only for a run that is asked nothing — "sandbox only" means a sandbox the request names, or a throwaway checkout you create, never the user's working tree): {FILL}
 
 Work in the phases below. At each phase, distinguish between what you OBSERVED (with file paths /
 line refs), what you INFERRED, and what you could NOT determine. Never fabricate a file reference.
@@ -69,7 +69,8 @@ Then fill the inputs from the request that starts the review, whether a person, 
 When a person started the review in a conversation and the request leaves inputs unset, ask for them in one `AskUserQuestion` prompt before Phase 0, the repositories and the execution consent first; apart from the run-settings gate before it, ask nothing else.
 No question in that prompt may require reading the reviewed repositories before the gate is passed.
 A schedule or a calling skill is asked nothing, so the skill can run as an unattended routine.
-Write `not given` for whatever is still unset (`no` for execution).
+Write `not given` for whatever is still unset; for execution, write `yes` when a person answered the prompt and `sandbox only` when the run was asked nothing, as `review-repo-code-quality` does.
+That answer covers the Phase 4 depth reviews only: Phases 0–3 execute nothing from the repositories, whatever it is.
 
 ## Phase 0 — Establish the reference pattern
 
@@ -163,7 +164,8 @@ Everything else (a score of 1–2, or 3–4 in a single repository) is **Accept 
 Then pick the **depth set**: the hub nodes, the shared library/template, and any repository whose matrix row drove a "Fix now" or "Fix systemically" item — usually two to five.
 Run `review-repo-code-quality` in full on each (its own Inputs, its own report at that repository's default path), and link each report from "Per-repository notes".
 If the set is larger than five, review the five whose items scored highest and list the rest in Method & limits.
-Its consent gate for executing a repository's tests and tooling is answered once, by the core prompt's input, for the whole depth set rather than per repository: "yes" is passed down as consent given, "sandbox only" as consent given for the named sandbox or throwaway checkout (say which), and "no", the default, as declined.
+Its consent gate for executing a repository's tests and tooling is answered once, by the core prompt's input, for the whole depth set rather than per repository: "yes" is passed down as consent given, "sandbox only", the default for a run that is asked nothing, as consent given for the named sandbox or a throwaway checkout of each repository (say which), and "no" as declined.
+"Yes" is the default when a person answers the prompt.
 The core prompt's house preferences are passed down as its `HOUSE_PREFERENCES`, and its subagent limit as its `MAX_SUBAGENTS`.
 Run the depth reviews one after another, so that the limit holds for the session as a whole.
 Depth reviews are report-only (its Step 6, applying changes, is not run) unless the request asks for changes to be applied.
