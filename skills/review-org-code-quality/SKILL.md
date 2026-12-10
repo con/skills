@@ -61,13 +61,12 @@ Before anything else, including the prompt below, apply `review-repo-code-qualit
 The value is passed down to the depth reviews.
 
 Next, `review-repo-code-quality`'s "Recommended run settings" apply to this skill too: compare the session with them as that section says and, when its run-settings gate is due, ask that one question alone, in its own prompt, and wait for the answer.
-Until the answer is "continue", read nothing beyond the session's settings and these skills' own files: no reviewed repository, no template repository, no clone made to prepare a later question.
+Until the answer is "continue", read nothing of the reviewed repositories: no reviewed repository, no template repository, no clone made to prepare a later question.
 On "stop", end there with no report.
 A schedule or a calling skill is asked nothing; report the differences in the closing reply.
 
 Then fill the inputs from the request that starts the review, whether a person, a schedule or a calling skill makes it.
 When a person started the review in a conversation and the request leaves inputs unset, ask for them in one `AskUserQuestion` prompt before Phase 0, the repositories and the execution consent first; apart from the run-settings gate before it, ask nothing else.
-No question in that prompt may require reading the reviewed repositories before the gate is passed.
 A schedule or a calling skill is asked nothing, so the skill can run as an unattended routine.
 Write `not given` for whatever is still unset; for execution, write `yes` when a person answered the prompt and `sandbox only` when the run was asked nothing, as `review-repo-code-quality` does.
 That answer covers the Phase 4 depth reviews only: Phases 0–3 execute nothing from the repositories, whatever it is.

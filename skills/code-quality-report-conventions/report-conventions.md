@@ -37,10 +37,10 @@ Fill the provenance fields like this:
   Read the files next to the one you were loaded from; do not guess the version from memory.
   Without an `apm.yml`, write `unversioned`.
 - **`{skill source}`** — where that copy of the skill came from.
-  A git commit counts only when the skill directory is a tracked part of a checkout of the skills collection itself: `git -C {skill dir} rev-parse --show-prefix` prints exactly `skills/{skill name}/` and `git -C {skill dir} ls-files --error-unmatch SKILL.md` succeeds.
+  A git commit counts only when the skill directory is a tracked part of a checkout of a repository that tracks it at `skills/{skill name}/`: `git -C {skill dir} rev-parse --show-prefix` prints exactly `skills/{skill name}/` and `git -C {skill dir} ls-files --error-unmatch SKILL.md` succeeds.
   Then cite `{source repo}@{SHA}`.
   The SHA is `git -C {skill dir} rev-parse --short HEAD`.
-  `{source repo}` is the `owner/name` of that checkout's `origin` remote (`git -C {skill dir} remote get-url origin`, in any URL form, without `.git` and without any credentials in the URL); without an `origin` remote, write `local checkout`.
+  `{source repo}` is the `owner/name` of that checkout's `origin` remote (`git -C {skill dir} remote get-url origin`, in any URL form, without `.git` and without any credentials in the URL); without an `origin` remote, or with a local-path or `file://` one, write `local checkout`.
   For the collection itself that reads `con/skills@{SHA}`, and a project that keeps its own tracked copy of a skill at `skills/{skill name}/` is named as that project, not as `con/skills`.
   Append `+dirty` when `git -C {skill dir} status --porcelain -- .` prints anything: the copy that ran then differs from that commit.
   An installed copy fails that test: APM deploys a skill under a consumer project's `.agents/skills/` or `.claude/skills/`, where the same `rev-parse HEAD` walks up to the consumer's own `.git` and would name the consumer's commit as the skill's source.
