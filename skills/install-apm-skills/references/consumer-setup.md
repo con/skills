@@ -14,19 +14,22 @@ Track `apm.yml`, `apm.lock.yaml`, and setup files.
 For a collection whose skills are packages of their own (each `skills/<name>/` has an `apm.yml`, as in `con/skills`), list one dependency per skill so the lock records each skill's version:
 
 ```yaml
+targets: [agent-skills]
 dependencies:
   apm:
     - git: con/skills
       path: skills/setup-chromatic
-      ref: 0123456789abcdef0123456789abcdef01234567  # full commit SHA
+      ref: 0.3.0  # the skill's version, or a full commit SHA
 ```
+
+A version works only where the source tags each skill's versions (`con/skills` does, as `setup-chromatic--v0.3.0`); otherwise use the SHA.
 
 `apm deps list` then shows the skill under its own name and version, and a pull request moving the pin shows which skill changed.
 
 For a project with only generated `.agents/` content:
 
 ```gitignore
-/apm_modules/
+apm_modules/
 /.agents/
 ```
 
