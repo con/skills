@@ -64,7 +64,9 @@ jobs:
         run: npm ci
 
       - name: Build Storybook
-        run: npm run build-storybook -- --output-dir storybook-static
+        # --stats-json writes preview-stats.json, the module graph TurboSnap traces changed files
+        # through to the stories they affect.
+        run: npm run build-storybook -- --output-dir storybook-static --stats-json
         env:
           # Read by the app's Vite config (not by Chromatic): pins the footer's version string so a
           # version bump alone does not re-snapshot every story.

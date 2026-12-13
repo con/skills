@@ -14,6 +14,8 @@ Rules for the stories under `stories/` and the Chromatic tests under `tests/chro
 - **Reach states honestly.** A `?test` injection substitutes a fixed, obviously fake value at the one point the real code reads a file or the network, so the capture is the real rendering; `?test` alone is a no-op, nothing writes to storage, and a state that races gets a `freeze_...` flag.
   Prefer an injection to `page.route` stubbing when both reach the same state.
 - **Merge main before reading a diff.** The baseline is the branch's own last build.
+- **A story's inputs outside its imports are externals.** The Storybook project runs TurboSnap on this repository's own branches: a story is retaken only when a file it imports changed, so a change to a file it reads some other way (a `staticDirs` asset, the Vite config, a file fetched at runtime) is accepted unseen unless that file is an `--externals` entry in `chromatic-publish.yml`.
+  Add it there when a story starts reading one.
 - **A canvas is not in the archive.** The DOM carries a canvas element's size, not its pixels: inline a screenshot of it before the test ends, or keep a Playwright `toHaveScreenshot` suite with committed PNGs for that one section.
 - **Growing the suite.** A new component state gets a story (both themes come from the modes).
   A new page state gets a `forEachViewport` test and a deterministic way to reach it.
