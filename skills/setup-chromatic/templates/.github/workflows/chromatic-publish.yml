@@ -29,6 +29,10 @@ jobs:
     permissions:
       actions: read
       contents: read
+    env:
+      # TurboSnap only for the Storybook of this repository's own commits: see the TurboSnap
+      # section of the setup-chromatic skill's references/publish-workflow.md.
+      TURBOSNAP: ${{ github.event.workflow_run.name == 'Chromatic (Storybook)' && github.event.workflow_run.head_repository.full_name == github.repository }}
     steps:
       - name: Checkout the default branch
         uses: actions/checkout@v7
@@ -56,10 +60,8 @@ jobs:
         env:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           SERVER_URL: ${{ github.server_url }}
-          # TurboSnap only for this repository's own commits, whose pushers already have the
-          # tokens; a fork's Storybook is always snapshotted in full (see publish-workflow.md).
-          TURBOSNAP: ${{ github.event.workflow_run.name == 'Chromatic (Storybook)' && github.event.workflow_run.head_repository.full_name == github.repository }}
         run: |
+          set -o pipefail
           git init --quiet commit
           cd commit
           git remote add origin "$SERVER_URL/$GITHUB_REPOSITORY.git"
@@ -69,19 +71,24 @@ jobs:
           # package manager, which honours repository-local configuration (a `.yarnrc` naming a
           # script, say), with the token in the environment.
           git update-ref --no-deref HEAD "$HEAD_SHA"
+          # The CLI passes tracked paths to a shell unquoted, so a commit with any other character
+          # in a path is snapshotted in full.
+          if [[ "$TURBOSNAP" == true ]] \
+            && git ls-tree -r -z --name-only HEAD | grep -zvE '^[A-Za-z0-9_@+./-]+$' > /dev/null; then
+            echo "::notice::A tracked path the CLI would pass to a shell unquoted: snapshotting in full."
+            TURBOSNAP=false
+          fi
           if [[ "$TURBOSNAP" == true ]]; then
-            # The index at HEAD, every entry skip-worktree as in a sparse checkout: TurboSnap lists
-            # what changed with `git diff <baseline>`, against the working tree, which would
-            # otherwise report every file of the commit as deleted.
+            # What TurboSnap reads from the commit, as data only: an index with every entry
+            # skip-worktree, HEAD's lockfile and manifest (without `packageManager`), and empty
+            # files where the stories are. See publish-workflow.md for why each is needed.
             git read-tree HEAD
             git ls-files -z | git update-index -z --skip-worktree --stdin
-            # The two files TurboSnap reads HEAD's dependencies from, as data. The manifest keeps
-            # only its name, version and dependencies, so no `packageManager` field picks the
-            # binary the CLI starts to read its version.
             git show HEAD:package-lock.json > package-lock.json
-            git show HEAD:package.json \
-              | jq '{name, version, dependencies, devDependencies, optionalDependencies, peerDependencies}
-                    | with_entries(select(.value != null))' > package.json
+            git show HEAD:package.json | jq 'del(.packageManager)' > package.json
+            while IFS= read -r -d '' f; do mkdir -p "$(dirname "$f")"; : > "$f"; done \
+              < <(git ls-files -z -- 'stories/*.stories.ts' 'stories/*.stories.js')
+            echo "TURBOSNAP_READY=true" >> "$GITHUB_ENV"
           else
             # The CLI refuses to start without a package.json.
             echo '{}' > package.json
@@ -112,7 +119,9 @@ jobs:
           # its changes were reviewed on their pull request, and without this every merge leaves a
           # build waiting for review. A fork's branch may carry the same name, hence the last guard.
           AUTO_ACCEPT: ${{ github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == github.event.repository.default_branch && github.event.workflow_run.head_repository.full_name == github.repository }}
-          TURBOSNAP: ${{ github.event.workflow_run.name == 'Chromatic (Storybook)' && github.event.workflow_run.head_repository.full_name == github.repository }}
+          # Off for every build: whenever a stats file exists, the CLI otherwise hashes the files
+          # it names, which for a fork's artifact are paths the fork chose.
+          CHROMATIC_TURBOSNAP_DISABLE_HASHES: "true"
         run: |
           # An explicit, empty config file, written outside the commit, so that no
           # `chromatic.config.json` is looked for in the working directory.
@@ -126,18 +135,21 @@ jobs:
           if [[ "$AUTO_ACCEPT" == true ]]; then
             args+=(--auto-accept-changes)
           fi
-          # TurboSnap: a story is snapshotted again only when a file it imports changed since the
-          # baseline, and the rest keep their baselines.
-          if [[ "$TURBOSNAP" == true ]]; then
-            args+=(
+          chromatic="$GITHUB_WORKSPACE/main/node_modules/.bin/chromatic"
+          # TurboSnap, when the commit was prepared for it and the build has a stats file; the
+          # paths name this layout's config directory and the files stories read without
+          # importing them (publish-workflow.md). A failed TurboSnap upload is retried in full.
+          if [[ "${TURBOSNAP_READY:-}" == true && -f "$RUNNER_TEMP/storybook-static/preview-stats.json" ]]; then
+            turbosnap=(
               --only-changed
-              # Where preview.ts lives: a change to it or to what it imports (the app's
-              # stylesheet) reaches every story, which TurboSnap knows only from this directory.
               --storybook-config-dir configs/storybook
-              # Outside the module graph TurboSnap traces, so a change to any of them retakes every
-              # story: what `staticDirs` serves, and the Vite config the Storybook build loads.
               --externals "src/assets/**"
-              --externals "configs/vite.config.ts"
+              --externals "src/**/*.css"
+              --externals "configs/*.{ts,js}"
             )
+            if "$chromatic" "${args[@]}" "${turbosnap[@]}"; then
+              exit 0
+            fi
+            echo "::warning::The TurboSnap upload failed; uploading again with every story."
           fi
-          "$GITHUB_WORKSPACE/main/node_modules/.bin/chromatic" "${args[@]}"
+          "$chromatic" "${args[@]}"

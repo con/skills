@@ -17,8 +17,9 @@ It holds the tokens while handling a commit that may come from a fork, so these 
 - Nothing from the built commit executes: the Chromatic CLI is installed in the default-branch checkout with `npm ci --ignore-scripts`, and the Storybook comes from the artifact.
 - The built commit is fetched by hash into a separate directory and never checked out: `git update-ref --no-deref HEAD` points `HEAD` at it, and for a fork's commit a stub `package.json` is the only file on disk.
   The CLI runs inside that directory (it needs the commit's git history, not its files) through the default branch's `node_modules/.bin/chromatic`.
-- A fork's commit never gets TurboSnap (below): the job reads none of its files and trusts nothing it built beyond the Storybook it snapshots.
   Run inside a checkout, it loads the Storybook config the commit's `build-storybook` script names and starts the package manager it detects there, which honours repository-local configuration: chromatic 18.9.4 ran a script a `.yarnrc` named, with the token in its environment, before it had even authenticated.
+- A fork's commit never gets TurboSnap (below): the job reads none of its files and parses nothing it built beyond the Storybook it snapshots.
+- `CHROMATIC_TURBOSNAP_DISABLE_HASHES: "true"` for every upload: whenever the artifact holds a stats file, the CLI otherwise hashes the files that file names, which for a fork's artifact are paths the fork chose (absolute and `../` names included).
 - `--config-file` points the CLI at an explicit empty file written outside that directory (`$RUNNER_TEMP`), so it looks for no `chromatic.config.json` there.
 - Each token sits behind its own condition (`name == 'Chromatic (Playwright)' && secrets.PLAYWRIGHT || name != 'Chromatic (Playwright)' && secrets.STORYBOOK || ''`), so a missing secret stays empty and the CLI stops; a plain `cond && secrets.A || secrets.B` would fall through to the Storybook token when the Playwright one is missing, and upload the Playwright archive into that project's baseline.
   The secrets are referenced by static names: a computed `secrets[...]` name makes GitHub send every repository and organization secret to the runner, which CodeQL reports as excessive secrets exposure.
@@ -40,23 +41,36 @@ It holds the tokens while handling a commit that may come from a fork, so these 
 
 For the Storybook project, when the built commit is on one of this repository's own branches, the publish job passes `--only-changed`: a story is snapshotted again only when a file it imports changed since the baseline, and every other story keeps its baseline, which saves snapshots against the account's quota.
 A fork's commit is snapshotted in full, as before.
+The condition is the job-level `TURBOSNAP`, on `head_repository` like `AUTO_ACCEPT`'s last guard.
 
-TurboSnap needs two things from the commit that the rest of the job avoids: it trusts the artifact's stats file to say which stories a change reaches, and it reads the commit's dependency lists, in the job that holds the tokens.
-Neither gives anything away for a commit of this repository's own.
-Whoever can push one already has the tokens, since GitHub gives this repository's secrets to every workflow its pushes start, and they already decide what the Storybook artifact shows, so its stats file can hide nothing the Storybook could not.
-Dependabot's branches are the exception to the first (its runs get only Dependabot secrets), but its commits move versions in those same two files, read below as data.
-A fork has neither, hence the condition, on `head_repository` like `AUTO_ACCEPT`'s last guard.
+TurboSnap needs more of the commit than the rest of the job does: it trusts the artifact's stats file to say which stories a change reaches, and it reads the commit's dependency lists, in the job that holds the tokens.
+The first defence is that the commit is still only read as data: nothing of it runs, and the CLI reads no file that could make it run something.
+The second is that an own commit gains little from more: a person who can push one can usually add a workflow that reads the tokens, and already decides what the Storybook artifact shows, so its stats file can hide nothing the Storybook could not.
+That does not hold for every pusher (Dependabot's runs get only Dependabot secrets, and a GitHub App or token with `contents: write` but no `workflows` permission cannot add a workflow), which is why the first defence carries the weight.
+A fork has neither, hence the condition.
 
-Even then nothing from the commit runs, and only two files of it reach the disk:
+For an own commit, `Fetch the built commit` (under `set -o pipefail`, so a missing file fails the step instead of leaving an empty one) writes no more than this:
 
 - **The index, skip-worktree.** TurboSnap lists the changed files with `git diff <baseline>`, which compares the baseline with the working tree; with no index every file of the commit counts as deleted, and every story is retaken.
   `git read-tree HEAD` and `git update-index --skip-worktree` for every entry make git treat the commit's files as present without writing them, as in a sparse checkout.
-- **`package-lock.json` and a cut-down `package.json`.** TurboSnap compares the dependencies at `HEAD` with the baseline's from these two files (it reads the baseline's through git, `HEAD`'s from disk), so a lockfile-only update still retakes the stories that use the package.
-  The manifest keeps only its name, version and dependency fields: the CLI detects the package manager from it, `packageManager` included, and runs that binary for its version.
+  Native `git sparse-checkout` is no shorter: it clears skip-worktree on the rewritten `package.json`, which then counts as changed on every build.
+- **`package-lock.json` and `package.json` without `packageManager`.** TurboSnap compares the dependencies at `HEAD` with the baseline's from these two files (the baseline's through git, `HEAD`'s from disk), so a lockfile-only update still retakes the stories that use the package.
+  Only `packageManager` is deleted: the CLI picks the package manager it runs for its version from that field, while the lockfile parser also reads `overrides`, `resolutions` and `workspaces`, which must match the baseline's raw manifest.
+- **Empty files where the stories are.** Before tracing, the CLI checks that at least one source module the stats file names exists on disk (`fs.access`, never a read), and stops with `TurboSnap disabled until base directory is set correctly` (exit 254) when none does.
+  Each tracked `stories/*.stories.{ts,js}` gets an empty file; the names come from the index, not from the artifact's stats file.
+
+Guards around it:
+
+- **Path names.** The CLI runs its git commands through a shell, with tracked paths unquoted (`git show <commit>:<path>` for a changed `package.json`), so a commit with a path outside `[A-Za-z0-9_@+./-]` is snapshotted in full.
+- **The stats file.** With `--only-changed` and no `preview-stats.json` the CLI fails rather than snapshotting everything, and the publish workflow runs from the default branch while the build runs from the branch, so a branch whose build predates `--stats-json` would fail to publish; the flags are passed only when the artifact holds one.
+- **A failed TurboSnap upload is retried in full.** The publish workflow can only be exercised from the default branch, so a TurboSnap failure costs snapshots, never the upload.
 
 The flags name the app's own paths, so they move with it:
 
 - `--storybook-config-dir` is the directory `preview.ts` is in.
-  A change to `preview.ts`, or to anything it imports, such as the app's stylesheet, reaches every story; TurboSnap sees that only when it knows the directory, and otherwise traces a stylesheet change to no story at all and retakes none.
-- `--externals` lists every file the stories depend on without importing it, so that a change to one retakes every story: each `staticDirs` mount in `main.ts` (`src/assets/**`, and any page-local mount from `several-pages.md`) and the Vite config the Storybook build loads.
+  A change to `preview.ts`, or to anything it imports, such as the app's stylesheet, reaches every story; TurboSnap sees that only when it knows the directory (by path, so nothing of it needs to be on disk), and otherwise traces a stylesheet change to no story at all and retakes none.
+- `--externals` lists every file the stories depend on without importing it, so that a change to one retakes every story: each `staticDirs` mount in `main.ts` (`src/assets/**`, and any page-local mount from `several-pages.md`), the CSS Vite inlines rather than imports as a module (`src/**/*.css`), and the Vite config the Storybook build loads together with what it imports (`configs/*.{ts,js}`, which covers `pages.ts`).
   A story that comes to read another such file (a fetch at runtime, a build-time define read from a file) adds it here.
+  An untraced change is not snapshotted: the story keeps its old baseline, and the diff turns up in whichever later build retakes that story.
+
+`chromatic trace -s storybook-static/preview-stats.json -c configs/storybook <changed files>` ships with the CLI and needs no token: it shows which stories a change reaches, or which file disables TurboSnap, before a live run.
