@@ -4,9 +4,9 @@ name: Chromatic publish
 # `workflow_run` runs this file as it is on the default branch, with the repository's secrets, also
 # for a fork's pull request, whose own runs get none. It holds the project tokens while handling a
 # commit that may come from a fork, so nothing from that commit executes here: the CLI is installed
-# from the default branch, the commit is fetched but never checked out (the CLI needs only its git
-# history, which is how Chromatic picks the baselines to compare against), and the Storybook is the
-# artifact.
+# from the default branch, the commit is fetched but never checked out (for a fork's commit the CLI
+# needs only its git history, which is how Chromatic picks the baselines to compare against;
+# `Fetch the built commit` says what an own commit adds), and the Storybook is the artifact.
 
 on:
   workflow_run:
@@ -71,12 +71,17 @@ jobs:
           # package manager, which honours repository-local configuration (a `.yarnrc` naming a
           # script, say), with the token in the environment.
           git update-ref --no-deref HEAD "$HEAD_SHA"
-          # The CLI passes tracked paths to a shell unquoted, so a commit with any other character
-          # in a path is snapshotted in full.
-          if [[ "$TURBOSNAP" == true ]] \
-            && git ls-tree -r -z --name-only HEAD | grep -zvE '^[A-Za-z0-9_@+./-]+$' > /dev/null; then
-            echo "::notice::A tracked path the CLI would pass to a shell unquoted: snapshotting in full."
-            TURBOSNAP=false
+          # The CLI passes manifest and lockfile paths, HEAD's and a baseline's, to a shell
+          # unquoted, and compares no dependencies when a nested package.json is not on disk
+          # (publish-workflow.md): either way the commit is snapshotted in full.
+          if [[ "$TURBOSNAP" == true ]]; then
+            git log -z --format= --name-only --root -m --all HEAD > "$RUNNER_TEMP/history-paths"
+            git ls-tree -r -z --name-only HEAD > "$RUNNER_TEMP/head-paths"
+            if grep -zqE '[^A-Za-z0-9_@+./-].*/(package(-lock)?\.json|yarn\.lock|pnpm-lock\.yaml)$' "$RUNNER_TEMP/history-paths" \
+              || grep -zq '/package\.json$' "$RUNNER_TEMP/head-paths"; then
+              echo "::notice::A manifest path the CLI cannot handle safely (see publish-workflow.md): snapshotting in full."
+              TURBOSNAP=false
+            fi
           fi
           if [[ "$TURBOSNAP" == true ]]; then
             # What TurboSnap reads from the commit, as data only: an index with every entry
@@ -144,12 +149,14 @@ jobs:
               --only-changed
               --storybook-config-dir configs/storybook
               --externals "src/assets/**"
-              --externals "src/**/*.css"
-              --externals "configs/*.{ts,js}"
+              --externals "**/*.html"
+              --externals "configs/*.{ts,js,mjs}"
             )
-            if "$chromatic" "${args[@]}" "${turbosnap[@]}"; then
-              exit 0
-            fi
-            echo "::warning::The TurboSnap upload failed; uploading again with every story."
+            code=0
+            "$chromatic" "${args[@]}" "${turbosnap[@]}" || code=$?
+            # 254 and 255 are the CLI rejecting the TurboSnap setup or failing unexpectedly; any
+            # other failure (a broken story, the quota) would repeat in full at twice the cost.
+            if (( code != 254 && code != 255 )); then exit "$code"; fi
+            echo "::warning::The TurboSnap upload failed (exit $code); uploading again with every story."
           fi
           "$chromatic" "${args[@]}"
