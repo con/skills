@@ -4,9 +4,9 @@ name: Chromatic publish
 # `workflow_run` runs this file as it is on the default branch, with the repository's secrets, also
 # for a fork's pull request, whose own runs get none. It holds the project tokens while handling a
 # commit that may come from a fork, so nothing from that commit executes here: the CLI is installed
-# from the default branch, the commit is fetched but never checked out (the CLI needs only its git
-# history, which is how Chromatic picks the baselines to compare against), and the Storybook is the
-# artifact.
+# from the default branch, the commit is fetched but never checked out (for a fork's commit the CLI
+# needs only its git history, which is how Chromatic picks the baselines to compare against;
+# `Fetch the built commit` says what an own commit adds), and the Storybook is the artifact.
 
 on:
   workflow_run:
@@ -29,6 +29,10 @@ jobs:
     permissions:
       actions: read
       contents: read
+    env:
+      # TurboSnap only for the Storybook of this repository's own commits: see the TurboSnap
+      # section of the setup-chromatic skill's references/publish-workflow.md.
+      TURBOSNAP: ${{ github.event.workflow_run.name == 'Chromatic (Storybook)' && github.event.workflow_run.head_repository.full_name == github.repository }}
     steps:
       - name: Checkout the default branch
         uses: actions/checkout@v7
@@ -57,6 +61,7 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           SERVER_URL: ${{ github.server_url }}
         run: |
+          set -o pipefail
           git init --quiet commit
           cd commit
           git remote add origin "$SERVER_URL/$GITHUB_REPOSITORY.git"
@@ -66,8 +71,33 @@ jobs:
           # package manager, which honours repository-local configuration (a `.yarnrc` naming a
           # script, say), with the token in the environment.
           git update-ref --no-deref HEAD "$HEAD_SHA"
-          # The CLI refuses to start without a package.json.
-          echo '{}' > package.json
+          # The CLI passes manifest and lockfile paths, HEAD's and a baseline's, to a shell
+          # unquoted, and compares no dependencies when a nested package.json is not on disk
+          # (publish-workflow.md): either way the commit is snapshotted in full.
+          if [[ "$TURBOSNAP" == true ]]; then
+            git log -z --format= --name-only --root -m --all HEAD > "$RUNNER_TEMP/history-paths"
+            git ls-tree -r -z --name-only HEAD > "$RUNNER_TEMP/head-paths"
+            if grep -zqE '[^A-Za-z0-9_@+./-].*/(package(-lock)?\.json|yarn\.lock|pnpm-lock\.yaml)$' "$RUNNER_TEMP/history-paths" \
+              || grep -zq '/package\.json$' "$RUNNER_TEMP/head-paths"; then
+              echo "::notice::A manifest path the CLI cannot handle safely (see publish-workflow.md): snapshotting in full."
+              TURBOSNAP=false
+            fi
+          fi
+          if [[ "$TURBOSNAP" == true ]]; then
+            # What TurboSnap reads from the commit, as data only: an index with every entry
+            # skip-worktree, HEAD's lockfile and manifest (without `packageManager`), and empty
+            # files where the stories are. See publish-workflow.md for why each is needed.
+            git read-tree HEAD
+            git ls-files -z | git update-index -z --skip-worktree --stdin
+            git show HEAD:package-lock.json > package-lock.json
+            git show HEAD:package.json | jq 'del(.packageManager)' > package.json
+            while IFS= read -r -d '' f; do mkdir -p "$(dirname "$f")"; : > "$f"; done \
+              < <(git ls-files -z -- 'stories/*.stories.ts' 'stories/*.stories.js')
+            echo "TURBOSNAP_READY=true" >> "$GITHUB_ENV"
+          else
+            # The CLI refuses to start without a package.json.
+            echo '{}' > package.json
+          fi
 
       - name: Download build
         uses: actions/download-artifact@v8
@@ -94,6 +124,9 @@ jobs:
           # its changes were reviewed on their pull request, and without this every merge leaves a
           # build waiting for review. A fork's branch may carry the same name, hence the last guard.
           AUTO_ACCEPT: ${{ github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == github.event.repository.default_branch && github.event.workflow_run.head_repository.full_name == github.repository }}
+          # Off for every build: whenever a stats file exists, the CLI otherwise hashes the files
+          # it names, which for a fork's artifact are paths the fork chose.
+          CHROMATIC_TURBOSNAP_DISABLE_HASHES: "true"
         run: |
           # An explicit, empty config file, written outside the commit, so that no
           # `chromatic.config.json` is looked for in the working directory.
@@ -107,4 +140,23 @@ jobs:
           if [[ "$AUTO_ACCEPT" == true ]]; then
             args+=(--auto-accept-changes)
           fi
-          "$GITHUB_WORKSPACE/main/node_modules/.bin/chromatic" "${args[@]}"
+          chromatic="$GITHUB_WORKSPACE/main/node_modules/.bin/chromatic"
+          # TurboSnap, when the commit was prepared for it and the build has a stats file; the
+          # paths name this layout's config directory and the files stories read without
+          # importing them (publish-workflow.md). A failed TurboSnap upload is retried in full.
+          if [[ "${TURBOSNAP_READY:-}" == true && -f "$RUNNER_TEMP/storybook-static/preview-stats.json" ]]; then
+            turbosnap=(
+              --only-changed
+              --storybook-config-dir configs/storybook
+              --externals "src/assets/**"
+              --externals "**/*.html"
+              --externals "configs/*.{ts,js,mjs}"
+            )
+            code=0
+            "$chromatic" "${args[@]}" "${turbosnap[@]}" || code=$?
+            # 254 and 255 are the CLI rejecting the TurboSnap setup or failing unexpectedly; any
+            # other failure (a broken story, the quota) would repeat in full at twice the cost.
+            if (( code != 254 && code != 255 )); then exit "$code"; fi
+            echo "::warning::The TurboSnap upload failed (exit $code); uploading again with every story."
+          fi
+          "$chromatic" "${args[@]}"
