@@ -9,7 +9,7 @@ Who uploads it depends on whose commit it is:
 ## Why this repository's own commits upload in the run that built them
 
 - **The upload is a check on the commit.**
-  GitHub reports a `workflow_run` run on the default branch's latest commit, not on the commit it handled, so a failed upload there shows on no pull request.
+  GitHub reports a `workflow_run` run on the default branch's latest commit, not on the commit it handled, so a failed upload there shows on a pull request only through the status that workflow posts itself.
 - **A change to the upload runs on its own branch.**
   `workflow_run` always runs the default branch's copy, so a change to an upload that runs that way first runs after it merges.
   A `publish` job runs as the branch has it, on the branch's own pushes.
@@ -64,7 +64,7 @@ It uploads a commit of this repository's own, and runs what that commit says, so
 - The `workflows:` list in `chromatic-publish.yml` names the two build workflows by their `name:` values, exactly; renaming one without the other silently stops a fork's uploads.
 - Both build workflows hand their build on as `chromatic-build`, which the `publish` job downloads from its own run and `chromatic-publish.yml` from the triggering one; which of them uploads is decided by their `if:` conditions alone.
 - A build workflow skips `pull_request` for a branch of this repository, which its `push` already built, so each commit is built once.
-- To make a failed upload block a merge, require Chromatic's own status checks, which only a finished upload posts: `Storybook Publish: <project>` for the Storybook project and `Test suite publish: <project>` for the Playwright one (`UI Tests: <project>` as well makes every visual change wait for its review in Chromatic).
+- To make a failed upload block a merge, require Chromatic's own status checks, which only a finished upload posts: `Storybook Publish: <project>` for the Storybook project and `Test suite publish: <project>` for the Playwright one (`UI Tests: <project>` as well makes every visual change wait for its review in Chromatic); pick them in the branch-protection check list, which offers each once it has been posted.
   Do not require the jobs' names, `Run Chromatic (…)` or `Publish to Chromatic (…)`: GitHub reports a job its `if:` skipped as a success, and every commit carries skipped copies of them (an own branch's `pull_request` run skips both jobs, and a fork's or Dependabot's build run skips its `publish` job), so a required name can be met by a skipped copy.
   The `Publish to Chromatic (…)` status `chromatic-publish.yml` posts is there to be seen, not required.
 - `chromatic-publish.yml` first runs once it is on the default branch: on the pull request that adds it, only the two build workflows and their `publish` jobs run.

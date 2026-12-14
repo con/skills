@@ -203,7 +203,7 @@ A fork's pull request gets no secrets in its runs, and a branch Dependabot pushe
 It holds the tokens while handling a commit that may come from a fork; `publish-workflow.md` lists the properties that keep that safe, what the `publish` jobs trust, and what the three files rely on, and an edit to either keeps every one.
 Pin every action (`actions/checkout`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`) to its newest release tag (`git ls-remote --tags https://github.com/<owner>/<action>`), never `@latest`; the Chromatic CLI is the `chromatic` devDependency, pinned by the lockfile.
 The behind-main step names `main`; use the repo's default branch if it differs (the uploads read it from the repository).
-A repository on an earlier form (uploads through `chromaui/action`, or every commit uploaded by `chromatic-publish.yml`) replaces its workflows with these three files.
+A repository on an earlier form (uploads through `chromaui/action`, or every commit uploaded by `chromatic-publish.yml`) replaces its workflows with these three files, and brings its README section, agent guidance (steps 8 and 9) and required checks in line.
 
 ## Step 8. Housekeeping
 

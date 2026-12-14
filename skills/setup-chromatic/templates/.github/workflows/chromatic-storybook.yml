@@ -14,8 +14,6 @@ permissions:
 
 jobs:
   chromatic:
-    # Named for the required check it satisfies; Chromatic's own statuses on the commit report the
-    # result of the upload.
     name: Run Chromatic (Storybook)
     # A branch of this repository is already built on push, so only a fork's pull request is built
     # as one.
@@ -126,7 +124,7 @@ jobs:
           # A missing secret would otherwise end in the CLI's invalid-options exit (254), which reads
           # as a rejected TurboSnap set-up.
           if [[ -z "$CHROMATIC_PROJECT_TOKEN" ]]; then
-            echo "::error::The CHROMATIC_STORYBOOK_PROJECT_TOKEN repository secret is not set."
+            echo "::error::The CHROMATIC_STORYBOOK_PROJECT_TOKEN secret is not set."
             exit 1
           fi
           args=(
