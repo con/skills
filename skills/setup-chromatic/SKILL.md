@@ -1,6 +1,6 @@
 ---
 name: setup-chromatic
-description: Set up Chromatic visual regression testing for a one- or multi-page web app, with Storybook stories for component and page states, Playwright snapshots of whole pages at several viewports, the GitHub workflows that build them and upload them from the default branch, and a README section. Use when asked to add Chromatic, Storybook, visual snapshots or visual regression testing to a repo, or to explain stories versus Playwright snapshots.
+description: Set up Chromatic visual regression testing for a one- or multi-page web app, with Storybook stories for component and page states, Playwright snapshots of whole pages at several viewports, the GitHub workflows that build and upload them, and a README section. Use when asked to add Chromatic, Storybook, visual snapshots or visual regression testing to a repo, or to explain stories versus Playwright snapshots.
 allowed-tools: Bash, Read, Edit, Write, Glob, Grep, AskUserQuestion, Skill
 user-invocable: true
 ---
@@ -15,14 +15,14 @@ It is fed two ways here, and both are set up, because they catch different thing
 - **Playwright snapshots** boot the real app in Chromium, drive it to a page state the way a person would reach it, and archive the DOM at the end of the test, once per viewport.
   A diff there points at the page as a whole: layout between components, overflow at phone widths, whatever the real boot path rendered.
 
-Each feed gets its own Chromatic project, build workflow, token and badge; one more workflow uploads both, from the default branch.
+Each feed gets its own Chromatic project, build workflow, token and badge; each build workflow uploads this repository's own commits itself, and one more workflow uploads a fork's or Dependabot's, from the default branch.
 The result is the layout below, which [dandi/usage-page](https://github.com/dandi/usage-page) and the apps generated from [bbqs-web-app-template](https://github.com/brain-bbqs/bbqs-web-app-template) share.
 Those are one-page apps; the several-page form (`stories/pages/`, `configs/pages.ts`, a shared `pages.chromatic.test.ts` plus a file per page with states of its own) comes from this skill's templates, with [references/several-pages.md](references/several-pages.md) for what differs.
 
 ```
-.github/workflows/chromatic-storybook.yml   # builds Storybook with no token, hands it on as an artifact
-.github/workflows/chromatic-playwright.yml  # runs tests/chromatic, builds a Storybook from the archives, hands it on
-.github/workflows/chromatic-publish.yml     # uploads each build to its project from the default branch
+.github/workflows/chromatic-storybook.yml   # builds Storybook with no token, then uploads it (own commits, TurboSnap)
+.github/workflows/chromatic-playwright.yml  # runs tests/chromatic, builds a Storybook from the archives, uploads it
+.github/workflows/chromatic-publish.yml     # uploads a fork's or Dependabot's build from the default branch
 configs/storybook/main.ts                   # html-vite framework, no addons, stories glob
 configs/storybook/preview.ts                # the app's stylesheet, theme pinned through a decorator, Chromatic modes
 configs/playwright.config.ts                # tests/integration (the ordinary Playwright suite)
@@ -45,7 +45,7 @@ The templates are `.ts`; a JS repo uses `.js` for every file here and points the
 For JS, strip every TypeScript-only construct: `import type` lines and `type` specifiers inside imports, `: Type` annotations and return types, `interface` and `type` declarations, `declare const` lines, `as` casts and `as const`.
 `__APP_VERSION__` is then used bare (Vite's `define` replaces the identifier), `el.ownerSVGElement` needs no cast, `PAGES` loses its `as const`, and the Vite config's `./pages.ts` import becomes `./pages.js`; nothing else changes.
 ESM `.js` configs need `"type": "module"` in `package.json`; otherwise name them `.mjs`, and change the `./pages.js` import and the `--config` path in the `test:chromatic` script to `.mjs` as well.
-Sections too long for this file live under [references/](references/): several pages, a shared config package, the publish workflow, troubleshooting.
+Sections too long for this file live under [references/](references/): several pages, a shared config package, the uploads, troubleshooting.
 When in doubt about a detail the templates do not settle, open one of the reference repos named above and copy what it does rather than inventing a variant.
 
 ## When to Use
@@ -98,7 +98,7 @@ npx playwright install chromium   # once per machine; Chromatic archives only fr
 
 `storybook` and `@storybook/html-vite` are the whole of Storybook for a framework-less HTML app.
 Nothing else, and no `npx storybook init`: it would drop a `.storybook/` folder at the root with addons and example stories this layout keeps out.
-`chromatic` is the CLI the publish workflow runs, at the version the lockfile pins; `@chromatic-com/playwright` is the test fixture that records the archives and the `build-archive-storybook` tool that turns them into a Storybook for upload.
+`chromatic` is the CLI the uploads run, at the version the lockfile pins; `@chromatic-com/playwright` is the test fixture that records the archives and the `build-archive-storybook` tool that turns them into a Storybook for upload.
 If the registry cannot be reached, stop and tell the user rather than hand-writing version ranges; `npm install` resolves current ones.
 A TypeScript repo also needs Vite's client types for the `?raw` imports to typecheck: a `src/vite-env.d.ts` holding `/// <reference types="vite/client" />`, if there is not one already.
 
@@ -182,7 +182,7 @@ Two snapshots with one name in a test silently overwrite each other.
 ## Step 6. Chromatic projects and secrets
 
 This step is the user's: it needs their Chromatic account and the repository's settings.
-Tell them what to do, carry on with steps 7 to 11 (or wait, if they want to do it now), and say in the hand-over that the publish workflow fails until it is done (the two build workflows need no token):
+Tell them what to do, carry on with steps 7 to 11 (or wait, if they want to do it now), and say in the hand-over that the uploads fail until it is done (the builds need no token):
 
 1. In Chromatic, add a project and pick the repository: this is the Storybook project.
 2. **Add project** again, pick the same repository a second time, and name this one for Playwright.
@@ -191,18 +191,20 @@ Tell them what to do, carry on with steps 7 to 11 (or wait, if they want to do i
 
 ## Step 7. Workflows (`.github/workflows/`)
 
-Copy all three files from `templates/.github/workflows/`: two build the captures with no token, and `chromatic-publish.yml` uploads them.
+Copy all three files from `templates/.github/workflows/`: two build the captures with no token and upload this repository's own commits from a second job, and `chromatic-publish.yml` uploads a fork's or Dependabot's.
 The build workflows run `on: push`, deliberately: Chromatic needs every commit on a branch to have a build, or it has no baseline to compare the next one with.
 They also run on `pull_request`, but only for a fork's, which is pushed to the fork and so never reaches this repository's `push`.
-Both pin the runner image and print it, warn when the branch is behind `main`, set `CHROMATIC_STATIC_VERSION` before anything is built, and upload the build as an artifact named `chromatic-build`.
+Both pin the runner image and print it, warn when the branch is behind `main`, set `CHROMATIC_STATIC_VERSION` before anything is built, and hand the build on as an artifact.
 The Storybook one runs `build-storybook`; the Playwright one installs Chromium, runs `test:chromatic`, and builds a Storybook from the archives under `test-results/` with `build-archive-storybook`.
-`chromatic-publish.yml` runs on `workflow_run` as it is on the default branch, with the two tokens, so it uploads for a fork's pull request too, and it accepts a push to the default branch as the new baseline on its own, so a merge leaves no build waiting for review.
-It holds the tokens while handling a commit that may come from a fork; [references/publish-workflow.md](references/publish-workflow.md) lists the properties that keep that safe and what the three files rely on, and an edit to the publish workflow keeps every one.
-For this repository's own commits it runs the Storybook project with TurboSnap, which retakes only the stories a change reaches; a fork's commit is snapshotted in full.
-Its TurboSnap flags name this layout's paths; `publish-workflow.md` says which, and how to keep them in step with the app.
+For this repository's own commits, each build workflow's `publish` job uploads the build in the same run, with that project's token: the upload is then a check on the commit and its pull request, and a change to it runs on its branch before it merges.
+It accepts a push to the default branch as the new baseline on its own, so a merge leaves no build waiting for review, and the Storybook one runs TurboSnap, which retakes only the stories a change reaches.
+Its TurboSnap flags name this layout's paths; [references/publish-workflow.md](references/publish-workflow.md) says which, and how to keep them in step with the app.
+A fork's pull request gets no secrets in its runs, and a branch Dependabot pushed gets only Dependabot secrets, so their builds are uploaded by `chromatic-publish.yml`, which runs on `workflow_run` as it is on the default branch, with the two tokens, snapshots every story, and reports its result as a status on the built commit.
+It holds the tokens while handling a commit that may come from a fork; `publish-workflow.md` lists the properties that keep that safe, what the `publish` jobs trust, and what the three files rely on, and an edit to either keeps every one.
 Pin every action (`actions/checkout`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`) to its newest release tag (`git ls-remote --tags https://github.com/<owner>/<action>`), never `@latest`; the Chromatic CLI is the `chromatic` devDependency, pinned by the lockfile.
-The behind-main step names `main`; use the repo's default branch if it differs (the publish workflow reads it from the repository).
+The behind-main step names `main`; use the repo's default branch if it differs (the uploads read it from the repository).
 A repository already on the earlier two-workflow form, where each workflow uploads through `chromaui/action`, moves to these three files rather than adding `autoAcceptChanges` to the old ones.
+One on the form where `chromatic-publish.yml` uploads every commit from the default branch takes the three files as they are now: its own commits' uploads move into the `publish` jobs, where a failure shows on the pull request.
 
 ## Step 8. Housekeeping
 
@@ -247,7 +249,7 @@ The rationale is repeated on purpose in both build workflows, in each page's tes
 A cluster of code is one of three things:
 
 - A helper copied instead of imported (`buildPage`, `forEachViewport`, the `PAGES` list, or the shared package's export when there is one): import it.
-- A copy that has drifted (the two Playwright configs beyond `testDir`, the reporter folder and `projects` (step 4); the two build workflows beyond their names, the Playwright workflow's three test and archive steps in place of `Build Storybook`, and the upload step's name (step 7); two page story files beyond the page's title, markup, stylesheet import and states; a difference confined to comments does not count): realign it.
+- A copy that has drifted (the two Playwright configs beyond `testDir`, the reporter folder and `projects` (step 4); the two build workflows beyond their names, the Playwright workflow's three test and archive steps in place of `Build Storybook`, the upload step's name and the artifact names, and the Storybook `publish` job's TurboSnap flags (step 7); two page story files beyond the page's title, markup, stylesheet import and states; a difference confined to comments does not count): realign it.
 - A copy this layout keeps on purpose (the two build workflows' shared steps, the two Playwright configs' shared settings when there is no shared package, the import-title-export skeleton of each page story): leave it.
 
 Nothing else is restructured on the report's account.
@@ -255,7 +257,7 @@ Nothing else is restructured on the report's account.
 ## Step 11. Verify, then hand over
 
 ```bash
-npm run build-storybook                 # the Storybook the workflow builds and the publish uploads
+npm run build-storybook                 # the Storybook the workflow builds and uploads
 npm run test:chromatic                  # the archives land in test-results/chromatic-archives/
 ./node_modules/.bin/build-archive-storybook --output-dir=storybook-static   # what the Playwright workflow builds from them
 npm run format && npm run lint    # whichever of format, lint, typecheck the repo has (step 0), and pre-commit run --all-files where it uses it
@@ -265,7 +267,7 @@ Call `build-archive-storybook` through its path, not `npm exec`, which takes `--
 `npm run storybook` is a dev server that never exits, so do not run it; looking at every story in both themes by eye is the user's, in the hand-over.
 Before the hand-over, when the push will open a pull request, follow `../con-skill-conventions/conventions.md`, "Respect upstream PR conventions when preparing a pull request".
 Then stop and report: what was added, what step 0's answers decided, what step 6 still needs, the commit and push the user should make (this skill does not push), and what only they can do afterwards.
-Once pushed, both build workflows should go green; the publish workflow first runs after the merge, since `workflow_run` only fires from a file already on the default branch.
+Once pushed, both build workflows and their `Publish to Chromatic` jobs should go green on the push; `chromatic-publish.yml` first runs after the merge, since `workflow_run` only fires from a file already on the default branch.
 Its first build of each project becomes the baseline (look it over in Chromatic once), and the two badges render.
 Symptoms after that are in [references/troubleshooting.md](references/troubleshooting.md).
 

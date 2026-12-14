@@ -1,5 +1,5 @@
 name: setup-chromatic
-version: "0.4.0"
+version: "0.5.0"
 description: "Set up Chromatic visual regression tests from Storybook and Playwright"
 author: Cody C. Baker
 license: MIT
