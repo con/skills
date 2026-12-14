@@ -83,19 +83,16 @@ jobs:
         run: ./node_modules/.bin/build-archive-storybook --output-dir=storybook-static
 
       - name: Upload archive Storybook
-        # For the `publish` job below, or, for a fork's pull request or Dependabot's branch, under
-        # the name `chromatic-publish.yml` downloads; kept a day, long enough for either to run.
+        # The name the `publish` job below and `chromatic-publish.yml` download; kept a day, long
+        # enough for either to run.
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ github.event_name == 'push' && github.actor != 'dependabot[bot]' && 'archive-storybook' || 'chromatic-build' }}
+          name: chromatic-build
           path: storybook-static/
           retention-days: 1
 
   publish:
-    # This repository's own commits upload here, in the run that built them, so the upload is a check
-    # on the commit and its pull request like any other, and a change to it runs on its own branch
-    # before it merges. A fork's pull request gets no secrets in its run, and a branch Dependabot
-    # pushed gets only Dependabot secrets; `chromatic-publish.yml` uploads those instead.
+    # The only job that holds the project token; see the header for which commits it uploads.
     name: Publish to Chromatic (Playwright)
     needs: chromatic-playwright
     if: github.event_name == 'push' && github.event.repository.fork == false && github.actor != 'dependabot[bot]'
@@ -123,7 +120,7 @@ jobs:
       - name: Download the build
         uses: actions/download-artifact@v8
         with:
-          name: archive-storybook
+          name: chromatic-build
           path: ${{ runner.temp }}/storybook-static
 
       - name: Publish to Chromatic
@@ -131,9 +128,14 @@ jobs:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PLAYWRIGHT_PROJECT_TOKEN }}
           # A push to the default branch becomes the new baseline on its own: its changes were
           # reviewed on their pull request, and without this every merge leaves a build waiting for
-          # review.
-          AUTO_ACCEPT: ${{ github.ref_name == github.event.repository.default_branch }}
+          # review. The full ref, since a tag may carry the branch's name.
+          AUTO_ACCEPT: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         run: |
+          # Said plainly, rather than left to the CLI's invalid-options error.
+          if [[ -z "$CHROMATIC_PROJECT_TOKEN" ]]; then
+            echo "::error::The CHROMATIC_PLAYWRIGHT_PROJECT_TOKEN repository secret is not set."
+            exit 1
+          fi
           args=(
             --storybook-build-dir "$RUNNER_TEMP/storybook-static"
             # Changes are reviewed in Chromatic, from its status check, not by failing this run.

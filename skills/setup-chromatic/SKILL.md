@@ -196,15 +196,14 @@ The build workflows run `on: push`, deliberately: Chromatic needs every commit o
 They also run on `pull_request`, but only for a fork's, which is pushed to the fork and so never reaches this repository's `push`.
 Both pin the runner image and print it, warn when the branch is behind `main`, set `CHROMATIC_STATIC_VERSION` before anything is built, and hand the build on as an artifact.
 The Storybook one runs `build-storybook`; the Playwright one installs Chromium, runs `test:chromatic`, and builds a Storybook from the archives under `test-results/` with `build-archive-storybook`.
-For this repository's own commits, each build workflow's `publish` job uploads the build in the same run, with that project's token: the upload is then a check on the commit and its pull request, and a change to it runs on its branch before it merges.
+For this repository's own commits, each build workflow's `publish` job uploads the build in the same run, with that project's token.
 It accepts a push to the default branch as the new baseline on its own, so a merge leaves no build waiting for review, and the Storybook one runs TurboSnap, which retakes only the stories a change reaches.
-Its TurboSnap flags name this layout's paths; [references/publish-workflow.md](references/publish-workflow.md) says which, and how to keep them in step with the app.
+Its TurboSnap flags name this layout's paths; [references/publish-workflow.md](references/publish-workflow.md) says which, how to keep them in step with the app, and why the upload is split this way.
 A fork's pull request gets no secrets in its runs, and a branch Dependabot pushed gets only Dependabot secrets, so their builds are uploaded by `chromatic-publish.yml`, which runs on `workflow_run` as it is on the default branch, with the two tokens, snapshots every story, and reports its result as a status on the built commit.
 It holds the tokens while handling a commit that may come from a fork; `publish-workflow.md` lists the properties that keep that safe, what the `publish` jobs trust, and what the three files rely on, and an edit to either keeps every one.
 Pin every action (`actions/checkout`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`) to its newest release tag (`git ls-remote --tags https://github.com/<owner>/<action>`), never `@latest`; the Chromatic CLI is the `chromatic` devDependency, pinned by the lockfile.
 The behind-main step names `main`; use the repo's default branch if it differs (the uploads read it from the repository).
-A repository already on the earlier two-workflow form, where each workflow uploads through `chromaui/action`, moves to these three files rather than adding `autoAcceptChanges` to the old ones.
-One on the form where `chromatic-publish.yml` uploads every commit from the default branch takes the three files as they are now: its own commits' uploads move into the `publish` jobs, where a failure shows on the pull request.
+A repository on an earlier form (uploads through `chromaui/action`, or every commit uploaded by `chromatic-publish.yml`) replaces its workflows with these three files.
 
 ## Step 8. Housekeeping
 
@@ -249,7 +248,7 @@ The rationale is repeated on purpose in both build workflows, in each page's tes
 A cluster of code is one of three things:
 
 - A helper copied instead of imported (`buildPage`, `forEachViewport`, the `PAGES` list, or the shared package's export when there is one): import it.
-- A copy that has drifted (the two Playwright configs beyond `testDir`, the reporter folder and `projects` (step 4); the two build workflows beyond their names, the Playwright workflow's three test and archive steps in place of `Build Storybook`, the upload step's name and the artifact names, and the Storybook `publish` job's TurboSnap flags (step 7); two page story files beyond the page's title, markup, stylesheet import and states; a difference confined to comments does not count): realign it.
+- A copy that has drifted (the two Playwright configs beyond `testDir`, the reporter folder and `projects` (step 4); the two build workflows beyond their names, the Playwright workflow's three test and archive steps in place of `Build Storybook`, the upload step's name, and the Storybook `publish` job's TurboSnap flags (step 7); two page story files beyond the page's title, markup, stylesheet import and states; a difference confined to comments does not count): realign it.
 - A copy this layout keeps on purpose (the two build workflows' shared steps, the two Playwright configs' shared settings when there is no shared package, the import-title-export skeleton of each page story): leave it.
 
 Nothing else is restructured on the report's account.

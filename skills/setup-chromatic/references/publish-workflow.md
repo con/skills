@@ -10,7 +10,6 @@ Who uploads it depends on whose commit it is:
 
 - **The upload is a check on the commit.**
   GitHub reports a `workflow_run` run on the default branch's latest commit, not on the commit it handled, so a failed upload there shows on no pull request.
-  When every commit uploaded that way, a TurboSnap set-up the CLI rejected failed every Storybook upload for a day while every pull request stayed green.
 - **A change to the upload runs on its own branch.**
   `workflow_run` always runs the default branch's copy, so a change to an upload that runs that way first runs after it merges.
   A `publish` job runs as the branch has it, on the branch's own pushes.
@@ -55,17 +54,19 @@ It uploads a commit of this repository's own, and runs what that commit says, so
 - Each token sits behind its own condition (`name == 'Chromatic (Playwright)' && secrets.PLAYWRIGHT || name != 'Chromatic (Playwright)' && secrets.STORYBOOK || ''`), so a missing secret stays empty and the CLI stops; a plain `cond && secrets.A || secrets.B` would fall through to the Storybook token when the Playwright one is missing, and upload the Playwright archive into that project's baseline.
   The secrets are referenced by static names: a computed `secrets[...]` name makes GitHub send every repository and organization secret to the runner, which CodeQL reports as excessive secrets exposure.
 - The head SHA, branch and repository from the triggering run reach the shell only through `env:`, never inline in `run:`.
-- No `--auto-accept-changes`: neither a fork's commit nor Dependabot's is a push to the default branch.
+- No `--auto-accept-changes`: nothing uploaded here becomes the new baseline on its own.
+  A push Dependabot itself makes to the default branch therefore waits for review in Chromatic; a person's merge of a Dependabot pull request is that person's push, which the `publish` job accepts.
 - `--exit-zero-on-changes`: changes are reviewed in Chromatic, from its status check, not by failing this run.
 - `statuses: write`, and nothing else written: it reports a `pending` status on the built commit when it starts and its result when it ends (`if: always()`), named `Publish to Chromatic (Storybook)` or `(Playwright)` like the `publish` jobs, so the pull request shows a failed upload too.
 
 ## What the three files rely on
 
 - The `workflows:` list in `chromatic-publish.yml` names the two build workflows by their `name:` values, exactly; renaming one without the other silently stops a fork's uploads.
-- A build workflow hands its build on as `storybook` (`archive-storybook` for Playwright) to its own `publish` job, and as `chromatic-build` when the commit is a fork's or Dependabot's, which is what `chromatic-publish.yml` downloads; the expression that picks the name and the `publish` job's `if:` test the same event and actor.
+- Both build workflows hand their build on as `chromatic-build`, which the `publish` job downloads from its own run and `chromatic-publish.yml` from the triggering one; which of them uploads is decided by their `if:` conditions alone.
 - A build workflow skips `pull_request` for a branch of this repository, which its `push` already built, so each commit is built once.
-- Branch protection can require `Run Chromatic (Storybook)` and `Run Chromatic (Playwright)`, the builds, and `Publish to Chromatic (Storybook)` and `Publish to Chromatic (Playwright)`, the uploads: a check run from the `publish` job for this repository's own commits, a status of the same name from `chromatic-publish.yml` for a fork's or Dependabot's.
-  Chromatic's own status checks, once per project, report what the upload found.
+- To make a failed upload block a merge, require Chromatic's own status checks, which only a finished upload posts: `Storybook Publish: <project>` for the Storybook project and `Test suite publish: <project>` for the Playwright one (`UI Tests: <project>` as well makes every visual change wait for its review in Chromatic).
+  Do not require the jobs' names, `Run Chromatic (…)` or `Publish to Chromatic (…)`: GitHub reports a job its `if:` skipped as a success, and every commit carries skipped copies of them (an own branch's `pull_request` run skips both jobs, and a fork's or Dependabot's build run skips its `publish` job), so a required name can be met by a skipped copy.
+  The `Publish to Chromatic (…)` status `chromatic-publish.yml` posts is there to be seen, not required.
 - `chromatic-publish.yml` first runs once it is on the default branch: on the pull request that adds it, only the two build workflows and their `publish` jobs run.
 - The Chromatic CLI is the `chromatic` devDependency, so its version moves with the lockfile (Dependabot's npm updates), not with an action tag.
 - The Storybook build writes `preview-stats.json` (`--stats-json`), which TurboSnap needs; the Playwright project has no TurboSnap and snapshots every test on every push.
