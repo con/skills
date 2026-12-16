@@ -5,7 +5,7 @@ Claude analyzes each issue to determine whether it's likely resolved, still open
 
 ## Prerequisites
 
-- **Python 3.10+** (stdlib only — no pip install needed)
+- **Python 3.11+** (stdlib only — no pip install needed)
 - **gh CLI** authenticated (`gh auth login`)
 - **Claude Code** with skill support
 
