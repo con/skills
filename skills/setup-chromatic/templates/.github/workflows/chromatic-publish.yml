@@ -1,12 +1,16 @@
 name: Chromatic publish
 
-# Uploads what `chromatic-storybook.yml` and `chromatic-playwright.yml` built to Chromatic.
-# `workflow_run` runs this file as it is on the default branch, with the repository's secrets, also
-# for a fork's pull request, whose own runs get none. It holds the project tokens while handling a
-# commit that may come from a fork, so nothing from that commit executes here: the CLI is installed
-# from the default branch, the commit is fetched but never checked out (for a fork's commit the CLI
-# needs only its git history, which is how Chromatic picks the baselines to compare against;
-# `Fetch the built commit` says what an own commit adds), and the Storybook is the artifact.
+# Uploads what `chromatic-storybook.yml` and `chromatic-playwright.yml` built for a fork's pull
+# request, or for a branch Dependabot pushed, to Chromatic; this repository's other commits upload
+# from those workflows' `publish` jobs, in the run that built them. `workflow_run` runs this file as
+# it is on the default branch, with the repository's secrets, which a fork's own runs never get and
+# Dependabot's get only as Dependabot secrets. It holds the project tokens while handling a commit
+# that may come from a fork, so nothing from that commit executes here: the CLI is installed from the
+# default branch, the commit is fetched but never checked out (the CLI needs only its git history,
+# which is how Chromatic picks the baselines to compare against), and the Storybook is the artifact.
+# With none of the commit's files on disk TurboSnap cannot trace a change, so such a commit is
+# snapshotted in full. GitHub reports this run on the default branch, not on the pull request, so it
+# reports its result on the built commit itself.
 
 on:
   workflow_run:
@@ -23,17 +27,34 @@ permissions:
 jobs:
   publish:
     name: Publish to Chromatic
-    # A fork running these workflows on its own pushes has no project tokens to publish with.
-    if: github.event.repository.fork == false && github.event.workflow_run.conclusion == 'success'
+    # A fork running these workflows on its own pushes has no project tokens to publish with. Only a
+    # fork's commit, or Dependabot's, is uploaded here.
+    if: >-
+      github.event.repository.fork == false
+      && github.event.workflow_run.conclusion == 'success'
+      && (github.event.workflow_run.head_repository.full_name != github.repository
+          || github.event.workflow_run.actor.login == 'dependabot[bot]')
     runs-on: ubuntu-24.04
     permissions:
       actions: read
       contents: read
+      # For the status this job reports on the built commit.
+      statuses: write
     env:
-      # TurboSnap only for the Storybook of this repository's own commits: see the TurboSnap
-      # section of the setup-chromatic skill's references/publish-workflow.md.
-      TURBOSNAP: ${{ github.event.workflow_run.name == 'Chromatic (Storybook)' && github.event.workflow_run.head_repository.full_name == github.repository }}
+      # The built commit's pull request lists the status under the same name as the `publish` jobs'
+      # check of this repository's own commits.
+      STATUS_CONTEXT: Publish to ${{ github.event.workflow_run.name }}
+      STATUS_SHA: ${{ github.event.workflow_run.head_sha }}
+      STATUS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      - name: Report the upload as started
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$STATUS_SHA" \
+            -f state=pending -f context="$STATUS_CONTEXT" -f target_url="$STATUS_URL" \
+            -f description="Uploading to Chromatic"
+
       - name: Checkout the default branch
         uses: actions/checkout@v7
         with:
@@ -61,7 +82,6 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           SERVER_URL: ${{ github.server_url }}
         run: |
-          set -o pipefail
           git init --quiet commit
           cd commit
           git remote add origin "$SERVER_URL/$GITHUB_REPOSITORY.git"
@@ -71,33 +91,8 @@ jobs:
           # package manager, which honours repository-local configuration (a `.yarnrc` naming a
           # script, say), with the token in the environment.
           git update-ref --no-deref HEAD "$HEAD_SHA"
-          # The CLI passes manifest and lockfile paths, HEAD's and a baseline's, to a shell
-          # unquoted, and compares no dependencies when a nested package.json is not on disk
-          # (publish-workflow.md): either way the commit is snapshotted in full.
-          if [[ "$TURBOSNAP" == true ]]; then
-            git log -z --format= --name-only --root -m --all HEAD > "$RUNNER_TEMP/history-paths"
-            git ls-tree -r -z --name-only HEAD > "$RUNNER_TEMP/head-paths"
-            if grep -zqE '[^A-Za-z0-9_@+./-].*/(package(-lock)?\.json|yarn\.lock|pnpm-lock\.yaml)$' "$RUNNER_TEMP/history-paths" \
-              || grep -zq '/package\.json$' "$RUNNER_TEMP/head-paths"; then
-              echo "::notice::A manifest path the CLI cannot handle safely (see publish-workflow.md): snapshotting in full."
-              TURBOSNAP=false
-            fi
-          fi
-          if [[ "$TURBOSNAP" == true ]]; then
-            # What TurboSnap reads from the commit, as data only: an index with every entry
-            # skip-worktree, HEAD's lockfile and manifest (without `packageManager`), and empty
-            # files where the stories are. See publish-workflow.md for why each is needed.
-            git read-tree HEAD
-            git ls-files -z | git update-index -z --skip-worktree --stdin
-            git show HEAD:package-lock.json > package-lock.json
-            git show HEAD:package.json | jq 'del(.packageManager)' > package.json
-            while IFS= read -r -d '' f; do mkdir -p "$(dirname "$f")"; : > "$f"; done \
-              < <(git ls-files -z -- 'stories/*.stories.ts' 'stories/*.stories.js')
-            echo "TURBOSNAP_READY=true" >> "$GITHUB_ENV"
-          else
-            # The CLI refuses to start without a package.json.
-            echo '{}' > package.json
-          fi
+          # The CLI refuses to start without a package.json.
+          echo '{}' > package.json
 
       - name: Download build
         uses: actions/download-artifact@v8
@@ -120,12 +115,8 @@ jobs:
           CHROMATIC_SHA: ${{ github.event.workflow_run.head_sha }}
           CHROMATIC_BRANCH: ${{ github.event.workflow_run.head_branch }}
           CHROMATIC_SLUG: ${{ github.event.workflow_run.head_repository.full_name }}
-          # Only a push to this repository's default branch becomes the new baseline on its own:
-          # its changes were reviewed on their pull request, and without this every merge leaves a
-          # build waiting for review. A fork's branch may carry the same name, hence the last guard.
-          AUTO_ACCEPT: ${{ github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == github.event.repository.default_branch && github.event.workflow_run.head_repository.full_name == github.repository }}
-          # Off for every build: whenever a stats file exists, the CLI otherwise hashes the files
-          # it names, which for a fork's artifact are paths the fork chose.
+          # Whenever the artifact holds a stats file, the CLI otherwise hashes the files it names,
+          # which for a fork's artifact are paths the fork chose.
           CHROMATIC_TURBOSNAP_DISABLE_HASHES: "true"
         run: |
           # An explicit, empty config file, written outside the commit, so that no
@@ -137,26 +128,17 @@ jobs:
             # Changes are reviewed in Chromatic, from its status check, not by failing this run.
             --exit-zero-on-changes
           )
-          if [[ "$AUTO_ACCEPT" == true ]]; then
-            args+=(--auto-accept-changes)
-          fi
-          chromatic="$GITHUB_WORKSPACE/main/node_modules/.bin/chromatic"
-          # TurboSnap, when the commit was prepared for it and the build has a stats file; the
-          # paths name this layout's config directory and the files stories read without
-          # importing them (publish-workflow.md). A failed TurboSnap upload is retried in full.
-          if [[ "${TURBOSNAP_READY:-}" == true && -f "$RUNNER_TEMP/storybook-static/preview-stats.json" ]]; then
-            turbosnap=(
-              --only-changed
-              --storybook-config-dir configs/storybook
-              --externals "src/assets/**"
-              --externals "**/*.html"
-              --externals "configs/*.{ts,js,mjs}"
-            )
-            code=0
-            "$chromatic" "${args[@]}" "${turbosnap[@]}" || code=$?
-            # 254 and 255 are the CLI rejecting the TurboSnap setup or failing unexpectedly; any
-            # other failure (a broken story, the quota) would repeat in full at twice the cost.
-            if (( code != 254 && code != 255 )); then exit "$code"; fi
-            echo "::warning::The TurboSnap upload failed (exit $code); uploading again with every story."
-          fi
-          "$chromatic" "${args[@]}"
+          "$GITHUB_WORKSPACE/main/node_modules/.bin/chromatic" "${args[@]}"
+
+      - name: Report the upload's result
+        # Whatever happened above, so a failed upload shows on the pull request rather than only on
+        # the default branch, where GitHub reports this run.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
+        run: |
+          if [[ "$STATE" == success ]]; then description="Uploaded to Chromatic"; else description="The upload to Chromatic failed"; fi
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$STATUS_SHA" \
+            -f state="$STATE" -f context="$STATUS_CONTEXT" -f target_url="$STATUS_URL" \
+            -f description="$description"

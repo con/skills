@@ -1,8 +1,9 @@
 name: Chromatic (Storybook)
 
-# Builds Storybook without the project token and hands it on as an artifact; `chromatic-publish.yml`
-# uploads it to Chromatic from the default branch, which holds the token. Building without it is what
-# lets a pull request from a fork get snapshots, since GitHub gives a fork's runs no secrets.
+# Builds Storybook without the project token, then uploads it to Chromatic: for this repository's own
+# commits from the `publish` job below, the only one that holds the token; for a fork's pull request
+# or a branch Dependabot pushed, whose runs get no project token, from `chromatic-publish.yml`, which
+# runs from the default branch.
 
 on:
   push:
@@ -13,8 +14,6 @@ permissions:
 
 jobs:
   chromatic:
-    # Named for the required check it satisfies; Chromatic's own statuses on the commit report the
-    # result of the upload.
     name: Run Chromatic (Storybook)
     # A branch of this repository is already built on push, so only a fork's pull request is built
     # as one.
@@ -73,9 +72,85 @@ jobs:
           CHROMATIC_STATIC_VERSION: "true"
 
       - name: Upload Storybook
-        # The name `chromatic-publish.yml` downloads; kept a day, long enough for it to run.
+        # The name the `publish` job below and `chromatic-publish.yml` download; kept a day, long
+        # enough for either to run.
         uses: actions/upload-artifact@v7
         with:
           name: chromatic-build
           path: storybook-static/
           retention-days: 1
+
+  publish:
+    # The only job that holds the project token; see the header for which commits it uploads.
+    name: Publish to Chromatic (Storybook)
+    needs: chromatic
+    if: github.event_name == 'push' && github.event.repository.fork == false && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # The whole history: Chromatic picks the baselines from it, and TurboSnap lists what
+          # changed since them.
+          fetch-depth: 0
+          # Leaves the job's token out of the checkout's .git/config.
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the Chromatic CLI
+        # The `chromatic` devDependency, at the version the lockfile pins, with no package's install
+        # script run in the job that holds the token.
+        run: npm ci --ignore-scripts
+
+      - name: Download the build
+        uses: actions/download-artifact@v8
+        with:
+          name: chromatic-build
+          path: ${{ runner.temp }}/storybook-static
+
+      - name: Publish to Chromatic
+        env:
+          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_STORYBOOK_PROJECT_TOKEN }}
+          # A push to the default branch becomes the new baseline on its own: its changes were
+          # reviewed on their pull request, and without this every merge leaves a build waiting for
+          # review. The full ref, since a tag may carry the branch's name.
+          AUTO_ACCEPT: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          # A missing secret would otherwise end in the CLI's invalid-options exit (254), which reads
+          # as a rejected TurboSnap set-up.
+          if [[ -z "$CHROMATIC_PROJECT_TOKEN" ]]; then
+            echo "::error::The CHROMATIC_STORYBOOK_PROJECT_TOKEN secret is not set."
+            exit 1
+          fi
+          args=(
+            --storybook-build-dir "$RUNNER_TEMP/storybook-static"
+            # Changes are reviewed in Chromatic, from its status check, not by failing this run.
+            --exit-zero-on-changes
+          )
+          if [[ "$AUTO_ACCEPT" == true ]]; then
+            args+=(--auto-accept-changes)
+          fi
+          # TurboSnap: a story is snapshotted again only when a file it imports changed since the
+          # baseline, and the rest keep their baselines. It traces the changed files through
+          # preview-stats.json, which needs them on disk, as they are in this checkout. The paths
+          # name this layout's config directory and the files stories read without importing them
+          # (the TurboSnap section of the setup-chromatic skill's references/publish-workflow.md).
+          turbosnap=(
+            --only-changed
+            --storybook-config-dir configs/storybook
+            --externals "src/assets/**"
+            --externals "**/*.html"
+            --externals "configs/*.{ts,js,mjs}"
+          )
+          code=0
+          ./node_modules/.bin/chromatic "${args[@]}" "${turbosnap[@]}" || code=$?
+          # 254 and 255 are the CLI rejecting the TurboSnap setup or failing unexpectedly; any
+          # other failure (a broken story, the quota) would repeat in full at twice the cost.
+          if (( code != 254 && code != 255 )); then exit "$code"; fi
+          echo "::warning::The TurboSnap upload failed (exit $code); uploading again with every story."
+          ./node_modules/.bin/chromatic "${args[@]}"
