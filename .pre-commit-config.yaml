@@ -6,6 +6,8 @@ repos:
     hooks:
       - id: sentence-lines
         args: [--split-lists, "--abbreviations=..."]
+        # The renderer's golden output, compared byte for byte by its tests.
+        exclude: ^skills/pr-iterative-review/tests/fixtures/
   - repo: https://github.com/fsfe/reuse-tool
     rev: v6.3.0
     hooks:
