@@ -77,7 +77,7 @@ Changing this metadata alone (a description, an added author) does not bump the 
 
 Track canonical skills in `skills/<name>/`; each directory, with its own `apm.yml`, is one APM package.
 The repository is a monorepo of independent skills, not a package: there is no repository-root `apm.yml`, and nobody should install `con/skills` as a whole.
-Whoever adds a skill directory also adds its row to the README's "Included Skills" table, in alphabetical order (`ci/validate_skills.py` fails with E013 when a skill has no row).
+Whoever adds a skill directory also adds its row to the main table of [`docs/skills.md`](docs/skills.md), in alphabetical order, with its plugin and its `apm.yml` `description` (`ci/validate_skills.py` fails with E013 when a skill has no row).
 A skill marked `user-invocable: false` goes in the "Supporting skills" table instead, which E013 also checks.
 Consumers depend on a skill as a subdirectory of this repository, by version or by commit: `apm install con/skills/skills/<name>#<version>` or, in `apm.yml`, `{git: con/skills, path: skills/<name>, ref: <version>}`, with `<version>` an exact `MAJOR.MINOR.PATCH` or a caret or tilde range such as `^0.2.0`; or the same with a full commit SHA in place of the version.
 Either way the lock records the commit and that skill's version from its `apm.yml` there.
@@ -101,7 +101,7 @@ Plugin names start with `con-`, which E012 also checks: a plugin's name becomes 
 A plugin whose skills depend on a skill in another plugin (their `apm.yml` `dependencies`) lists that plugin under its own `dependencies`, as `con-code-quality` and `con-project-setup` do with `con-common`.
 Write each as `<plugin>@con-skills`, not the bare name: Claude Code loads a plugin turned on in claude.ai as `<name>@synced`, with no marketplace, and documents only an entry that names its marketplace as met there by the same-named claude.ai plugin ([plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies.md#dependencies-when-your-plugin-loads-from-claude-ai)).
 E012 checks both.
-Turning a plugin on in claude.ai does not turn on its dependencies, so the README says which to turn on with which.
+Turning a plugin on in claude.ai does not turn on its dependencies, so [`docs/install.md`](docs/install.md) says which to turn on with which.
 A plugin's `license` names exactly the licenses its skills' `apm.yml` files declare (`ci/check_reuse.py` checks it).
 Each entry is its plugin's whole manifest and says `"strict": false`, which E012 also checks: without it, claude.ai rejects a plugin that has no `plugin.json`.
 Each plugin's `source` is the repository root.
