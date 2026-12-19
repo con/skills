@@ -173,6 +173,7 @@ Depth reviews are report-only (its Step 6, applying changes, is not run) unless 
 
 Follow `report-conventions.md` §2 with `{reviews dir}` = `code-reviews` and `{kind}` = `org-code-quality-review`; §2 says where a multi-repository review goes.
 Record the location in "Method & limits".
+§6 says which parts of the report go inside `<details>` dropdowns.
 The provenance stamp (§1) cites this skill's `name:`, the `version` in its `apm.yml`, and the `con/skills` commit it was installed from.
 
 ## Output template

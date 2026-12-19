@@ -316,6 +316,7 @@ Each `NV` item has a heading of its own in the same form (`#### NV-2 — {title}
 The anchor after each heading is the lowercase ID, so Contents and cross-references link to an item whatever a renderer makes of the heading text.
 Where the project's Markdown checks forbid inline HTML, leave the anchors out and link to the anchors the renderer generates from the headings.
 Where the project's writing rules exclude the em-dash, report-conventions §2 says which separator to write instead.
+The fields of each finding and of each `NV` item go inside a `<details>` dropdown under its heading, and so do the bodies of the other sections: report-conventions §6 says what is nested, what stays outside, and what the `<summary>` line holds.
 
 #### Where to write the report
 
