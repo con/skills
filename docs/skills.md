@@ -2,6 +2,8 @@
 
 Each skill's `SKILL.md` documents how it works and what it can be configured with.
 
+## Included skills
+
 | Skill | Plugin | What it does |
 |-------|--------|--------------|
 | [analyze-duplicates](../skills/analyze-duplicates/) | `con-common` | One-off jscpd duplication report in Markdown, with a refactoring plan |

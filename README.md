@@ -15,4 +15,4 @@ In Claude Code:
 
 In the Claude app, open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, enter `con/skills`, and add **All CON Skills** (`con-skills`).
 
-[docs/skills.md](docs/skills.md) lists every skill, and [docs/install.md](docs/install.md) covers APM, Codex and updates.
+[docs/skills.md](docs/skills.md) lists every skill, [docs/install.md](docs/install.md) covers APM, Codex and updates, and [AGENTS.md](AGENTS.md) has the rules for contributing a skill.
