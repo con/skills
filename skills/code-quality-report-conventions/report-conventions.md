@@ -82,6 +82,7 @@ If the stamp and the behaviour you observe disagree, trust the source commit.
   Write the report to pass them.
   Run them only as the calling skill allows running the repository's tooling; otherwise use the same tool where it is already available outside the repository, with the project's settings read as text and passed as your own, or follow the rules by reading them.
   Say in Method & limits which checks apply and how each was checked, including any that could not be run.
+  Look in the same pass for anything that builds the report's directory into a site (a `mkdocs.yml` whose `docs_dir` holds it, a Jekyll or Sphinx configuration, a Pages or documentation workflow), and name it there too: §6 depends on it.
 - **Security-sensitive findings** — hardcoded credentials, over-broad access, unpublished vulnerabilities, internal hosts, secrets in logs — go only to a private location the request names, never into the default path of a public repository.
   Without such a location, leave them out of every report and say in its summary `N security-sensitive findings withheld; no private location given`.
   The detail then goes in the closing reply and nowhere else, and only when a person started the review in a conversation and that reply reaches them alone; the summary adds `reported to the requester in the review session`.
@@ -136,13 +137,13 @@ If the reviewed repository moves under you (a merge lands while the review is in
 
 A report is read first as an outline, so the detail under each heading goes inside a `<details>` dropdown, which GitHub shows collapsed until the reader opens it.
 
-- **What is nested**: the body under each heading below the title, that is each finding, each item needing verification, and every other section (contents, order of changes, what was not changed, method and limits, an appendix).
+- **What is nested**: the text directly under each heading below the title, up to the next heading, that is each finding, each item needing verification, and every other section (contents, order of changes, what was not changed, method and limits, an appendix).
   The summary, whose parts share one heading, gets one dropdown for each part its layout lists.
-  A body of one or two lines stays as it is.
+  A body of one or two sentences stays as it is.
 - **What stays outside**: the title, the provenance block (§1), the opening sentences that give the scope, every heading (with its anchor, where the layout has anchors), the line about withheld security-sensitive findings (§2), and the one table that carries the report's headline numbers, with the sentences under it: the table of findings by category in a repository review, the health matrix in an organization review.
   Whatever a link in the report points to gets a heading of its own, so that links from the contents, from cross-references and from a table's cells land on visible text, and the numbers can be read without opening anything.
 - **The `<summary>` line** says in a few words what the dropdown holds: for a finding, its rating and where it is (`High confidence it's safe; src/clients/, 5 files` in a repository review, `Score 6, effort M; 4 repositories` in an organization review); for an item needing verification, the decision it asks for; for any other section, its gist or a count.
   Write it as plain text, since Markdown is not rendered inside `<summary>`.
   HTML is, so write `<` as `&lt;` and `&` as `&amp;`: a name such as `Result<T>` or `<template>` otherwise disappears from the line.
 - **Blank lines**: leave one after `</summary>`, or the Markdown that follows is shown as raw text, and one before `</details>`, so the closing tag is not read as part of the last paragraph or list item.
-- **Where the dropdowns are left out**: where the project's Markdown checks forbid inline HTML, as `review-repo-code-quality` does with its heading anchors, and where the report's directory is also built into a site by a renderer that does not read Markdown inside an HTML block (Python-Markdown, which MkDocs uses, is one), since each body would be shown there as raw text.
+- **Where the dropdowns are left out**: where the project's Markdown checks forbid `<details>` or `<summary>` (just as `review-repo-code-quality` leaves out its heading anchors where they forbid inline HTML), and where the report's directory is also built into a site (§2) by a renderer that does not read Markdown inside an HTML block (Python-Markdown, which MkDocs uses, and kramdown, which Jekyll uses, are two), since each body would be shown there as raw text.
