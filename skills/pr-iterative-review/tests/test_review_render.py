@@ -852,11 +852,18 @@ class RenderTests(unittest.TestCase):
         review_md, payload, _ = render(
             example(), source="source commit unknown", footer="_by a host_"
         )
-        self.assertIn(
-            "<sub>Reviewed with con/skills `pr-iterative-review` v0.0.0"
-            " (source commit unknown). AI-generated: verify before acting on"
-            " it.</sub>\n\n_by a host_\n",
-            payload["body"],
+        self.assertTrue(
+            payload["body"].endswith(
+                "<sub>Reviewed with con/skills `pr-iterative-review` v0.0.0"
+                " (source commit unknown). AI-generated: verify before acting"
+                " on it.</sub>\n\n---\n_by a host_"
+            )
+        )
+        self.assertEqual(payload["body"].count("_by a host_"), 1)
+        self.assertIn("\n\n---\n_by a host_\n", review_md)
+        _, payload, _ = render(example())
+        self.assertTrue(
+            payload["body"].endswith("verify before acting on it.</sub>")
         )
 
     def test_overlong_body_is_refused(self):

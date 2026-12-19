@@ -127,6 +127,7 @@ Checks at `def5678`: `tox -e py312` passes locally (41 tests); CI has 3 of 4 che
 - `Checks` says what you ran at the head and what it showed, then what CI shows now, read with the commands below.
   Say so when nothing was run, and when CI could not be read.
 - Follow the project's writing rules, and end with the attribution line your host requires on what it posts, if any.
+  Put it last, right under a `---` rule and with nothing after it: a host that adds the line itself looks for it there, and adds a second one when it is anywhere else.
 
 The head and its checks, for the marker and the `Checks` line:
 
