@@ -1,0 +1,6 @@
+name: pr-review-response
+version: "0.1.0"
+description: "Answer a pull request review: thread replies, then one closing summary of every finding"
+author: Cody C. Baker
+license: MIT
+type: skill

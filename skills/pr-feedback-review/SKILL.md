@@ -1,6 +1,6 @@
 ---
 name: pr-feedback-review
-description: Load a PR's review feedback (human + bot) **and CI status**, classify each comment, and recommend what to address vs dismiss with draft responses. CI failures (merge conflicts, lint, tests, workflow runs) are first-class — diagnose, propose a fix, and bundle into the same actionable report. Works from a local repo directory or a PR URL.
+description: Load a PR's review feedback (human + bot) **and CI status**, classify each comment, and recommend what to address vs dismiss with draft responses. CI failures (merge conflicts, lint, tests, workflow runs) are first-class — diagnose, propose a fix, and bundle into the same actionable report. Works from a local repo directory or a PR URL. It drafts and waits for the user; to post the answer to a review once that is decided, use pr-review-response.
 allowed-tools: Bash, Read, Edit, Write, Glob, Grep, WebFetch, AskUserQuestion
 user-invocable: true
 ---
@@ -352,18 +352,12 @@ Print the following report:
 
 (repeat for each comment, ordered: actionable first, then dismissible, then addressed)
 
-### Draft Batch Response
+### Draft Closing Summary
 
-<If there are multiple dismissible bot comments, draft a single issue comment
-addressing them all in one reply. Use a polite, concise tone. Example:
-
-"Thanks for the automated review! A few notes on the suggestions:
-- **file.py:42** — this kwarg is correct for pytest-timeout (not pytest-xdist)
-- **file.py:88** — intentional; we use this pattern for [reason]
-- **file.py:120** — good catch, addressed in <commit>
-
-Let me know if anything else needs attention."
->
+<For each review that had findings, draft one issue comment that closes it, in the
+layout of `pr-review-response` step 4 (`../pr-review-response/SKILL.md`): one row per
+finding, with ADDRESSED as "Fixed in <commit>", DISMISSED as "Declined: <reason>" and
+DISCUSS as "Open: <what is needed>". It replaces a separate batch reply to bot comments.>
 ```
 
 ### Step 8b — Generate Per-Comment Reply Script
@@ -421,7 +415,10 @@ This lets the user review, edit, and selectively run replies.
 4. Get the `html_url` for each comment from the API response data collected in Step 4.4 (inline review comments).
    The URL format is: `https://github.com/OWNER/REPO/pull/PR_NUMBER#discussion_rCOMMENT_ID`
 
-5. Tell the user the script path and provide the run command:
+5. End the script with one block per closing summary drafted in Step 8, after the replies: the request file is `<gitdir>/PR-summary-REVIEW_ID.json`, and the command posts it to `repos/OWNER/REPO/issues/PR_NUMBER/comments` with the same output handling as a reply.
+   The request files and both endpoints are the ones `pr-review-response` uses (its steps 3 and 4), so what is drafted here can be posted by either skill.
+
+6. Tell the user the script path and provide the run command:
    ```
    Review and run: bash <gitdir>/PR-replies.sh
    ```

@@ -30,7 +30,7 @@ In this skill, "the guide" means both files, and the steps below refer to those 
 Step 1 reads it before the guides and finds the guides beside it.
 APM installs the guides, `general-practices`, the report conventions, and `analyze-duplicates` with this skill; the `con-skills` Claude Code plugin holds them all.
 
-Shared rules — where the report goes, the provenance stamp that records which version of this skill produced it, evidence standards, re-review, and confidence/status labels — live in [`../code-quality-report-conventions/report-conventions.md`](../code-quality-report-conventions/report-conventions.md), a sibling skill installed alongside this one.
+Shared rules — where the report goes, the provenance stamp that records which version of this skill produced it, evidence standards, re-review, confidence/status labels, and which detail goes inside dropdowns — live in [`../code-quality-report-conventions/report-conventions.md`](../code-quality-report-conventions/report-conventions.md), a sibling skill installed alongside this one.
 Read that file first; it is part of this skill's contract.
 If it is not installed, stop and report that `code-quality-report-conventions` must be installed; do not proceed from memory.
 
@@ -301,11 +301,16 @@ Each finding under `ARC` / `DC` / `DUP` / `CON` / `CL`:
 ```markdown
 #### DUP-3 — Five identical retry loops in the API clients <a id="dup-3"></a>
 
+<details>
+<summary>High confidence it's safe; src/clients/, 5 files</summary>
+
 - **Location**: `src/clients/alpha.<ext>:41-44`, `src/clients/beta.<ext>:52-55`, … (one path:line-range per copy)
 - **Issue**: what is wrong, why it costs something, and the evidence (quote enough to show it)
 - **Proposed change**: the concrete edit, with the alternative if there is a reasonable one
 - **Confidence it's safe**: **High** / **Medium** / **Low**, followed by the trace that justifies it
 - **Verification**: the exact command(s) whose output would reveal a behavior change
+
+</details>
 ```
 
 Where the change could alter behavior that nothing the project ships would reveal (styling, generated markup, anything without a test), do not name a command that passes either way.
@@ -316,6 +321,7 @@ Each `NV` item has a heading of its own in the same form (`#### NV-2 — {title}
 The anchor after each heading is the lowercase ID, so Contents and cross-references link to an item whatever a renderer makes of the heading text.
 Where the project's Markdown checks forbid inline HTML, leave the anchors out and link to the anchors the renderer generates from the headings.
 Where the project's writing rules exclude the em-dash, report-conventions §2 says which separator to write instead.
+The fields of each finding and of each `NV` item go inside a `<details>` dropdown under its heading, as in the example above, and so do the bodies of the other sections: report-conventions §6 says what is nested, what stays outside, and what the `<summary>` line holds.
 
 #### Where to write the report
 
