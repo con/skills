@@ -6,15 +6,17 @@ Skills from the [Center for Open Neuroscience](https://centerforopenneuroscience
 
 ## Install
 
-In Claude Code:
+In Claude Code, install every skill at once:
 
 ```text
 /plugin marketplace add con/skills
-/plugin install con-code-quality@con-skills
+/plugin install con-skills@con-skills
 ```
 
-In the Claude app, open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, enter `con/skills`, and add the plugins you want.
-In the app, also turn on the plugins each one uses, as [docs/install.md](docs/install.md#in-the-claude-app) lists; Claude Code installs them for you.
+In the Claude app, open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, enter `con/skills`, and add **All CON Skills** (`con-skills`).
+
+Or install only the plugins for the topics you need, instead of `con-skills`; installing both shows each skill twice.
+In the Claude app, also turn on the plugins each one uses, as [docs/install.md](docs/install.md#in-the-claude-app) lists; Claude Code installs them for you.
 
 | Plugin | For |
 |--------|-----|
