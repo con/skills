@@ -1,3 +1,5 @@
+[![Validate skills](https://github.com/con/skills/actions/workflows/validate.yml/badge.svg?branch=master)](https://github.com/con/skills/actions/workflows/validate.yml?query=branch%3Amaster) [![License: MIT](https://img.shields.io/github/license/con/skills)](LICENSE)
+
 # CON Skills
 
 Skills from the [Center for Open Neuroscience](https://centerforopenneuroscience.org/) that review code and pull requests, keep repositories maintained, and set up project tooling.
