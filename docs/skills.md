@@ -38,7 +38,7 @@ Shared conventions and per-language guides that the skills above load; they are 
 | [awk-practices](../skills/awk-practices/) | `con-practices` | POSIX awk and gawk practices: portability, checks, review tools, verification |
 | [code-quality-report-conventions](../skills/code-quality-report-conventions/) | `con-code-quality` | Shared report rules for the review-* skills; not invoked directly |
 | [con-skill-conventions](../skills/con-skill-conventions/) | `con-project-setup` | Run-time conventions shared by skills in this collection; not invoked directly |
-| [general-practices](../skills/general-practices/) | `con-practices` | Language-agnostic practices the `<language>`-practices guides build on |
+| [general-practices](../skills/general-practices/) | `con-practices` | Language-agnostic practices the `<language>-practices` guides build on |
 | [go-practices](../skills/go-practices/) | `con-practices` | Go practices: rules, checks, review tools and verification |
 | [haskell-practices](../skills/haskell-practices/) | `con-practices` | Haskell practices: rules, checks, review tools and verification |
 | [python-practices](../skills/python-practices/) | `con-practices` | Python practices for scientific packages: rules, checks, review tools, verification |

@@ -11,8 +11,8 @@ In Claude Code:
 /plugin install con-code-quality@con-skills
 ```
 
-In the Claude app, open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, and enter `con/skills`.
-There, also turn on `con-common` and `con-practices`, which the other plugins use; Claude Code installs them for you.
+In the Claude app, open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, enter `con/skills`, and add the plugins you want.
+In the app, also turn on the plugins each one uses, as [docs/install.md](docs/install.md#in-the-claude-app) lists; Claude Code installs them for you.
 
 | Plugin | For |
 |--------|-----|

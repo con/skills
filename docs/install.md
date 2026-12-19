@@ -8,12 +8,15 @@ The marketplace is [`.claude-plugin/marketplace.json`](../.claude-plugin/marketp
 The plugins declare no version, so every commit to `master` is a new version.
 Auto-update is off for third-party marketplaces: turn it on for `con-skills` in `/plugin` (Marketplaces tab), or run `claude plugin update <plugin>@con-skills`.
 A plugin install records nothing in your project; use [APM](#apm) when a project should pin the skills it uses.
+A plugin's skills are named after it, for example `/con-code-quality:review-repo-code-quality`.
 
 ### In the Claude app
 
 Turning a plugin on at [claude.ai/customize/plugins](https://claude.ai/customize/plugins) does not turn on the plugins it uses, so turn those on as well: `con-common` and `con-practices` with `con-code-quality`, `con-practices` with `con-maintenance`, and `con-common` with `con-project-setup`.
 Without them, the plugin may not load in Claude Code, and in the Claude app a skill that needs one, such as `review-repo-code-quality` needing `general-practices`, cannot find it.
-Plugins turned on for your claude.ai account also load in Claude Code wherever you sign in with that account, including Claude Code on the web, which adds neither your computer's plugins nor a repository's declared marketplaces; start a new session after turning them on.
+Plugins turned on for your claude.ai account also load in Claude Code wherever you sign in with that account, including Claude Code on the web.
+Claude Code on the web does not add your computer's plugins or the marketplaces a repository declares.
+Start a new session after turning plugins on.
 Such a plugin holds only its own skills, so a step that looks for another plugin's skill by relative path, such as the closing `suggest-skill-fixes` step, is skipped; the code-quality reviews and `pr-iterative-review` load `general-practices` by name instead.
 
 ## APM
@@ -41,7 +44,7 @@ To customize a skill for every run, add a section named after it (for example `#
 ## Codex
 
 Codex reads the skills APM installs with `--target agent-skills`, so the APM instructions work unchanged.
-It can also install the plugins from this marketplace (tested with Codex CLI 0.172.0), but not the plugins they need, so add those too:
+It can also install the plugins from this marketplace (tested with Codex CLI 0.172.0), but not the plugins they need, so add those too, as listed under [In the Claude app](#in-the-claude-app):
 
 ```console
 codex plugin marketplace add con/skills

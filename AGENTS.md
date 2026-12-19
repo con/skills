@@ -77,7 +77,7 @@ Changing this metadata alone (a description, an added author) does not bump the 
 
 Track canonical skills in `skills/<name>/`; each directory, with its own `apm.yml`, is one APM package.
 The repository is a monorepo of independent skills, not a package: there is no repository-root `apm.yml`, and nobody should install `con/skills` as a whole.
-Whoever adds a skill directory also adds its row to the main table of [`docs/skills.md`](docs/skills.md), in alphabetical order (`ci/validate_skills.py` fails with E013 when a skill has no row).
+Whoever adds a skill directory also adds its row to the main table of [`docs/skills.md`](docs/skills.md), in alphabetical order, with its plugin and its `apm.yml` `description` (`ci/validate_skills.py` fails with E013 when a skill has no row).
 A skill marked `user-invocable: false` goes in the "Supporting skills" table instead, which E013 also checks.
 Consumers depend on a skill as a subdirectory of this repository, by version or by commit: `apm install con/skills/skills/<name>#<version>` or, in `apm.yml`, `{git: con/skills, path: skills/<name>, ref: <version>}`, with `<version>` an exact `MAJOR.MINOR.PATCH` or a caret or tilde range such as `^0.2.0`; or the same with a full commit SHA in place of the version.
 Either way the lock records the commit and that skill's version from its `apm.yml` there.
