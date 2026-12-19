@@ -83,7 +83,17 @@ To customize a skill for every run, add a section named after it (for example `#
 ## Claude Code plugins
 
 This repository is also a Claude Code [plugin marketplace](https://code.claude.com/docs/en/discover-plugins), `con-skills` ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)).
-Each plugin installs a group of the skills above:
+To get every skill in one install, install `con-skills`:
+
+```text
+/plugin install con-skills --marketplace con/skills
+```
+
+Its skills are named after it, for example `/con-skills:review-repo-code-quality`.
+It holds every skill, so it needs no other plugin, in Claude Code or in the Claude app.
+Install either `con-skills` or the plugins below, not both: with both, each skill is listed twice.
+
+Each of the other plugins installs a group of the skills above:
 
 | Plugin | For |
 |--------|-----|

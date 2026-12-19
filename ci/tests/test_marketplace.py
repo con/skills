@@ -10,6 +10,9 @@ from validate_skills import MARKETPLACE, check_marketplace
 
 
 class MarketplaceTests(unittest.TestCase):
+    def check_named(self, marketplace, plugins):
+        return self.check(json.dumps({'name': marketplace, 'plugins': plugins}))
+
     def check(self, plugins, skills=('a', 'b'), depends=None):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -61,6 +64,19 @@ class MarketplaceTests(unittest.TestCase):
             with self.subTest(plugins=plugins):
                 errors = self.check(plugins)
                 self.assertTrue(any(message in e for e in errors), errors)
+
+    def test_umbrella(self):
+        split = [{'name': 'con-one', 'strict': False, 'skills': ['./skills/a']},
+                 {'name': 'con-two', 'strict': False, 'skills': ['./skills/b']}]
+        both = ['./skills/a', './skills/b']
+        umbrella = {'name': 'con-mk', 'strict': False, 'skills': both}
+        self.assertEqual(self.check_named('con-mk', [umbrella] + split), [])
+        errors = self.check_named('con-mk', [dict(umbrella, skills=['./skills/a'])] + split)
+        self.assertTrue(any("does not list './skills/b'" in e for e in errors), errors)
+        errors = self.check_named('con-mk', [dict(umbrella, dependencies=['con-one@con-mk'])] + split)
+        self.assertTrue(any('give it no dependencies' in e for e in errors), errors)
+        errors = self.check_named('con-mk', [umbrella, split[0]])
+        self.assertTrue(any("'b' is in 0 plugins" in e for e in errors), errors)
 
     def test_apm_dependencies_across_plugins(self):
         split = [{'name': 'con-one', 'strict': False, 'skills': ['./skills/a']},
