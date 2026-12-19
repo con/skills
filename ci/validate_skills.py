@@ -47,9 +47,9 @@ checked when no skill directories are given:
         ``con-``; each plugin has ``"strict": false`` (claude.ai rejects an
         entry without it when there is no plugin.json); each plugin lists
         skills as ``./skills/<name>`` of published skills; every published
-        skill is in exactly one plugin, except the umbrella plugin named
-        after the marketplace, which lists every published skill and
-        depends on no other plugin;
+        skill is in exactly one plugin, and also in the all-in-one plugin
+        named like the marketplace, which lists them all and has no
+        ``dependencies``;
         ``dependencies`` name other plugins of this marketplace as
         ``<plugin>@<marketplace>`` (a bare name is unmet where the plugin
         loads from claude.ai), among them every plugin holding a skill that
@@ -396,7 +396,7 @@ def sibling_dependencies(skill_dir: Path) -> set[str]:
 
 
 def check_marketplace(repo_root: Path) -> Result:
-    """Every published skill belongs to exactly one Claude Code plugin, and to the umbrella if there is one."""
+    """Every published skill belongs to exactly one Claude Code plugin, and to the all-in-one."""
     result = Result()
     path = repo_root / MARKETPLACE
     try:
@@ -404,7 +404,6 @@ def check_marketplace(repo_root: Path) -> Result:
         plugins = catalog["plugins"]
         names = [plugin["name"] for plugin in plugins]
         suffix = f"@{catalog['name']}"
-        umbrella = catalog["name"]
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         result.error("E012", path, f"cannot read the plugin names: {exc!r}")
         return result
@@ -413,9 +412,13 @@ def check_marketplace(repo_root: Path) -> Result:
         return result
 
     owners: dict[str, list[str]] = {d.name: [] for d in find_skill_dirs(repo_root)}
+    # The plugin named like the marketplace bundles every skill in one install.
+    umbrella = suffix.removeprefix("@")
+    if umbrella not in names:
+        result.error("E012", path, f"add the all-in-one plugin {umbrella!r}, named like the marketplace, "
+                     "listing every published skill")
     for name in sorted({n for n in names if names.count(n) > 1}):
         result.error("E012", path, f"plugin name {name!r} is used more than once")
-    in_umbrella: set[str] = set()
     for plugin in plugins:
         name = plugin["name"]
         if not name.startswith("con-"):
@@ -446,18 +449,17 @@ def check_marketplace(repo_root: Path) -> Result:
                 result.error("E012", path, f"plugin {name!r} lists {entry!r}; "
                              "list published skills as ./skills/<name>")
                 continue
-            if name == umbrella:
-                in_umbrella.add(skill)
-            else:
+            if name != umbrella:
                 owners[skill].append(name)
         if name == umbrella:
-            # The one-install plugin: every skill, so it needs no other plugin.
+            missing = sorted(set(owners) - {e.removeprefix("./skills/") for e in plugin["skills"]
+                                            if isinstance(e, str)})
+            if missing:
+                result.error("E012", path, f"the all-in-one plugin {name!r} lacks "
+                             f"{', '.join(missing)}; list every published skill")
             if plugin.get("dependencies"):
-                result.error("E012", path, f"umbrella plugin {name!r} holds every skill; "
+                result.error("E012", path, f"the all-in-one plugin {name!r} holds every skill; "
                              "give it no dependencies")
-            for skill in sorted(set(owners) - in_umbrella):
-                result.error("E012", path, f"umbrella plugin {name!r} does not list "
-                             f"'./skills/{skill}'; list every published skill")
     for skill, plugin_names in owners.items():
         if len(plugin_names) != 1:
             where = ", ".join(repr(n) for n in plugin_names) or "none"
