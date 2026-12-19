@@ -17,6 +17,7 @@ Each skill's `SKILL.md` documents how it works and what it can be configured wit
 | [make-scriv-changelog](../skills/make-scriv-changelog/) | `con-maintenance` | Add a changelog.d/ fragment for scriv |
 | [pr-feedback-review](../skills/pr-feedback-review/) | `con-maintenance` | Sort a pull request's review comments into what to address or dismiss |
 | [pr-iterative-review](../skills/pr-iterative-review/) | `con-maintenance` | Independent, domain-aware pull request reviews by several agents, rendered in one layout |
+| [pr-review-response](../skills/pr-review-response/) | `con-maintenance` | Answer a pull request review: thread replies, then one closing summary of every finding |
 | [pr-review-update](../skills/pr-review-update/) | `con-maintenance` | Follow up on your open PRs from an improveit-dashboard, rebasing codespell ones |
 | [review-human-prose](../skills/review-human-prose/) | `con-writing` | Revise prose so actors, actions, and connections are explicit |
 | [review-org-code-quality](../skills/review-org-code-quality/) | `con-code-quality` | Audit code health across an organization's interconnected pipelines |

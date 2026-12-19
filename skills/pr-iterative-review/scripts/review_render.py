@@ -65,6 +65,15 @@ EVENTS = ("comment", "request-changes")  # never an approval
 # GitHub refuses review and comment bodies over 65536 characters.
 MAX_BODY = 65000
 MAX_REVIEWERS = 6
+# How the author answers a posted review that has findings; a follow-up
+# reads the replies and the closing comment this asks for.
+ANSWER = (
+    "To answer this review: reply in the thread of each finding that has"
+    " one, then post one comment that lists every finding by its number,"
+    " with the commit that fixed it or the reason it was declined (con/skills"
+    " `pr-review-response` gives the layout). A follow-up of this review"
+    " reads both."
+)
 
 FINDINGS_KEYS = {
     "schema",
@@ -1100,12 +1109,17 @@ def render(
                 " maintainer to decide."
             )
         )
+        if findings:
+            parts.append(ANSWER)
     stamp = (
         f"---\n<sub>Reviewed with con/skills `pr-iterative-review` v{version}"
         f" ({source}). AI-generated: verify before acting on it.</sub>"
     )
     if footer:
-        stamp += "\n\n" + footer
+        # A host that adds its own line to what it posts (Claude Code on
+        # the web does) looks for that line at the very end, right under a
+        # rule; anywhere else it adds the line a second time.
+        stamp += "\n\n---\n" + footer
     parts.append(stamp)
     body = "\n\n".join(parts) + "\n"
 
@@ -1132,7 +1146,8 @@ def render(
         else {
             "commit_id": sha,
             "event": api_event,
-            "body": body,
+            # Nothing after the last line, which such a host reads from.
+            "body": body.rstrip("\n"),
             "comments": comments,
         }
     )

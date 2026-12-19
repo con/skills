@@ -691,6 +691,29 @@ class RenderTests(unittest.TestCase):
             review_md,
         )
 
+    def test_only_a_posted_review_with_findings_says_how_to_answer(self):
+        _, payload, _ = render(example())
+        body = payload["body"]
+        self.assertIn(rr.ANSWER, body)
+        self.assertLess(
+            body.index("merging is for a maintainer"), body.index(rr.ANSWER)
+        )
+        _, payload, _ = render(example(), event="request-changes")
+        self.assertIn(rr.ANSWER, payload["body"])
+        data = example()
+        data["findings"] = []
+        self.assertNotIn(rr.ANSWER, render(data)[1]["body"])
+        data["previous"] = {
+            "sha": OLD,
+            "url": REVIEW_URL,
+            "items": [{"title": "Retries never stop", "status": "fixed"}],
+        }
+        self.assertIn("**Verdict: all good**", render(data)[1]["body"])
+        self.assertNotIn(rr.ANSWER, render(data)[1]["body"])
+        data = example()
+        data["repo"] = data["pr"] = None
+        self.assertNotIn(rr.ANSWER, render(data)[0])
+
     def test_open_thread_is_linked_not_posted_again(self):
         data = example()
         data["findings"][2]["thread_url"] = THREAD
@@ -829,11 +852,18 @@ class RenderTests(unittest.TestCase):
         review_md, payload, _ = render(
             example(), source="source commit unknown", footer="_by a host_"
         )
-        self.assertIn(
-            "<sub>Reviewed with con/skills `pr-iterative-review` v0.0.0"
-            " (source commit unknown). AI-generated: verify before acting on"
-            " it.</sub>\n\n_by a host_\n",
-            payload["body"],
+        self.assertTrue(
+            payload["body"].endswith(
+                "<sub>Reviewed with con/skills `pr-iterative-review` v0.0.0"
+                " (source commit unknown). AI-generated: verify before acting"
+                " on it.</sub>\n\n---\n_by a host_"
+            )
+        )
+        self.assertEqual(payload["body"].count("_by a host_"), 1)
+        self.assertIn("\n\n---\n_by a host_\n", review_md)
+        _, payload, _ = render(example())
+        self.assertTrue(
+            payload["body"].endswith("verify before acting on it.</sub>")
         )
 
     def test_overlong_body_is_refused(self):
