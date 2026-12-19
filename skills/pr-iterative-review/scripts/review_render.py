@@ -716,6 +716,19 @@ def check_findings(data: object) -> list[str]:
                     one_line=True,
                     limit=300,
                 )
+    if (
+        isinstance(previous, dict)
+        and isinstance(previous.get("items"), list)
+        and not data.get("findings")
+        and any(
+            isinstance(i, dict) and i.get("status") == "still-open"
+            for i in previous["items"]
+        )
+    ):
+        errors.append(
+            "previous.items: a still-open earlier finding must also be in"
+            " findings"
+        )
     try:
         json.dumps(data, ensure_ascii=False).encode("utf-8")
     except UnicodeEncodeError:
@@ -910,6 +923,8 @@ def render(
         verdict = "blocking issues found"
     elif findings:
         verdict = "no blocking issues"
+    elif data.get("previous"):
+        verdict = "all good"
     else:
         verdict = "no issues found"
     header = (
@@ -1154,6 +1169,7 @@ def find_previous(reviews: list, user_id: int) -> dict | None:
         "commit_id": review.get("commit_id"),
         "sha": match.group("sha"),
         "version": match.group("version"),
+        "all_good": "**Verdict: all good**" in (review.get("body") or ""),
     }
 
 

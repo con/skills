@@ -1,6 +1,6 @@
 ---
 name: pr-iterative-review
-description: Review a pull request, or a local branch before its pull request exists, with independent reviewers who each take one angle, including the change's domain (frontend, backend, skills, compute, pipelines, CI, docs, packaging), cross-check each other until they agree, and post one consistently formatted review. Runs as an autonomous routine and asks no questions. Use when asked to review a pull request, to answer review requests for a companion review account, or to pre-review your own branch. To act on a review a pull request received, use pr-feedback-review instead.
+description: Review a pull request, or a local branch before its pull request exists, with independent reviewers who each take one angle, including the change's domain (frontend, backend, skills, compute, pipelines, CI, docs, packaging), cross-check each other until they agree, and post one consistently formatted review. Runs as an autonomous routine and asks no questions. Follows up its own review after the author responds until the pull request is all good, and reviews again in full when substantial new code arrives. Use when asked to review a pull request, to answer review requests for a companion review account, or to pre-review your own branch. To act on a review a pull request received, use pr-feedback-review instead.
 allowed-tools: Read, Write, Glob, Grep, Agent, Skill, Bash(mktemp -d *), Bash(gh api user *), Bash(gh api repos/*/pulls/*), Bash(gh api repos/*/issues/*), Bash(gh api repos/*/commits/*), Bash(gh api graphql --paginate --slurp -f owner=*), Bash(gh api -X GET search/issues *), Bash(gh repo clone *), Bash(gh run view *), Bash(git -C * remote -v), Bash(git -C * fetch --quiet *), Bash(git -C * diff *), Bash(git -C * show *), Bash(git -C * log *), Bash(git -C * rev-parse *), Bash(git -C * merge-base *), Bash(git -C * status *), Bash(git -C * symbolic-ref *), Bash(git -C * ls-remote --symref origin HEAD), Bash(git -C * worktree remove *), Bash(git -c core.hooksPath=/dev/null -c filter.lfs.smudge= -c filter.lfs.process= -c filter.lfs.required=false -C * worktree add *), Bash(python3 */pr-iterative-review/scripts/review_render.py *)
 user-invocable: true
 ---
@@ -122,9 +122,10 @@ python3 SKILL_DIR/scripts/review_render.py previous WORK/reviews.json --user-id 
 
 - `"already_reviewed": true`: that review is of `HEAD_SHA`.
   With `--again`, go on.
+  If it is also `"all_good": true`, stop and say the pull request was already found all good at this commit.
   Otherwise save the two comment files of step 1 now, and go on only if an account other than `LOGIN`, and not a bot (`user.type` is `Bot`), has a comment there created after that review's `submitted_at`; otherwise stop and say why.
-- a review of another commit, or of `HEAD_SHA` when you go on: this is a re-review.
-  Also follow "Re-reviews" below.
+- a review of another commit, or of `HEAD_SHA` when you go on: this is a re-review or a follow-up.
+  Also follow "Re-reviews and follow-ups" below, which decides which.
 
 ### 1. Gather
 
@@ -203,7 +204,7 @@ The angles are described in `SKILL_DIR/references/reviewer-brief.md`.
 ### 3. Round 1: independent reviews
 
 Start every reviewer at once, as parallel subagents.
-Each prompt names `SKILL_DIR/references/reviewer-brief.md` and its sections to follow ("Shared rules", "Angles", "Round 1", and on a re-review "On a re-review"), and gives the placeholder values: `COUNT` (the number of reviewers), `TARGET` (`OWNER/REPO#N`, or for `--local` the branch and the repository's directory), `SHA` (`HEAD_SHA`), `ID`, `FOCUS`, `WORK`, `TREE` (`WORK/tree`), `PR_FILES`, `RULE_FILES` and `LENS_FILES` (the absolute paths of this reviewer's lenses, language guides and companion skills).
+Each prompt names `SKILL_DIR/references/reviewer-brief.md` and its sections to follow ("Shared rules", "Angles", "Round 1", on a re-review "On a re-review", and on a follow-up also "On a follow-up"), and gives the placeholder values: `COUNT` (the number of reviewers), `TARGET` (`OWNER/REPO#N`, or for `--local` the branch and the repository's directory), `SHA` (`HEAD_SHA`), `ID`, `FOCUS`, `WORK`, `TREE` (`WORK/tree`), `PR_FILES`, `RULE_FILES` and `LENS_FILES` (the absolute paths of this reviewer's lenses, language guides and companion skills).
 No reviewer sees another's output in this round.
 Save each reply as `WORK/round1-ID.json`; if one is not valid JSON in the brief's format, ask that reviewer once to correct it.
 In any round, if a reviewer cannot be started, or its reply is still unusable after that one request, stop and report it, as in step 7; never write a reviewer's reply yourself.
@@ -277,21 +278,43 @@ Report any other error; do not retry in a loop.
 Remove the worktree this run created (`git -C REPO_DIR worktree remove --force WORK/tree`), also when the run stops early or starts again, and keep `WORK`.
 Report the review's link, or that it was not posted and where `review.md` is, and what was not checked.
 
-## Re-reviews
+## Re-reviews and follow-ups
 
+The skill follows up its own review until the pull request is all good, and reviews it in full again when substantial new code arrives.
 When step 0 finds this skill's earlier review (`PREV_ID`, at `PREV_SHA`):
 
 1. Save its inline comments: `gh api repos/OWNER/REPO/pulls/N/reviews/PREV_ID/comments --method GET -F per_page=100 --paginate --slurp > WORK/previous-comments.json`.
    Its body is in `WORK/reviews.json`, the replies to its comments in `WORK/review-comments.json` (`in_reply_to_id`), and later conversation in `WORK/issue-comments.json`.
 2. Fetch `PREV_SHA` if the clone lacks it (`git -C REPO_DIR fetch --quiet REMOTE PREV_SHA`).
    If `git -C REPO_DIR merge-base --is-ancestor PREV_SHA HEAD_SHA` succeeds, write the new work with `git -C REPO_DIR diff --no-ext-diff --no-textconv PREV_SHA HEAD_SHA > WORK/since-previous.patch`; otherwise the branch was rewritten, so say so and treat the whole diff as new.
-3. Add these files to `PR_FILES`, and give reviewers `PREV_ID` and `PREV_SHA` with the other placeholders.
+3. Decide, from `WORK/since-previous.patch`, what this run is:
+   - **Substantial new code**: the branch was rewritten, or the patch adds a file, a function, an option or a behaviour, or changes code away from every earlier finding's location.
+     Incidental files (a version bump, a changelog entry, a one-line README mention) and pure formatting do not count.
+     This is a full re-review: go on with item 4.
+   - **Anything else**, an empty patch included: this is a follow-up (below), unless the earlier review was `"all_good": true`, in which case stop and say nothing substantial changed since it.
+4. Add these files to `PR_FILES`, and give reviewers `PREV_ID` and `PREV_SHA` with the other placeholders.
    They report each earlier finding's status in round 1 (the brief's "On a re-review"), using that review's numbers.
-4. In `WORK/findings.json`, `previous` lists every earlier finding with its status, and each `still-open` one is also in `findings`.
+5. In `WORK/findings.json`, `previous` lists every earlier finding with its status, and each `still-open` one is also in `findings`.
    Where it had an inline comment, set `thread_url` to that thread: the renderer then links it instead of posting it again.
    One that was only in the review body has no thread, and goes in the body again.
 
 Otherwise a re-review is a full review: the same rounds, the same layout.
+
+### Follow-ups
+
+A follow-up checks only the earlier findings, against the replies to them and the commits since `PREV_SHA`.
+
+1. Run steps 1 and 2, then round 1 with items 4 and 5 above, each reviewer also following the brief's "On a follow-up": it returns the status of every earlier finding and raises nothing new.
+2. Settle each status by majority; a tie is `still-open`.
+   Skip rounds 2 and 3.
+3. Write `WORK/findings.json` as in item 5: each `still-open` finding keeps its earlier tier, title and location, with `confirmed_by` the reviewers who found it still open plus `lead`.
+   `rounds` is 2.
+   The `summary` says what changed since the earlier review and what is still open.
+4. Render, report and post as in steps 5 to 7.
+
+When nothing is still open, the renderer's verdict is **all good**: every earlier finding is fixed or withdrawn, or declined for a reason that holds, whatever its tier.
+That is the skill's last review of the pull request until substantial new code arrives.
+Until then, every run on it (a schedule's included) follows up again, so the author's next replies or fixes are answered.
 
 ## Before opening a pull request
 
@@ -331,6 +354,15 @@ A request can come from a repository nobody vetted, so list the others as skippe
 Review the rest one by one, at most five per run (a later run takes the others), each with the same options; step 0 decides about a commit this account already reviewed.
 A stop ends that pull request's review, not the run, unless its cause holds for all of them (no subagents, `gh` not authenticated); the report lists each stop.
 Submitting a review clears the request on GitHub, so each request is answered once.
+
+The same run also follows up, in repositories of the same owners, every open pull request this account reviewed whose latest review from this skill is not all good:
+
+```bash
+gh api -X GET search/issues -f q='is:pr is:open archived:false reviewed-by:LOGIN' -F per_page=100 --paginate --jq '.items[].html_url'
+```
+
+They share the limit of five per run with the requests, requests first.
+Step 0 takes each one on only when its head moved or a person commented after the review, so a run on a schedule keeps following a pull request until it is all good, and reviews it again when substantial new code arrives.
 
 To answer requests as they arrive, run the same invocation on a schedule (a scheduled task, a cron entry or a workflow the user sets up).
 This skill does not create schedules.

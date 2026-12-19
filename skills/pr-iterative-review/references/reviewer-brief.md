@@ -206,3 +206,9 @@ In round 1, also return the status of each earlier finding, by that review's num
 
 Do not raise again, as a new finding, anything the previous review raised.
 Review the whole change, but look hardest at what changed since {PREV_SHA}.
+
+## On a follow-up
+
+Only the earlier findings are checked: return `"findings": []`, with the `previous` list of "On a re-review" covering every earlier finding.
+For each one, read the author's replies (in `review-comments.json`, by `in_reply_to_id`, and in `issue-comments.json`) and the commits since {PREV_SHA}.
+Call it `fixed` only when the code at {SHA} shows it, and `declined` only when the author gave a reason.

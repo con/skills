@@ -622,6 +622,23 @@ class RenderTests(unittest.TestCase):
             review_md,
         )
         self.assertNotIn("### Blocking", review_md)
+        data["previous"] = {
+            "sha": OLD,
+            "url": REVIEW_URL,
+            "items": [{"title": "Retries never stop", "status": "fixed"}],
+        }
+        self.assertEqual(rr.check_findings(data), [])
+        self.assertIn(
+            "**Verdict: all good** · 0 blocking · 0 should fix · 0"
+            " optional · 0 nits ·",
+            render(data)[0],
+        )
+        data["previous"]["items"][0]["status"] = "still-open"
+        self.assertIn(
+            "previous.items: a still-open earlier finding must also be in"
+            " findings",
+            rr.check_findings(data),
+        )
 
     def test_request_changes_only_with_blocking_findings(self):
         _, payload, notes = render(example(), event="request-changes")
@@ -859,6 +876,11 @@ class PreviousTests(unittest.TestCase):
             7, 7, marked_old.replace("\n", "\r\n"), "2026-11-06T10:00:00Z"
         )
         self.assertEqual(rr.find_previous([edited], 7)["sha"], OLD)
+        self.assertFalse(found["all_good"])
+        good = self.review(
+            8, 7, marked_new.replace("...", "all good"), "2026-11-07T10:00:00Z"
+        )
+        self.assertTrue(rr.find_previous([good], 7)["all_good"])
         self.assertIsNone(rr.find_previous(rr.pages(reviews), 9))
         self.assertIsNone(rr.find_previous([], 7))
 
