@@ -6,7 +6,7 @@ Skills from the [Center for Open Neuroscience](https://centerforopenneuroscience
 
 ## Install
 
-In Claude Code, install every skill at once:
+In Claude Code:
 
 ```text
 /plugin marketplace add con/skills
@@ -14,16 +14,5 @@ In Claude Code, install every skill at once:
 ```
 
 In the Claude app, open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, enter `con/skills`, and add **All CON Skills** (`con-skills`).
-
-Or install only the plugins for the topics you need, instead of `con-skills`; installing both shows each skill twice.
-In the Claude app, also turn on the plugins each one uses, as [docs/install.md](docs/install.md#in-the-claude-app) lists; Claude Code installs them for you.
-
-| Plugin | For |
-|--------|-----|
-| `con-code-quality` | Code-quality reviews of a repository or an organization |
-| `con-maintenance` | Pull requests, issues, changelogs and CI regressions |
-| `con-project-setup` | Setting up project tooling |
-| `con-skill-authoring` | Writing, installing and security-reviewing skills |
-| `con-writing` | Papers and prose |
 
 [docs/skills.md](docs/skills.md) lists every skill, and [docs/install.md](docs/install.md) covers APM, Codex and updates.

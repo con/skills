@@ -550,10 +550,11 @@ def check_findings(data: object) -> list[str]:
             "rounds: must be 1 (round 1 found nothing), 2 (a cross-check) or 3"
             " (with rebuttals)"
         )
-    elif rounds == 1 and data.get("findings"):
+    elif rounds == 1 and data.get("findings") and not data.get("previous"):
         errors.append(
             "rounds: a finding is confirmed in round 2, so a review with"
-            " findings has at least 2"
+            " findings has at least 2, unless it is a follow-up (with"
+            " previous)"
         )
     _text(errors, "summary", data.get("summary"), limit=4000)
     _text(
@@ -716,6 +717,17 @@ def check_findings(data: object) -> list[str]:
                     one_line=True,
                     limit=300,
                 )
+            still_open = sum(
+                isinstance(i, dict) and i.get("status") == "still-open"
+                for i in items
+            )
+            findings = data.get("findings")
+            listed = len(findings) if isinstance(findings, list) else 0
+            if still_open > listed:
+                errors.append(
+                    "previous.items: a still-open earlier finding must also"
+                    " be in findings"
+                )
     try:
         json.dumps(data, ensure_ascii=False).encode("utf-8")
     except UnicodeEncodeError:
@@ -851,6 +863,13 @@ def _counts(findings: list[dict]) -> dict[str, int]:
 def _method(data: dict, short: str) -> str:
     reviewers = data["reviewers"]
     angles = "; ".join(f"{r['id']} ({r['focus']})" for r in reviewers)
+    if data["rounds"] == 1 and data.get("previous"):
+        return (
+            f"{len(reviewers)} reviewers followed up the previous review at"
+            f" `{short}` independently, each from one angle: {angles}. Each"
+            " checked every earlier finding against the replies to it and the"
+            " commits since; a status is the majority's."
+        )
     if data["rounds"] == 1:
         return (
             f"{len(reviewers)} reviewers read the change at `{short}`"
@@ -910,6 +929,8 @@ def render(
         verdict = "blocking issues found"
     elif findings:
         verdict = "no blocking issues"
+    elif data.get("previous"):
+        verdict = "all good"
     else:
         verdict = "no issues found"
     header = (
@@ -1154,6 +1175,9 @@ def find_previous(reviews: list, user_id: int) -> dict | None:
         "commit_id": review.get("commit_id"),
         "sha": match.group("sha"),
         "version": match.group("version"),
+        "all_good": (review.get("body") or "")[match.end() :]
+        .lstrip()
+        .startswith(("**Verdict: all good**", "**Verdict: no issues found**")),
     }
 
 
