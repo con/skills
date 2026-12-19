@@ -37,6 +37,7 @@ class MarketplaceTests(unittest.TestCase):
         for plugins, message in (
             (None, 'cannot read'),
             ('not json', 'cannot read'),
+            ('{"plugins": []}', 'cannot read'),
             ({'name': 'one'}, 'cannot read'),
             ([{'skills': both}], 'cannot read'),
             ([{'name': 'one', 'skills': both}, {'name': 'one', 'skills': []}], 'more than once'),
@@ -68,7 +69,8 @@ class MarketplaceTests(unittest.TestCase):
         self.assertTrue(any("add 'con-one' to 'con-two'" in e for e in errors), errors)
         split[1]['dependencies'] = ['con-one']
         errors = self.check(split, depends={'b': ['a']})
-        self.assertTrue(any("write it as 'con-one@mk'" in e for e in errors), errors)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("write it as 'con-one@mk'", errors[0])
         split[1]['dependencies'] = ['con-one@mk']
         self.assertEqual(self.check(split, depends={'b': ['a']}), [])
         together = [{'name': 'con-one', 'strict': False, 'skills': ['./skills/a', './skills/b']}]

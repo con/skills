@@ -384,7 +384,7 @@ def check_marketplace(repo_root: Path) -> Result:
         catalog = json.loads(path.read_text(encoding="utf-8"))
         plugins = catalog["plugins"]
         names = [plugin["name"] for plugin in plugins]
-        suffix = f"@{catalog.get('name')}"
+        suffix = f"@{catalog['name']}"
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         result.error("E012", path, f"cannot read the plugin names: {exc!r}")
         return result
@@ -415,7 +415,7 @@ def check_marketplace(repo_root: Path) -> Result:
                              f"write it as {dependency + suffix!r}, which is also met "
                              "where the plugin loads from claude.ai")
             elif dependency.endswith(suffix) and (
-                    dependency.removesuffix(suffix) in {name, ""}
+                    dependency.removesuffix(suffix) == name
                     or dependency.removesuffix(suffix) not in names):
                 result.error("E012", path, f"plugin {name!r} depends on {dependency!r}, "
                              "which is not another plugin of this marketplace")
@@ -434,7 +434,7 @@ def check_marketplace(repo_root: Path) -> Result:
     # A plugin install brings only its own skills and its dependencies' plugins,
     # so a skill's apm.yml dependency in another plugin needs that plugin listed.
     listed = {plugin["name"]: {d.removesuffix(suffix) for d in plugin.get("dependencies", [])
-                               if isinstance(d, str) and d.endswith(suffix)}
+                               if isinstance(d, str)}
               for plugin in plugins if isinstance(plugin.get("dependencies", []), list)}
     for skill, plugin_names in owners.items():
         if len(plugin_names) != 1:
