@@ -136,11 +136,13 @@ If the reviewed repository moves under you (a merge lands while the review is in
 
 A report is read first as an outline, so the detail under each heading goes inside a `<details>` dropdown, which GitHub shows collapsed until the reader opens it.
 
-- **What is nested**: the body under each heading below the title, that is each part of the summary, each finding, each item needing verification, and every other section (contents, order of changes, what was not changed, method and limits, an appendix).
+- **What is nested**: the body under each heading below the title, that is each finding, each item needing verification, and every other section (contents, order of changes, what was not changed, method and limits, an appendix).
+  The summary, whose parts share one heading, gets one dropdown for each part its layout lists.
   A body of one or two lines stays as it is.
-- **What stays outside**: the title, the provenance block (§1), the opening sentences that give the scope, every heading with its anchor, and the table of findings by category with the sentences under it.
-  Links from the contents and cross-references then land on visible text, and the counts can be read without opening anything.
-- **The `<summary>` line** says in a few words what the dropdown holds: for a finding, its confidence and where it is (`High confidence it's safe; src/clients/, 5 files`); for an item needing verification, the decision it asks for; for any other section, its gist or a count.
+- **What stays outside**: the title, the provenance block (§1), the opening sentences that give the scope, every heading (with its anchor, where the layout has anchors), the line about withheld security-sensitive findings (§2), and the one table that carries the report's headline numbers, with the sentences under it: the table of findings by category in a repository review, the health matrix in an organization review.
+  Whatever a link in the report points to gets a heading of its own, so that links from the contents, from cross-references and from a table's cells land on visible text, and the numbers can be read without opening anything.
+- **The `<summary>` line** says in a few words what the dropdown holds: for a finding, its rating and where it is (`High confidence it's safe; src/clients/, 5 files` in a repository review, `Score 12, effort M; 4 repositories` in an organization review); for an item needing verification, the decision it asks for; for any other section, its gist or a count.
   Write it as plain text, since Markdown is not rendered inside `<summary>`.
+  HTML is, so write `<` as `&lt;` and `&` as `&amp;`: a name such as `Result<T>` or `<template>` otherwise disappears from the line.
 - **Blank lines**: leave one after `</summary>`, or the Markdown that follows is shown as raw text, and one before `</details>`, so the closing tag is not read as part of the last paragraph or list item.
-- **Where inline HTML is not allowed**: if the project's Markdown checks forbid it, leave the dropdowns out, as the calling skill does with its heading anchors.
+- **Where the dropdowns are left out**: where the project's Markdown checks forbid inline HTML, as `review-repo-code-quality` does with its heading anchors, and where the report's directory is also built into a site by a renderer that does not read Markdown inside an HTML block (Python-Markdown, which MkDocs uses, is one), since each body would be shown there as raw text.

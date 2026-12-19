@@ -21,7 +21,7 @@ Three things are delegated rather than repeated here:
 - **Language specifics** — which tools sweep a language, and which of them are **static** (they execute nothing from a repository and write nothing into it; `general-practices` defines the mark) — come from the language guides.
   Phases 0–3 run only their **static** tools and plain searches (Phase 3's jscpd aside, and only where it is already installed); Phase 4's depth reviews load the guides through `review-repo-code-quality`.
   A language without an installed guide is scored by reading alone, and Method & limits says so.
-- **Report conventions** — where the report goes for a multi-repository review, the provenance stamp recording which version of the skill produced it, evidence rules, security-sensitive findings, re-review of a prior report, and confidence/status labels — are defined once in the sibling `code-quality-report-conventions` skill (`../code-quality-report-conventions/report-conventions.md`).
+- **Report conventions** — where the report goes for a multi-repository review, the provenance stamp recording which version of the skill produced it, evidence rules, security-sensitive findings, re-review of a prior report, confidence/status labels, and which detail goes inside dropdowns — are defined once in the sibling `code-quality-report-conventions` skill (`../code-quality-report-conventions/report-conventions.md`).
   Read it first; it is part of this skill's contract.
   If that file or `review-repo-code-quality` is not installed, stop and report which skill must be installed; do not proceed from memory.
 
@@ -173,7 +173,7 @@ Depth reviews are report-only (its Step 6, applying changes, is not run) unless 
 
 Follow `report-conventions.md` §2 with `{reviews dir}` = `code-reviews` and `{kind}` = `org-code-quality-review`; §2 says where a multi-repository review goes.
 Record the location in "Method & limits".
-§6 says which parts of the report go inside `<details>` dropdowns.
+§6 says which parts of the report go inside `<details>` dropdowns: here the health matrix stays outside, a finding's `<summary>` line gives its score, its effort and how many repositories it affects, and each repository in the evidence appendix gets a heading of its own.
 The provenance stamp (§1) cites this skill's `name:`, the `version` in its `apm.yml`, and the `con/skills` commit it was installed from.
 
 ## Output template
@@ -227,7 +227,8 @@ the Currency checks read (with dates), what was verified empirically vs. inferre
 confidence level, where this report lives for the next run.
 
 ## Evidence appendix
-Per repository: `{repo}@{short SHA}` and the config/workflow/source facts each
+One heading per repository, which the matrix cells link to; under it,
+`{repo}@{short SHA}` and the config/workflow/source facts each
 matrix cell was scored from, with `file:line` citations.
 ```
 
