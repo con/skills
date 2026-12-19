@@ -691,6 +691,29 @@ class RenderTests(unittest.TestCase):
             review_md,
         )
 
+    def test_only_a_posted_review_with_findings_says_how_to_answer(self):
+        _, payload, _ = render(example())
+        body = payload["body"]
+        self.assertIn(rr.ANSWER, body)
+        self.assertLess(
+            body.index("merging is for a maintainer"), body.index(rr.ANSWER)
+        )
+        _, payload, _ = render(example(), event="request-changes")
+        self.assertIn(rr.ANSWER, payload["body"])
+        data = example()
+        data["findings"] = []
+        self.assertNotIn(rr.ANSWER, render(data)[1]["body"])
+        data["previous"] = {
+            "sha": OLD,
+            "url": REVIEW_URL,
+            "items": [{"title": "Retries never stop", "status": "fixed"}],
+        }
+        self.assertIn("**Verdict: all good**", render(data)[1]["body"])
+        self.assertNotIn(rr.ANSWER, render(data)[1]["body"])
+        data = example()
+        data["repo"] = data["pr"] = None
+        self.assertNotIn(rr.ANSWER, render(data)[0])
+
     def test_open_thread_is_linked_not_posted_again(self):
         data = example()
         data["findings"][2]["thread_url"] = THREAD

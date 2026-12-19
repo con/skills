@@ -65,6 +65,15 @@ EVENTS = ("comment", "request-changes")  # never an approval
 # GitHub refuses review and comment bodies over 65536 characters.
 MAX_BODY = 65000
 MAX_REVIEWERS = 6
+# How the author answers a posted review that has findings; a follow-up
+# reads the replies and the closing comment this asks for.
+ANSWER = (
+    "To answer this review: reply in the thread of each finding that has"
+    " one, then post one comment that lists every finding by its number,"
+    " with the commit that fixed it or the reason it was declined (con/skills"
+    " `pr-review-response` gives the layout). A follow-up of this review"
+    " reads both."
+)
 
 FINDINGS_KEYS = {
     "schema",
@@ -1100,6 +1109,8 @@ def render(
                 " maintainer to decide."
             )
         )
+        if findings:
+            parts.append(ANSWER)
     stamp = (
         f"---\n<sub>Reviewed with con/skills `pr-iterative-review` v{version}"
         f" ({source}). AI-generated: verify before acting on it.</sub>"
