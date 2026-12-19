@@ -121,8 +121,8 @@ python3 SKILL_DIR/scripts/review_render.py previous WORK/reviews.json --user-id 
 `previous` prints the latest one as JSON, or `null`:
 
 - `"already_reviewed": true`: that review is of `HEAD_SHA`.
+  If it is also `"all_good": true` and there is no `--again`, stop and say the pull request was already found all good at this commit.
   With `--again`, go on.
-  If it is also `"all_good": true`, stop and say the pull request was already found all good at this commit.
   Otherwise save the two comment files of step 1 now, and go on only if an account other than `LOGIN`, and not a bot (`user.type` is `Bot`), has a comment there created after that review's `submitted_at`; otherwise stop and say why.
 - a review of another commit, or of `HEAD_SHA` when you go on: this is a re-review or a follow-up.
   Also follow "Re-reviews and follow-ups" below, which decides which.
@@ -228,7 +228,7 @@ In any round, if a reviewer cannot be started, or its reply is still unusable af
    When everyone who checked a finding in round 2 or 3 rates it lower than its tier, use the highest of their tiers.
 5. **The rest.** Merge the reviewers' `checked`, `ran` and `not_checked` lists, dropping repeats.
    Keep at most five `checked` items, the ones that matter most to the author.
-   On a re-review, settle each earlier finding's status by majority; a tie is `still-open`.
+   On a re-review, settle each earlier finding's status by majority; a tie that includes `still-open` is `still-open`, and for any other tie read the code and pick one of the tied statuses.
 
 `confirmed_by` lists the reviewers who raised or agreed with a finding, plus `lead` where you confirmed it; the renderer refuses fewer than two.
 `rounds` is 1 when round 1 found nothing, 2 after a cross-check, and 3 when any rebuttal ran.
@@ -286,17 +286,18 @@ When step 0 finds this skill's earlier review (`PREV_ID`, at `PREV_SHA`):
 1. Save its inline comments: `gh api repos/OWNER/REPO/pulls/N/reviews/PREV_ID/comments --method GET -F per_page=100 --paginate --slurp > WORK/previous-comments.json`.
    Its body is in `WORK/reviews.json`, the replies to its comments in `WORK/review-comments.json` (`in_reply_to_id`), and later conversation in `WORK/issue-comments.json`.
 2. Fetch `PREV_SHA` if the clone lacks it (`git -C REPO_DIR fetch --quiet REMOTE PREV_SHA`).
-   If `git -C REPO_DIR merge-base --is-ancestor PREV_SHA HEAD_SHA` succeeds, write the new work with `git -C REPO_DIR diff --no-ext-diff --no-textconv PREV_SHA HEAD_SHA > WORK/since-previous.patch`; otherwise the branch was rewritten, so say so and treat the whole diff as new.
+   If `git -C REPO_DIR merge-base --is-ancestor PREV_SHA HEAD_SHA` succeeds, write the branch's own new commits with `git -C REPO_DIR log --first-parent --no-merges --no-ext-diff --no-textconv -p PREV_SHA..HEAD_SHA > WORK/since-previous.patch` (a merge of the base branch is not new work; edits made while resolving its conflicts are left out); otherwise the branch was rewritten, so say so and treat the whole diff as new.
 3. Decide, from `WORK/since-previous.patch`, what this run is:
    - **Substantial new code**: the branch was rewritten, or the patch adds a file, a function, an option or a behaviour, or changes code away from every earlier finding's location.
-     Incidental files (a version bump, a changelog entry, a one-line README mention) and pure formatting do not count.
+     Incidental files (a version bump, a changelog entry, a one-line README mention), pure formatting, and tests or documentation added for an earlier finding do not count.
      This is a full re-review: go on with item 4.
-   - **Anything else**, an empty patch included: this is a follow-up (below), unless the earlier review was `"all_good": true`, in which case stop and say nothing substantial changed since it.
+   - **Anything else**, an empty patch included: this is a follow-up (below), unless the earlier review was `"all_good": true` and the pull request does not request a review from `LOGIN`, in which case stop and say nothing substantial changed since it.
+     A requested review after an all-good one is a full re-review, so the request is answered and cleared.
 4. Add these files to `PR_FILES`, and give reviewers `PREV_ID` and `PREV_SHA` with the other placeholders.
    They report each earlier finding's status in round 1 (the brief's "On a re-review"), using that review's numbers.
 5. In `WORK/findings.json`, `previous` lists every earlier finding with its status, and each `still-open` one is also in `findings`.
    Where it had an inline comment, set `thread_url` to that thread: the renderer then links it instead of posting it again.
-   One that was only in the review body has no thread, and goes in the body again.
+   One that was only in the review body goes in the body again, keeping the `thread_url` that the earlier review's body linked for it, if any.
 
 Otherwise a re-review is a full review: the same rounds, the same layout.
 
@@ -304,15 +305,16 @@ Otherwise a re-review is a full review: the same rounds, the same layout.
 
 A follow-up checks only the earlier findings, against the replies to them and the commits since `PREV_SHA`.
 
-1. Run steps 1 and 2, then round 1 with items 4 and 5 above, each reviewer also following the brief's "On a follow-up": it returns the status of every earlier finding and raises nothing new.
-2. Settle each status by majority; a tie is `still-open`.
+1. Run steps 1 and 2, then round 1 with items 4 and 5 above, each reviewer also following the brief's "On a follow-up": it returns the status of every earlier finding, and raises something new only if the commits since `PREV_SHA` add a blocking problem (`new_blocking`).
+2. Settle each status by majority; a tie that includes `still-open` is `still-open`, and for any other tie read the code and pick one of the tied statuses.
+   Check each `new_blocking` finding yourself, as in step 4, and keep it with `lead` added, or drop it.
    Skip rounds 2 and 3.
-3. Write `WORK/findings.json` as in item 5: each `still-open` finding keeps its earlier tier, title and location, with `confirmed_by` the reviewers who found it still open plus `lead`.
-   `rounds` is 2.
+3. Write `WORK/findings.json` as in item 5: each `still-open` finding keeps its earlier tier, title and location, with `confirmed_by` the reviewers who found it still open plus `lead`; a kept `new_blocking` finding goes in `findings` too.
+   `rounds` is 1: the renderer then says the reviewers followed up the earlier findings rather than cross-checked new ones.
    The `summary` says what changed since the earlier review and what is still open.
 4. Render, report and post as in steps 5 to 7.
 
-When nothing is still open, the renderer's verdict is **all good**: every earlier finding is fixed or withdrawn, or declined for a reason that holds, whatever its tier.
+When nothing is still open and nothing new is blocking, the renderer's verdict is **all good**: every earlier finding is fixed or withdrawn, or declined for a reason that holds, whatever its tier.
 That is the skill's last review of the pull request until substantial new code arrives.
 Until then, every run on it (a schedule's included) follows up again, so the author's next replies or fixes are answered.
 
@@ -361,8 +363,10 @@ The same run also follows up, in repositories of the same owners, every open pul
 gh api -X GET search/issues -f q='is:pr is:open archived:false reviewed-by:LOGIN' -F per_page=100 --paginate --jq '.items[].html_url'
 ```
 
-They share the limit of five per run with the requests, requests first.
+Skip one whose `previous` prints `null` or `"all_good": true`, and one already in the requests list.
+They share the limit of five per run with the requests, requests first, and `--again` applies only to the requests.
 Step 0 takes each one on only when its head moved or a person commented after the review, so a run on a schedule keeps following a pull request until it is all good, and reviews it again when substantial new code arrives.
+A pull request that stops before round 1 does not count toward the five.
 
 To answer requests as they arrive, run the same invocation on a schedule (a scheduled task, a cron entry or a workflow the user sets up).
 This skill does not create schedules.
@@ -378,11 +382,11 @@ This skill does not create schedules.
 | `head_sha` | the full SHA reviewed |
 | `domains` | the lenses used, e.g. `["backend", "ci-infra"]` |
 | `reviewers` | `[{"id": …, "focus": …}]`, one per reviewer (two to six), in the order the method should name them |
-| `rounds` | 1, 2 or 3, as step 4 defines |
+| `rounds` | 1, 2 or 3, as step 4 defines; 1 for a follow-up |
 | `summary` | two to four sentences (Markdown) |
 | `ci` | optional; one line, such as ``3 passed, 1 failed (`lint`)`` |
 | `findings` | the settled findings, most important first within each tier |
-| `previous` | on a re-review: `{"sha", "url", "items": [{"title", "status", "note"}]}`, with `status` one of `fixed`, `still-open`, `declined`, `withdrawn` |
+| `previous` | on a re-review or a follow-up: `{"sha", "url", "items": [{"title", "status", "note"}]}`, with `status` one of `fixed`, `still-open`, `declined`, `withdrawn` |
 | `checked`, `ran`, `not_checked` | lists of one-line strings |
 
 Each finding has `tier` (`blocking`, `should-fix`, `optional`, `nit`), `title` (one line, at most 120 characters), `body` (Markdown) and `confirmed_by` (at least two of the reviewer ids and `lead`), and may have `path`, `line`, `start_line`, `side` (`RIGHT`, the default, or `LEFT` for the old file's lines), `suggestion` (exact replacement lines, empty to delete them; only on the `RIGHT` side) and `thread_url` (an open thread from an earlier review).

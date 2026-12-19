@@ -639,6 +639,17 @@ class RenderTests(unittest.TestCase):
             " findings",
             rr.check_findings(data),
         )
+        data["previous"]["items"].append(dict(data["previous"]["items"][0]))
+        data["findings"] = [finding()]
+        self.assertIn(
+            "previous.items: a still-open earlier finding must also be in"
+            " findings",
+            rr.check_findings(data),
+        )
+        data["previous"]["items"].pop()
+        data["rounds"] = 1
+        self.assertEqual(rr.check_findings(data), [])
+        self.assertIn("followed up the previous review", render(data)[0])
 
     def test_request_changes_only_with_blocking_findings(self):
         _, payload, notes = render(example(), event="request-changes")
@@ -881,6 +892,21 @@ class PreviousTests(unittest.TestCase):
             8, 7, marked_new.replace("...", "all good"), "2026-11-07T10:00:00Z"
         )
         self.assertTrue(rr.find_previous([good], 7)["all_good"])
+        clean = self.review(
+            9,
+            7,
+            marked_new.replace("...", "no issues found"),
+            "2026-11-07T10:00:00Z",
+        )
+        self.assertTrue(rr.find_previous([clean], 7)["all_good"])
+        quoted = self.review(
+            10,
+            7,
+            marked_new.replace("...", "no blocking issues")
+            + "\n\nThe follow-up prints **Verdict: all good** too early.",
+            "2026-11-07T10:00:00Z",
+        )
+        self.assertFalse(rr.find_previous([quoted], 7)["all_good"])
         self.assertIsNone(rr.find_previous(rr.pages(reviews), 9))
         self.assertIsNone(rr.find_previous([], 7))
 
