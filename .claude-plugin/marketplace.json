@@ -10,7 +10,9 @@
   "plugins": [
     {
       "name": "con-common",
-      "description": "Skills the other con-skills plugins build on: a jscpd duplication report for code and documentation (analyze-duplicates), and the closing step that suggests fixes to a skill after a run that showed it falling short (suggest-skill-fixes).",
+      "displayName": "Common Support Skills",
+      "description": "Support plugin that other con-skills plugins depend on; Claude Code installs it with them. Provides a jscpd duplication report for code and documentation (analyze-duplicates), and the closing step that suggests fixes to a skill after a run that showed it falling short (suggest-skill-fixes).",
+      "author": {"name": "Center for Open Neuroscience", "url": "https://github.com/con"},
       "source": "./",
       "strict": false,
       "skills": [
@@ -25,7 +27,9 @@
     },
     {
       "name": "con-practices",
-      "description": "House practices per language, for writing code and reviewing pull requests or repositories: a shared general-practices base, and guides for Python, TypeScript (with Vue and Vuetify), Go, Rust, Haskell, shell, and awk.",
+      "displayName": "Coding Practices Guides",
+      "description": "Guide writing and reviewing code with house practices per language: a shared general-practices base, and guides for Python, TypeScript (with Vue and Vuetify), Go, Rust, Haskell, shell, and awk. Also a support plugin for Code Quality Review and Project Maintenance; Claude Code installs it with them.",
+      "author": {"name": "Center for Open Neuroscience", "url": "https://github.com/con"},
       "source": "./",
       "strict": false,
       "skills": [
@@ -48,7 +52,9 @@
     },
     {
       "name": "con-code-quality",
-      "description": "Functionality-preserving code-quality reviews of one repository or of an organization of related repositories, with shared report conventions and the project inventory and status checks the organization review uses.",
+      "displayName": "Code Quality Review",
+      "description": "Review the code quality of one repository, or of an organization of related repositories, without changing behavior: dated reports on architecture, dead code, duplication, and cleanup, each finding with a proposed change and a way to verify it.",
+      "author": {"name": "Center for Open Neuroscience", "url": "https://github.com/con"},
       "source": "./",
       "strict": false,
       "skills": [
@@ -67,7 +73,9 @@
     },
     {
       "name": "con-project-setup",
+      "displayName": "Project Tooling Setup",
       "description": "Set up project tooling end to end: Chromatic visual regression tests, codespell, jscpd duplication checks, git-bug issue tracking, intuit/auto releases, and REUSE licensing compliance.",
+      "author": {"name": "Center for Open Neuroscience", "url": "https://github.com/con"},
       "source": "./",
       "strict": false,
       "skills": [
@@ -88,7 +96,9 @@
     },
     {
       "name": "con-maintenance",
-      "description": "Keep projects moving: review pull requests with several independent agents, merge green dependabot and pre-commit.ci pull requests, review pull request feedback, update pull requests a dashboard says are waiting on you, triage issues, write scriv changelog fragments, and analyze con/tinuous CI logs to find and bisect regressions (including git-annex).",
+      "displayName": "Project Maintenance",
+      "description": "Review pull requests with several independent agents, merge green dependabot and pre-commit.ci pull requests, act on pull request feedback, update pull requests a dashboard says are waiting on you, triage issues, write scriv changelog fragments, and analyze con/tinuous CI logs to find and bisect regressions (including git-annex).",
+      "author": {"name": "Center for Open Neuroscience", "url": "https://github.com/con"},
       "source": "./",
       "strict": false,
       "skills": [
@@ -110,7 +120,9 @@
     },
     {
       "name": "con-skill-authoring",
+      "displayName": "Skill Authoring",
       "description": "Write, install, and security-review portable agent skills distributed through APM.",
+      "author": {"name": "Center for Open Neuroscience", "url": "https://github.com/con"},
       "source": "./",
       "strict": false,
       "skills": [
@@ -126,7 +138,9 @@
     },
     {
       "name": "con-writing",
-      "description": "Writing aids: CRediT author contributions and bylines for papers, and clarity revisions of prose that is hard to follow.",
+      "displayName": "Writing Aids",
+      "description": "Write CRediT author contributions and bylines for papers, and revise prose that is hard to follow so it reads clearly.",
+      "author": {"name": "Center for Open Neuroscience", "url": "https://github.com/con"},
       "source": "./",
       "strict": false,
       "skills": [
