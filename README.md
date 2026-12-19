@@ -1,6 +1,54 @@
 # CON Skills
 
-A collection of [Claude Code Agent Skills](https://agentskills.io/) for software project maintenance, triage, and automation.
+Skills and Claude Code plugins from the [Center for Open Neuroscience](https://centerforopenneuroscience.org/) that review code and pull requests, keep repositories maintained, and set up project tooling.
+They are [Agent Skills](https://agentskills.io/), so they also install with [APM](#install-with-apm) and in [Codex](#codex).
+
+## Install in Claude Code
+
+In a Claude Code session, add this repository as a marketplace, then install the plugins you want:
+
+```text
+/plugin marketplace add con/skills
+/plugin install con-code-quality@con-skills
+```
+
+Installing a plugin also installs the plugins it uses, and its skills appear under its name, for example `/con-code-quality:review-repo-code-quality`.
+
+In the Claude app (desktop or web), open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, and enter `con/skills`.
+Plugins you turn on there also load in Claude Code wherever you sign in with that account; turn on the plugins they use as well, as [In the Claude app](#in-the-claude-app) explains.
+
+| Plugin | For |
+|--------|-----|
+| `con-code-quality` | Code-quality reviews of a repository or an organization |
+| `con-maintenance` | Pull requests, issues, changelogs and CI regressions |
+| `con-project-setup` | Setting up project tooling |
+| `con-skill-authoring` | Writing, installing and security-reviewing skills |
+| `con-writing` | Papers and prose |
+| `con-practices` | Per-language practices for writing and reviewing code |
+| `con-common` | Skills the other plugins build on |
+
+## What the skills do
+
+**Review a pull request** with [pr-iterative-review](skills/pr-iterative-review/) (`con-maintenance`).
+Independent reviewers each read the change from one angle (correctness, the change's domain, fit with the project), check each other's findings until they agree, and post one review in a fixed layout.
+It never approves; merging stays with a maintainer.
+An abridged excerpt of its review of [con/skills#80](https://github.com/con/skills/pull/80#pullrequestreview-6421323601):
+
+> **Verdict: no blocking issues** · 0 blocking · 0 should fix · 3 optional · 1 nit · reviewed at `3bc9162` · domains: packaging, ci-infra, docs
+>
+> **Optional**
+>
+> 1. **A bare dependency name gets a second, false E012 error telling the author to add a plugin that is already listed** — `ci/validate_skills.py:436-437` (inline comment)
+> 3. **README says only a skill "cannot find" a missing dependency; in Claude Code the synced plugin may not load at all** — `README.md:116` (inline comment)
+>
+> **Checked and fine**
+>
+> - All three `dependencies` lists in `marketplace.json` use `@con-skills`, matching the catalog's `name`; no bare names remain
+> - No skill files changed, so no `apm.yml` version bump is due
+
+**Review a repository's code quality** with [review-repo-code-quality](skills/review-repo-code-quality/) (`con-code-quality`).
+It finds dead code, duplication, outdated tooling and architecture problems without changing behavior, loads a practices guide for each language the repository uses, and writes a dated report to `docs/code-reviews/` in which every finding has a location, a proposed change, a safety confidence and a command to verify it.
+[review-org-code-quality](skills/review-org-code-quality/) does the same across an organization of related repositories.
 
 ## Included Skills
 
@@ -44,7 +92,34 @@ A collection of [Claude Code Agent Skills](https://agentskills.io/) for software
 | [ts-vue-practices](skills/ts-vue-practices/) | Vue 3 practices on top of `ts-practices`, for writing code, reviewing pull requests, and `review-repo-code-quality`: single-file components (reactivity, props and `v-model`, `v-for` keys, `v-html`), vue-router links, `vue-tsc` and `eslint-plugin-vue` (execution consent) and static `oxlint` and `lizard` on `.vue` files, false positives such as components used only from templates, and verification. Not a slash command; APM installs it with `review-repo-code-quality`. |
 | [ts-vuetify-practices](skills/ts-vuetify-practices/) | Vuetify 3 practices on top of `ts-vue-practices`, from dandi-archive's review history: a component's own `to`, `href` and `active` props and utility classes over custom CSS, wrapper links and navigating click handlers, `@click.stop.prevent` inside linked rows, named routes that pass their own params, static searches, and checks in the browser. Not a slash command; APM installs it with `review-repo-code-quality`. |
 
-## Getting started
+## Claude Code plugins
+
+This repository is a Claude Code [plugin marketplace](https://code.claude.com/docs/en/discover-plugins) named `con-skills` ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)), and each plugin listed under [Install in Claude Code](#install-in-claude-code) installs a group of the skills above.
+[`marketplace.json`](.claude-plugin/marketplace.json) lists each plugin's skills.
+`con-code-quality` uses skills from `con-common` and `con-practices`, `con-maintenance` uses skills from `con-practices`, and `con-project-setup` uses skills from `con-common`.
+Installing a plugin also installs the plugins it uses.
+
+In Claude Code 2.1.275 or later, `--marketplace` adds the marketplace and installs a plugin in one command:
+
+```text
+/plugin install con-code-quality --marketplace con/skills
+```
+
+The plugins declare no version, so every commit to `master` is a new version.
+Auto-update is off for third-party marketplaces: turn it on for `con-skills` in `/plugin` (Marketplaces tab), or update a plugin with `claude plugin update con-code-quality@con-skills`.
+A plugin install records nothing in your project; use [APM](#install-with-apm) when a project should pin the skills it uses.
+
+### In the Claude app
+
+In the Claude app (desktop, web, or Cowork), add the marketplace or its plugins at [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
+Turning a plugin on there does not turn on the plugins it uses, so turn those on as well: `con-common` and `con-practices` with `con-code-quality`, `con-practices` with `con-maintenance`, and `con-common` with `con-project-setup`.
+Without them, the plugin may not load in Claude Code, and in the Claude app a skill that needs one, such as `review-repo-code-quality` needing `general-practices`, cannot find it.
+Plugins turned on for your claude.ai account also load in Claude Code wherever you sign in with that account.
+That includes Claude Code on the web, where neither plugins installed on your computer nor marketplaces declared in a repository's settings are added to a session; start a new session after turning them on.
+A plugin turned on in claude.ai holds only its own skills, so a step that looks for a skill of another plugin by relative path, such as the closing `suggest-skill-fixes` step, is skipped.
+The code-quality reviews and `pr-iterative-review` load `general-practices` by name there instead, and find the language guides beside it.
+
+## Install with APM
 
 Install [install-apm-skills](skills/install-apm-skills/SKILL.md) once at user scope so your agent can use it across projects.
 With APM installed:
@@ -71,53 +146,6 @@ Projects track `apm.yml`, `apm.lock.yaml`, and setup instructions—not the inst
 It also supports other APM-compatible sources and user-level installations.
 For configuration options, see each skill’s `SKILL.md` (for example, [pr-review-update](skills/pr-review-update/SKILL.md#configuration) and [pr-feedback-review](skills/pr-feedback-review/SKILL.md#configuration)); supply values in your request rather than editing installed copies.
 To customize a skill for every run, add a section named after it (for example `## setup-codespell`) to your own agent instruction file (for example `~/.claude/CLAUDE.md`, or `CLAUDE.local.md` in a project); skills that follow [con-skill-conventions](skills/con-skill-conventions/conventions.md) treat it as overriding their defaults.
-
-## Claude Code plugins
-
-This repository is also a Claude Code [plugin marketplace](https://code.claude.com/docs/en/discover-plugins), `con-skills` ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)).
-Each plugin installs a group of the skills above:
-
-| Plugin | For |
-|--------|-----|
-| `con-common` | Skills the other plugins build on |
-| `con-practices` | Per-language practices for writing and reviewing code |
-| `con-code-quality` | Code-quality reviews of a repository or an organization |
-| `con-project-setup` | Setting up project tooling |
-| `con-maintenance` | Pull requests, issues, changelogs and CI regressions |
-| `con-skill-authoring` | Writing, installing and security-reviewing skills |
-| `con-writing` | Papers and prose |
-
-[`marketplace.json`](.claude-plugin/marketplace.json) lists each plugin's skills.
-`con-code-quality` uses skills from `con-common` and `con-practices`, `con-maintenance` uses skills from `con-practices`, and `con-project-setup` uses skills from `con-common`.
-Installing a plugin also installs the plugins it uses.
-In a Claude Code 2.1.275 or later session, install the plugins you want in one step:
-
-```text
-/plugin install con-common --marketplace con/skills
-/plugin install con-practices --marketplace con/skills
-/plugin install con-code-quality --marketplace con/skills
-/plugin install con-project-setup --marketplace con/skills
-/plugin install con-maintenance --marketplace con/skills
-/plugin install con-skill-authoring --marketplace con/skills
-/plugin install con-writing --marketplace con/skills
-```
-
-In older versions, add the marketplace first (`/plugin marketplace add con/skills`), then install by name (`/plugin install con-code-quality@con-skills`).
-A plugin's skills are named after it, for example `/con-code-quality:review-repo-code-quality`.
-
-The plugins declare no version, so every commit to `master` is a new version.
-Auto-update is off for third-party marketplaces: turn it on for `con-skills` in `/plugin` (Marketplaces tab), or update a plugin with `claude plugin update con-code-quality@con-skills`.
-A plugin install records nothing in your project; use APM (above) when a project should pin the skills it uses.
-
-### In the Claude app
-
-In the Claude app (desktop, web, or Cowork), add the marketplace or its plugins at [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
-Turning a plugin on there does not turn on the plugins it uses, so turn those on as well: `con-common` and `con-practices` with `con-code-quality`, `con-practices` with `con-maintenance`, and `con-common` with `con-project-setup`.
-Without them, the plugin may not load in Claude Code, and in the Claude app a skill that needs one, such as `review-repo-code-quality` needing `general-practices`, cannot find it.
-Plugins turned on for your claude.ai account also load in Claude Code wherever you sign in with that account.
-That includes Claude Code on the web, where neither plugins installed on your computer nor marketplaces declared in a repository's settings are added to a session; start a new session after turning them on.
-A plugin turned on in claude.ai holds only its own skills, so a step that looks for a skill of another plugin by relative path, such as the closing `suggest-skill-fixes` step, is skipped.
-The code-quality reviews and `pr-iterative-review` load `general-practices` by name there instead, and find the language guides beside it.
 
 ## Codex
 
