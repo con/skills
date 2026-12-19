@@ -356,7 +356,7 @@ def check_collection_layout(repo_root: Path) -> Result:
         text = readme.read_text(encoding="utf-8")
         for skill_dir in find_skill_dirs(repo_root):
             if f"(skills/{skill_dir.name}/)" not in text:
-                result.error("E013", readme, f"no 'Included Skills' or 'Supporting skills' row links skills/{skill_dir.name}/")
+                result.error("E013", readme, f"no README.md table row links skills/{skill_dir.name}/")
     return result
 
 

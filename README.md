@@ -34,7 +34,7 @@ A collection of [Claude Code Agent Skills](https://agentskills.io/) for software
 ### Supporting skills
 
 These skills hold shared conventions and per-language guides that the skills above load as they run.
-They are marked `user-invocable: false`, so Claude Code leaves them out of the `/` menu, and APM or a plugin installs them with the skills that need them.
+They are marked `user-invocable: false`, so Claude Code leaves them out of the `/` menu.
 
 | Skill | Description |
 |-------|-------------|
