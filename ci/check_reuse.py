@@ -6,9 +6,9 @@ every file; APM reads only the ``license`` string in a skill's ``apm.yml`` and
 copies it into consumers' locks and SBOMs. Neither tool reads the other, so
 this check connects them: the licenses in a skill's ``apm.yml`` expression
 must be exactly the licenses REUSE resolves for the files under
-``skills/<name>/``. Each Claude Code plugin's ``license`` in
-``.claude-plugin/marketplace.json`` must likewise name exactly the licenses
-its skills' ``apm.yml`` files declare. Only the set of identifiers is
+``skills/<name>/``. The Claude Code plugin's ``license`` in the root
+``.claude-plugin/plugin.json`` must likewise name exactly the licenses its
+skills' ``apm.yml`` files declare. Only the set of identifiers is
 compared; AND/OR structure is not. It fails first if ``reuse lint`` does
 (``tox -e reuse``).
 """
@@ -25,7 +25,7 @@ import yaml
 from skill_common import find_skill_dirs
 
 ROOT = Path(__file__).resolve().parent.parent
-MARKETPLACE = ROOT / '.claude-plugin' / 'marketplace.json'
+PLUGIN = ROOT / '.claude-plugin' / 'plugin.json'
 LICENSING = get_spdx_licensing()
 
 
@@ -43,26 +43,18 @@ def reuse_report() -> list[dict]:
 
 
 def plugin_license_errors(declared_by_skill: dict[str, set[str]]) -> list[str]:
-    """Each plugin's license names exactly the licenses its skills' apm.yml files declare."""
+    """The root plugin.json license names exactly the licenses its skills' apm.yml files declare."""
     try:
-        plugins = json.loads(MARKETPLACE.read_text(encoding='utf-8'))['plugins']
-    except Exception as exc:  # ci/validate_skills.py E012 says more
-        return [f'{MARKETPLACE.name}: cannot read the plugins ({type(exc).__name__}: {exc})']
-    errors = []
-    for plugin in plugins:
-        skills = [entry.removeprefix('./skills/') for entry in plugin.get('skills', [])
-                  if isinstance(entry, str)]
-        expected = set().union(*(declared_by_skill.get(skill, set()) for skill in skills))
-        try:
-            declared = license_keys(plugin['license'])
-        except Exception as exc:  # no license, or license_expression's errors
-            errors.append(f"plugin {plugin.get('name')!r}: cannot read an SPDX expression from its "
-                          f"license ({type(exc).__name__}: {exc})")
-            continue
-        if declared != expected:
-            errors.append(f"plugin {plugin.get('name')!r}: license {plugin['license']!r} names "
-                          f"{sorted(declared)}, but its skills' apm.yml licenses name {sorted(expected)}")
-    return errors
+        license = json.loads(PLUGIN.read_text(encoding='utf-8'))['license']
+        declared = license_keys(license)
+    except Exception as exc:  # no file, no license, or license_expression's errors
+        return [f'{PLUGIN.name}: cannot read an SPDX expression from its license '
+                f'({type(exc).__name__}: {exc})']
+    expected = set().union(*declared_by_skill.values())
+    if declared != expected:
+        return [f'{PLUGIN.name}: license {license!r} names {sorted(declared)}, '
+                f'but its skills\' apm.yml licenses name {sorted(expected)}']
+    return []
 
 
 def main() -> int:
@@ -94,7 +86,7 @@ def main() -> int:
         print(error, file=sys.stderr)
     if not errors:
         print(f'apm.yml licenses match REUSE for {len(skill_dirs)} skills, '
-              'and each plugin\'s license matches its skills.')
+              'and the plugin\'s license matches its skills.')
     return 1 if errors else 0
 
 
