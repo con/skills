@@ -97,7 +97,10 @@ Run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --al
 `.claude-plugin/marketplace.json` also publishes the skills as Claude Code plugins (marketplace `con-skills`).
 Every skill in `skills/` belongs to exactly one plugin, listed there as `./skills/<name>` (`ci/validate_skills.py` fails with E012 otherwise): add a new skill to the plugin whose topic fits, or start a plugin for it.
 Plugin names start with `con-`, which E012 also checks: a plugin's name becomes the namespace of its skills (`/con-code-quality:review-repo-code-quality`), and a generic name would share that namespace with other marketplaces' plugins.
-A plugin whose skills depend on a skill in another plugin (their `apm.yml` `dependencies`) lists that plugin under its own `dependencies`, as `con-code-quality` and `con-project-setup` do with `con-common`; E012 checks this too.
+A plugin whose skills depend on a skill in another plugin (their `apm.yml` `dependencies`) lists that plugin under its own `dependencies`, as `con-code-quality` and `con-project-setup` do with `con-common`.
+Write each as `<plugin>@con-skills`, not the bare name: Claude Code loads a plugin turned on in claude.ai as `<name>@synced`, with no marketplace, and documents only an entry that names its marketplace as met there by the same-named claude.ai plugin ([plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies.md#dependencies-when-your-plugin-loads-from-claude-ai)).
+E012 checks both.
+Turning a plugin on in claude.ai does not turn on its dependencies, so the README says which to turn on with which.
 A plugin's `license` names exactly the licenses its skills' `apm.yml` files declare (`ci/check_reuse.py` checks it).
 Each entry is its plugin's whole manifest and says `"strict": false`, which E012 also checks: without it, claude.ai rejects a plugin that has no `plugin.json`.
 Each plugin's `source` is the repository root.

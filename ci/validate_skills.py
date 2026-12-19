@@ -47,9 +47,10 @@ checked when no skill directories are given:
         entry without it when there is no plugin.json); each plugin lists
         skills as ``./skills/<name>`` of published skills; every published
         skill is in exactly one plugin;
-        ``dependencies`` name other plugins of this marketplace, among them
-        every plugin holding a skill that one of its skills' ``apm.yml``
-        depends on
+        ``dependencies`` name other plugins of this marketplace as
+        ``<plugin>@<marketplace>`` (a bare name is unmet where the plugin
+        loads from claude.ai), among them every plugin holding a skill that
+        one of its skills' ``apm.yml`` depends on
 
 Exit codes: 0 = all clear, 1 = one or more errors, 2 = usage/internal error.
 Warnings never affect the exit code.
@@ -380,8 +381,10 @@ def check_marketplace(repo_root: Path) -> Result:
     result = Result()
     path = repo_root / MARKETPLACE
     try:
-        plugins = json.loads(path.read_text(encoding="utf-8"))["plugins"]
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        plugins = catalog["plugins"]
         names = [plugin["name"] for plugin in plugins]
+        suffix = f"@{catalog.get('name')}"
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         result.error("E012", path, f"cannot read the plugin names: {exc!r}")
         return result
@@ -403,8 +406,17 @@ def check_marketplace(repo_root: Path) -> Result:
             result.error("E012", path, f"plugin {name!r}: give 'skills' and 'dependencies' as lists")
             continue
         for dependency in plugin.get("dependencies", []):
-            if isinstance(dependency, str) and "@" not in dependency and (
-                    dependency == name or dependency not in names):
+            if not isinstance(dependency, str):
+                continue
+            if "@" not in dependency:
+                # Claude Code loads a plugin turned on in claude.ai as <name>@synced,
+                # with no marketplace to resolve a bare name against.
+                result.error("E012", path, f"plugin {name!r} depends on {dependency!r}; "
+                             f"write it as {dependency + suffix!r}, which is also met "
+                             "where the plugin loads from claude.ai")
+            elif dependency.endswith(suffix) and (
+                    dependency.removesuffix(suffix) in {name, ""}
+                    or dependency.removesuffix(suffix) not in names):
                 result.error("E012", path, f"plugin {name!r} depends on {dependency!r}, "
                              "which is not another plugin of this marketplace")
         for entry in plugin.get("skills", []):
@@ -421,7 +433,8 @@ def check_marketplace(repo_root: Path) -> Result:
                          f"({where}); put it in exactly one")
     # A plugin install brings only its own skills and its dependencies' plugins,
     # so a skill's apm.yml dependency in another plugin needs that plugin listed.
-    listed = {plugin["name"]: {d for d in plugin.get("dependencies", []) if isinstance(d, str)}
+    listed = {plugin["name"]: {d.removesuffix(suffix) for d in plugin.get("dependencies", [])
+                               if isinstance(d, str) and d.endswith(suffix)}
               for plugin in plugins if isinstance(plugin.get("dependencies", []), list)}
     for skill, plugin_names in owners.items():
         if len(plugin_names) != 1:

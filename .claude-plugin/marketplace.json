@@ -58,7 +58,7 @@
         "./skills/scan-projects",
         "./skills/github-project-status"
       ],
-      "dependencies": ["con-common", "con-practices"],
+      "dependencies": ["con-common@con-skills", "con-practices@con-skills"],
       "license": "MIT",
       "keywords": ["code-review", "code-quality", "refactoring"],
       "category": "development",
@@ -79,7 +79,7 @@
         "./skills/setup-reuse-compliance",
         "./skills/con-skill-conventions"
       ],
-      "dependencies": ["con-common"],
+      "dependencies": ["con-common@con-skills"],
       "license": "MIT",
       "keywords": ["ci", "chromatic", "codespell", "jscpd", "git-bug", "releases", "reuse", "licensing"],
       "category": "development",
@@ -101,7 +101,7 @@
         "./skills/tinuous-analyzer",
         "./skills/bisect-and-patch-git-annex"
       ],
-      "dependencies": ["con-practices"],
+      "dependencies": ["con-practices@con-skills"],
       "license": "MIT",
       "keywords": ["pull-requests", "code-review", "dependabot", "issues", "triage", "changelog", "ci", "regressions"],
       "category": "productivity",
