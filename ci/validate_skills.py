@@ -41,17 +41,16 @@ Every *.py bundled alongside a SKILL.md:
   E006  subprocess call with shell=True and a non-literal first argument
         (potential shell injection)
 
-The Claude Code plugin marketplace (``.claude-plugin/marketplace.json``),
-checked when no skill directories are given:
-  E012  The file exists; plugin names are unique strings starting with
-        ``con-``; each plugin has ``"strict": false`` (claude.ai rejects an
-        entry without it when there is no plugin.json); each plugin lists
-        skills as ``./skills/<name>`` of published skills; every published
-        skill is in exactly one plugin;
-        ``dependencies`` name other plugins of this marketplace as
-        ``<plugin>@<marketplace>`` (a bare name is unmet where the plugin
-        loads from claude.ai), among them every plugin holding a skill that
-        one of its skills' ``apm.yml`` depends on
+The Claude Code plugin (``.claude-plugin/plugin.json`` at the repository root)
+and its marketplace (``.claude-plugin/marketplace.json``), checked when no
+skill directories are given:
+  E012  Both files exist; the marketplace lists exactly one plugin, named
+        like the marketplace and like plugin.json, with ``"source": "./"``;
+        neither the entry nor plugin.json declares component paths
+        (``skills`` and the like) or ``dependencies``, so the plugin loads
+        every skill from the default ``skills/`` folder, and neither sets a
+        ``version``, so every commit is a new plugin version; every name in
+        ``renames`` maps to that plugin or to null
 
 Exit codes: 0 = all clear, 1 = one or more errors, 2 = usage/internal error.
 Warnings never affect the exit code.
@@ -379,90 +378,50 @@ def check_collection_layout(repo_root: Path) -> Result:
 
 
 MARKETPLACE = Path(".claude-plugin") / "marketplace.json"
-
-
-def sibling_dependencies(skill_dir: Path) -> set[str]:
-    """The sibling skills a skill's apm.yml depends on (E010 reports a malformed one)."""
-    try:
-        data = yaml.safe_load((skill_dir / "apm.yml").read_text(encoding="utf-8"))
-        entries = data["dependencies"]["apm"]
-        return {entry["path"][3:] for entry in entries
-                if isinstance(entry, dict) and isinstance(entry.get("path"), str)
-                and entry["path"].startswith("../") and "/" not in entry["path"][3:]}
-    except (OSError, yaml.YAMLError, KeyError, TypeError):
-        return set()
+PLUGIN = Path(".claude-plugin") / "plugin.json"
+# Fields that point a plugin at its components; any of them would replace or
+# add to the default skills/ scan that brings every skill.
+COMPONENT_FIELDS = ("skills", "commands", "agents", "hooks", "mcpServers", "lspServers",
+                    "outputStyles", "themes", "workflows")
 
 
 def check_marketplace(repo_root: Path) -> Result:
-    """Every published skill belongs to exactly one Claude Code plugin."""
+    """The repository root is one plugin that carries every skill, and the marketplace lists only it."""
     result = Result()
     path = repo_root / MARKETPLACE
+    manifest_path = repo_root / PLUGIN
     try:
         catalog = json.loads(path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         plugins = catalog["plugins"]
-        names = [plugin["name"] for plugin in plugins]
-        suffix = f"@{catalog['name']}"
+        name = catalog["name"]
+        renames = catalog.get("renames", {})
+        if not isinstance(plugins, list) or not isinstance(manifest, dict) or not isinstance(renames, dict):
+            raise TypeError("plugins must be a list, plugin.json and renames objects")
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
-        result.error("E012", path, f"cannot read the plugin names: {exc!r}")
-        return result
-    if not all(isinstance(name, str) for name in names):
-        result.error("E012", path, "give every plugin a string name")
+        result.error("E012", path, f"cannot read the marketplace and the root plugin.json: {exc!r}")
         return result
 
-    owners: dict[str, list[str]] = {d.name: [] for d in find_skill_dirs(repo_root)}
-    for name in sorted({n for n in names if names.count(n) > 1}):
-        result.error("E012", path, f"plugin name {name!r} is used more than once")
-    for plugin in plugins:
-        name = plugin["name"]
-        if not name.startswith("con-"):
-            result.error("E012", path, f"plugin name {name!r} must start with 'con-'")
-        if plugin.get("strict") is not False:
-            result.error("E012", path, f"plugin {name!r} needs \"strict\": false: with no "
-                         "plugin.json, claude.ai accepts a plugin only when its entry is the manifest")
-        if not all(isinstance(plugin.get(key, []), list) for key in ("skills", "dependencies")):
-            result.error("E012", path, f"plugin {name!r}: give 'skills' and 'dependencies' as lists")
-            continue
-        for dependency in plugin.get("dependencies", []):
-            if not isinstance(dependency, str):
-                continue
-            if "@" not in dependency:
-                # Claude Code loads a plugin turned on in claude.ai as <name>@synced,
-                # with no marketplace to resolve a bare name against.
-                result.error("E012", path, f"plugin {name!r} depends on {dependency!r}; "
-                             f"write it as {dependency + suffix!r}, which is also met "
-                             "where the plugin loads from claude.ai")
-            elif dependency.endswith(suffix) and (
-                    dependency.removesuffix(suffix) == name
-                    or dependency.removesuffix(suffix) not in names):
-                result.error("E012", path, f"plugin {name!r} depends on {dependency!r}, "
-                             "which is not another plugin of this marketplace")
-        for entry in plugin.get("skills", []):
-            skill = entry.removeprefix("./skills/") if isinstance(entry, str) else ""
-            if skill == entry or skill not in owners:
-                result.error("E012", path, f"plugin {name!r} lists {entry!r}; "
-                             "list published skills as ./skills/<name>")
-                continue
-            owners[skill].append(name)
-    for skill, plugin_names in owners.items():
-        if len(plugin_names) != 1:
-            where = ", ".join(repr(n) for n in plugin_names) or "none"
-            result.error("E012", path, f"skill {skill!r} is in {len(plugin_names)} plugins "
-                         f"({where}); put it in exactly one")
-    # A plugin install brings only its own skills and its dependencies' plugins,
-    # so a skill's apm.yml dependency in another plugin needs that plugin listed.
-    listed = {plugin["name"]: {d.removesuffix(suffix) for d in plugin.get("dependencies", [])
-                               if isinstance(d, str)}
-              for plugin in plugins if isinstance(plugin.get("dependencies", []), list)}
-    for skill, plugin_names in owners.items():
-        if len(plugin_names) != 1:
-            continue
-        home = plugin_names[0]
-        for needed in sorted(sibling_dependencies(repo_root / "skills" / skill)):
-            needed_home = owners.get(needed, [])
-            if len(needed_home) == 1 and needed_home[0] not in {home} | listed.get(home, set()):
-                result.error("E012", path, f"plugin {home!r} lists {skill!r}, which depends on "
-                             f"{needed!r} in {needed_home[0]!r}: add {needed_home[0]!r} to "
-                             f"{home!r}'s dependencies")
+    if manifest.get("name") != name:
+        result.error("E012", manifest_path, f"name the plugin {name!r}, like the marketplace")
+    if len(plugins) != 1 or not isinstance(plugins[0], dict):
+        result.error("E012", path, f"list only the plugin {name!r} at the repository root: "
+                     "the directory takes one folder per plugin, and Codex applies the root "
+                     "plugin.json to every entry")
+        return result
+    entry = plugins[0]
+    if entry.get("name") != name:
+        result.error("E012", path, f"name the plugin entry {name!r}, like the marketplace")
+    if entry.get("source") not in ("./", "."):
+        result.error("E012", path, 'give the plugin entry "source": "./", the repository root')
+    for where, fields, label in ((path, entry, "the marketplace entry"), (manifest_path, manifest, "plugin.json")):
+        for field in COMPONENT_FIELDS + ("dependencies", "version"):
+            if field in fields:
+                result.error("E012", where, f"remove {field!r} from {label}: the plugin loads every "
+                             "skill from skills/, needs no other plugin, and is versioned by commit")
+    for old, new in renames.items():
+        if new not in (None, name):
+            result.error("E012", path, f"renames maps {old!r} to {new!r}; map former plugins to {name!r} or null")
     return result
 
 
