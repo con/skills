@@ -21,6 +21,15 @@ class IdentityTests(unittest.TestCase):
             self.assertEqual(check_collection_layout(root).errors, [])
             (root / 'README.md').write_text('See [published](skills/published/SKILL.md).\n')
             self.assertIn('E013', check_collection_layout(root).errors[0])
+            row = '| [published](skills/published/) | Example. |\n'
+            supporting = '\n### Supporting skills\n\n' + row + '\n## Getting started\n'
+            (root / 'README.md').write_text('# Skills\n' + supporting)
+            self.assertIn('E013', check_collection_layout(root).errors[0])
+            published.write_text('---\nname: published\ndescription: Example.\nuser-invocable: false\n---\n')
+            self.assertEqual(check_collection_layout(root).errors, [])
+            (root / 'README.md').write_text(row)
+            self.assertIn('E013', check_collection_layout(root).errors[0])
+            published.write_text('---\nname: published\ndescription: Example.\n---\n')
             (root / 'README.md').unlink()
 
             misplaced = root / 'new-skill' / 'SKILL.md'
