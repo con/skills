@@ -28,7 +28,7 @@ Each guide is two files, laid out as `general-practices` describes: a short `SKI
 In this skill, "the guide" means both files, and the steps below refer to those sections.
 `general-practices`, which every guide builds on, says how to weigh them and how to add one, and defines the tool marks, the categories, and the architecture principles used below.
 Step 1 reads it before the guides and finds the guides beside it.
-APM installs the guides, `general-practices`, the report conventions, and `analyze-duplicates` with this skill; as Claude Code plugins, `con-practices` holds the guides and `general-practices`.
+APM installs the guides, `general-practices`, the report conventions, and `analyze-duplicates` with this skill; the `con-skills` Claude Code plugin holds them all.
 
 Shared rules — where the report goes, the provenance stamp that records which version of this skill produced it, evidence standards, re-review, and confidence/status labels — live in [`../code-quality-report-conventions/report-conventions.md`](../code-quality-report-conventions/report-conventions.md), a sibling skill installed alongside this one.
 Read that file first; it is part of this skill's contract.
@@ -149,7 +149,7 @@ Before Step 1, in this order: (1) the `MULTI_AGENT_MODE` check (Configuration); 
 Read `AGENTS.md` / `CLAUDE.md` and `CONTRIBUTING.md`, whichever exist.
 
 Read `general-practices`: `../general-practices/SKILL.md`, or, where that path does not exist (on claude.ai a plugin holds only its own skills), load the `general-practices` skill with the `Skill` tool, which names the directory it is installed in.
-If neither finds it, stop and report that `general-practices` must be installed (with APM, or as the `con-practices` plugin).
+If neither finds it, stop and report that `general-practices` must be installed (with APM, or as the `con-skills` plugin).
 The installed guides are the `*-practices` directories next to the `general-practices` directory.
 
 Then find the languages in scope: list the tracked files (`git ls-files`) by extension, and by shebang for scripts without one, leaving out what the scope excludes.
