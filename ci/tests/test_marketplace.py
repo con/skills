@@ -21,7 +21,7 @@ class MarketplaceTests(unittest.TestCase):
                     {'name': skill, 'dependencies': {'apm': [{'path': f'../{n}'} for n in needed]}}))
             if plugins is not None:
                 (root / MARKETPLACE).parent.mkdir()
-                text = plugins if isinstance(plugins, str) else json.dumps({'plugins': plugins})
+                text = plugins if isinstance(plugins, str) else json.dumps({'name': 'mk', 'plugins': plugins})
                 (root / MARKETPLACE).write_text(text)
             return [e for e in check_marketplace(root).errors if 'E012' in e]
 
@@ -29,7 +29,7 @@ class MarketplaceTests(unittest.TestCase):
         self.assertEqual(self.check([
             {'name': 'con-one', 'strict': False, 'skills': ['./skills/a']},
             {'name': 'con-two', 'strict': False, 'skills': ['./skills/b'],
-             'dependencies': ['con-one', 'x@other']},
+             'dependencies': ['con-one@mk', 'x@other']},
         ]), [])
 
     def test_invalid(self):
@@ -37,6 +37,7 @@ class MarketplaceTests(unittest.TestCase):
         for plugins, message in (
             (None, 'cannot read'),
             ('not json', 'cannot read'),
+            ('{"plugins": []}', 'cannot read'),
             ({'name': 'one'}, 'cannot read'),
             ([{'skills': both}], 'cannot read'),
             ([{'name': 'one', 'skills': both}, {'name': 'one', 'skills': []}], 'more than once'),
@@ -46,8 +47,11 @@ class MarketplaceTests(unittest.TestCase):
             ([{'name': 'one', 'skills': both + ['./skills/c']}], "lists './skills/c'"),
             ([{'name': 'one', 'skills': ['./skills/a', 'skills/b']}], "lists 'skills/b'"),
             ([{'name': 'one', 'skills': './skills/'}], 'as lists'),
-            ([{'name': 'one', 'skills': both, 'dependencies': ['two']}], "depends on 'two'"),
-            ([{'name': 'one', 'skills': both, 'dependencies': ['one']}], "depends on 'one'"),
+            ([{'name': 'one', 'skills': both, 'dependencies': ['two@mk']}], "depends on 'two@mk'"),
+            ([{'name': 'one', 'skills': both, 'dependencies': ['one@mk']}], "depends on 'one@mk'"),
+            ([{'name': 'one', 'skills': both, 'dependencies': ['@mk']}], "depends on '@mk'"),
+            ([{'name': 'one', 'skills': ['./skills/a']}, {'name': 'two', 'skills': ['./skills/b'],
+              'dependencies': ['one']}], "write it as 'one@mk'"),
             ([{'name': ['one'], 'skills': both}], 'string name'),
             ([{'name': 'one', 'skills': both}], "must start with 'con-'"),
             ([{'name': 'con-one', 'skills': both}], '"strict": false'),
@@ -64,6 +68,10 @@ class MarketplaceTests(unittest.TestCase):
         errors = self.check(split, depends={'b': ['a']})
         self.assertTrue(any("add 'con-one' to 'con-two'" in e for e in errors), errors)
         split[1]['dependencies'] = ['con-one']
+        errors = self.check(split, depends={'b': ['a']})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("write it as 'con-one@mk'", errors[0])
+        split[1]['dependencies'] = ['con-one@mk']
         self.assertEqual(self.check(split, depends={'b': ['a']}), [])
         together = [{'name': 'con-one', 'strict': False, 'skills': ['./skills/a', './skills/b']}]
         self.assertEqual(self.check(together, depends={'b': ['a']}), [])

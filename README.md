@@ -109,9 +109,14 @@ The plugins declare no version, so every commit to `master` is a new version.
 Auto-update is off for third-party marketplaces: turn it on for `con-skills` in `/plugin` (Marketplaces tab), or update a plugin with `claude plugin update con-code-quality@con-skills`.
 A plugin install records nothing in your project; use APM (above) when a project should pin the skills it uses.
 
-In Claude Code on the web, neither plugins installed on your computer nor marketplaces declared in a repository's settings are added to a session.
-Add the marketplace or its plugins to your claude.ai account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), including `con-common` and `con-practices` with `con-code-quality`, `con-practices` with `con-maintenance`, and `con-common` with `con-project-setup`, and start a new session.
-There a plugin holds only its own skills, so a step that looks for a skill of another plugin by relative path, such as the closing `suggest-skill-fixes` step, is skipped.
+### In the Claude app
+
+In the Claude app (desktop, web, or Cowork), add the marketplace or its plugins at [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
+Turning a plugin on there does not turn on the plugins it uses, so turn those on as well: `con-common` and `con-practices` with `con-code-quality`, `con-practices` with `con-maintenance`, and `con-common` with `con-project-setup`.
+Without them, the plugin may not load in Claude Code, and in the Claude app a skill that needs one, such as `review-repo-code-quality` needing `general-practices`, cannot find it.
+Plugins turned on for your claude.ai account also load in Claude Code wherever you sign in with that account.
+That includes Claude Code on the web, where neither plugins installed on your computer nor marketplaces declared in a repository's settings are added to a session; start a new session after turning them on.
+A plugin turned on in claude.ai holds only its own skills, so a step that looks for a skill of another plugin by relative path, such as the closing `suggest-skill-fixes` step, is skipped.
 The code-quality reviews and `pr-iterative-review` load `general-practices` by name there instead, and find the language guides beside it.
 
 ## Codex
