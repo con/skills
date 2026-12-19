@@ -51,6 +51,8 @@ Not checked:
 
 Leaving this as a comment, not an approval; merging is for a maintainer to decide.
 
+To answer this review: reply in the thread of each finding that has one, then post one comment that lists every finding by its number, with the commit that fixed it or the reason it was declined (con/skills `pr-review-response` gives the layout). A follow-up of this review reads both.
+
 ---
 <sub>Reviewed with con/skills `pr-iterative-review` v0.0.0 (con/skills@0000000). AI-generated: verify before acting on it.</sub>
 

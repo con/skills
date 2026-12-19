@@ -211,5 +211,5 @@ Review the whole change, but look hardest at what changed since {PREV_SHA}.
 
 Instead of reviewing the whole change, check only the earlier findings: return `"findings": []`, with the `previous` list of "On a re-review" covering every earlier finding.
 If the commits since {PREV_SHA} add a blocking problem, report it in `"new_blocking"`, in the round 1 format.
-For each earlier finding, read the author's replies (in `review-comments.json`, by `in_reply_to_id`, also in the thread the earlier review linked for it, and in `issue-comments.json`) and the commits since {PREV_SHA}.
+For each earlier finding, read the author's replies (in `review-comments.json`, by `in_reply_to_id`, also in the thread the earlier review linked for it, and in `issue-comments.json`, which holds the author's closing summary of the review when there is one) and the commits since {PREV_SHA}.
 Call it `fixed` only when the code at {SHA} shows it, and `declined` only when the author gave a reason.
