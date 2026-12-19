@@ -101,7 +101,7 @@ Plugin names start with `con-`, which E012 also checks: a plugin's name becomes 
 A plugin whose skills depend on a skill in another plugin (their `apm.yml` `dependencies`) lists that plugin under its own `dependencies`, as `con-code-quality` and `con-project-setup` do with `con-common`.
 Write each as `<plugin>@con-skills`, not the bare name: Claude Code loads a plugin turned on in claude.ai as `<name>@synced`, with no marketplace, and documents only an entry that names its marketplace as met there by the same-named claude.ai plugin ([plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies.md#dependencies-when-your-plugin-loads-from-claude-ai)).
 E012 checks both.
-Turning a plugin on in claude.ai does not turn on its dependencies, so the README says which to turn on with which.
+Turning a plugin on in claude.ai does not turn on its dependencies, so [`docs/install.md`](docs/install.md) says which to turn on with which.
 A plugin's `license` names exactly the licenses its skills' `apm.yml` files declare (`ci/check_reuse.py` checks it).
 Each entry is its plugin's whole manifest and says `"strict": false`, which E012 also checks: without it, claude.ai rejects a plugin that has no `plugin.json`.
 Each plugin's `source` is the repository root.
