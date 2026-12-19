@@ -1,3 +1,6 @@
+[![Validate skills](https://github.com/con/skills/actions/workflows/validate.yml/badge.svg?branch=master)](https://github.com/con/skills/actions/workflows/validate.yml?query=branch%3Amaster)
+[![License: MIT](https://img.shields.io/github/license/con/skills)](LICENSE)
+
 # CON Skills
 
 A collection of [Claude Code Agent Skills](https://agentskills.io/) for software project maintenance, triage, and automation.
