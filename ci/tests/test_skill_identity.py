@@ -17,20 +17,21 @@ class IdentityTests(unittest.TestCase):
             published.parent.mkdir(parents=True)
             published.write_text('---\nname: published\ndescription: Example.\n---\n')
             self.assertEqual(check_collection_layout(root).errors, [])
-            (root / 'README.md').write_text('| [published](skills/published/) | Example. |\n')
+            (root / 'docs').mkdir()
+            (root / 'docs' / 'skills.md').write_text('| [published](../skills/published/) | Example. |\n')
             self.assertEqual(check_collection_layout(root).errors, [])
-            (root / 'README.md').write_text('See [published](skills/published/SKILL.md).\n')
+            (root / 'docs' / 'skills.md').write_text('See [published](../skills/published/SKILL.md).\n')
             self.assertIn('E013', check_collection_layout(root).errors[0])
-            row = '| [published](skills/published/) | Example. |\n'
+            row = '| [published](../skills/published/) | Example. |\n'
             supporting = '\n### Supporting skills\n\n' + row + '\n## Getting started\n'
-            (root / 'README.md').write_text('# Skills\n' + supporting)
+            (root / 'docs' / 'skills.md').write_text('# Skills\n' + supporting)
             self.assertIn('E013', check_collection_layout(root).errors[0])
             published.write_text('---\nname: published\ndescription: Example.\nuser-invocable: false\n---\n')
             self.assertEqual(check_collection_layout(root).errors, [])
-            (root / 'README.md').write_text(row)
+            (root / 'docs' / 'skills.md').write_text(row)
             self.assertIn('E013', check_collection_layout(root).errors[0])
             published.write_text('---\nname: published\ndescription: Example.\n---\n')
-            (root / 'README.md').unlink()
+            (root / 'docs' / 'skills.md').unlink()
 
             misplaced = root / 'new-skill' / 'SKILL.md'
             misplaced.parent.mkdir()
