@@ -25,11 +25,3 @@ In the app, also turn on the plugins each one uses, as [docs/install.md](docs/in
 | `con-writing` | Papers and prose |
 
 [docs/skills.md](docs/skills.md) lists every skill, and [docs/install.md](docs/install.md) covers APM, Codex and updates.
-
-## Contributing
-
-See [`AGENTS.md`](AGENTS.md) for the rules for adding or changing a skill, and run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --all-files` before submitting.
-
-## License
-
-MIT, with per-file terms in [`REUSE.toml`](REUSE.toml); see [`LICENSE`](LICENSE).
