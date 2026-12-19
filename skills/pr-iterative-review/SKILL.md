@@ -1,6 +1,6 @@
 ---
 name: pr-iterative-review
-description: Review a pull request, or a local branch before its pull request exists, with independent reviewers who each take one angle, including the change's domain (frontend, backend, skills, compute, pipelines, CI, docs, packaging), cross-check each other until they agree, and post one consistently formatted review. Runs as an autonomous routine and asks no questions. Follows up its own review after the author responds until the pull request is all good, and reviews again in full when substantial new code arrives. Use when asked to review a pull request, to answer review requests for a companion review account, or to pre-review your own branch. To act on a review a pull request received, use pr-feedback-review, and to answer it, pr-review-response.
+description: Review a pull request, or a local branch before its pull request exists, with independent reviewers who each take one angle, including the change's domain (frontend, backend, skills, compute, pipelines, CI, docs, packaging), cross-check each other until they agree, and post one consistently formatted review. Runs as an autonomous routine and asks no questions. Follows up its own review after the author responds until the pull request is all good, and reviews again in full when substantial new code arrives. Use when asked to review a pull request, to answer review requests for a companion review account, or to pre-review your own branch. To decide with a person what to do about a review a pull request received, use pr-feedback-review; to post the answer, pr-review-response.
 allowed-tools: Read, Write, Glob, Grep, Agent, Skill, Bash(mktemp -d *), Bash(gh api user *), Bash(gh api repos/*/pulls/*), Bash(gh api repos/*/issues/*), Bash(gh api repos/*/commits/*), Bash(gh api graphql --paginate --slurp -f owner=*), Bash(gh api -X GET search/issues *), Bash(gh repo clone *), Bash(gh run view *), Bash(git -C * remote -v), Bash(git -C * fetch --quiet *), Bash(git -C * diff *), Bash(git -C * show *), Bash(git -C * log *), Bash(git -C * rev-parse *), Bash(git -C * merge-base *), Bash(git -C * status *), Bash(git -C * symbolic-ref *), Bash(git -C * ls-remote --symref origin HEAD), Bash(git -C * worktree remove *), Bash(git -c core.hooksPath=/dev/null -c filter.lfs.smudge= -c filter.lfs.process= -c filter.lfs.required=false -C * worktree add *), Bash(python3 */pr-iterative-review/scripts/review_render.py *)
 user-invocable: true
 ---
@@ -9,8 +9,8 @@ user-invocable: true
 
 Reviewers read the change independently, each from one angle, then check each other's findings until they agree.
 `scripts/review_render.py` (standard library, tested) turns the result into one review layout, the same whoever runs it.
-To act on a review, the author can use `pr-feedback-review`.
-A posted review that has findings ends by saying how to answer it: a reply in each finding's thread, then one closing comment that lists every finding with the commit that fixed it or the reason it was declined, which is what `pr-review-response` writes.
+To decide what to do about a review, the author can use `pr-feedback-review`.
+A posted review that has findings ends by saying how to answer it, as `pr-review-response` describes.
 The review does not wait for that answer; a later run follows it up.
 
 ## What a review never does
