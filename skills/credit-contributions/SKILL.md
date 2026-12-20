@@ -286,6 +286,7 @@ Set the venue's preference in `style:` and the renderer follows.
 Watch for **initials collisions**.
 If two authors yield the same initials (e.g. two J.S.'s), append a middle initial or include a footnote.
 The renderer derives initials from the `name` field unless `initials:` is explicitly set per contributor — set it when collisions or unusual name forms (de la Cruz, Müller, hyphenated) arise.
+A generational suffix at the end of `name` (Jr., Sr., II, III, IV) is left out of the initials and goes to `<suffix>` in JATS XML, so `John T. Wodder II` becomes `J.T.W.`; set `initials:` when that makes two authors' initials the same (e.g. `John Smith` and `John Smith Jr.`).
 
 ## Related tools
 
