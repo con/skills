@@ -22,7 +22,11 @@ CREDIT = {
 }
 TRIBUTORS = {
     "jwodder": {"name": "John T. Wodder II"},
-    "yarikoptic": {"name": "Yaroslav O. Halchenko", "email": "yoh@example.org"},
+    "yarikoptic": {
+        "name": "Yaroslav O. Halchenko",
+        "email": "yoh@example.org",
+        "orcid": "0000-0003-3456-2493",
+    },
 }
 
 
@@ -70,6 +74,14 @@ class TestProse(unittest.TestCase):
             "Yaroslav O. Halchenko: Software and Supervision (lead).")
 
 
+class TestDegree(unittest.TestCase):
+    def test_unknown_degree_is_rejected(self):
+        credit = {"contributors": {"jd": {"roles": [
+            {"role": "Software", "degree": "primary"}]}}}
+        with self.assertRaisesRegex(ValueError, "unknown degree 'primary'"):
+            rc.build_contributors(credit, {})
+
+
 class TestJats(unittest.TestCase):
     def setUp(self):
         out = rc.render_jats(contributors())
@@ -100,6 +112,17 @@ class TestJats(unittest.TestCase):
         self.assertEqual(self.text(doe, "given-names"), "Jane")
         self.assertEqual(self.text(doe, "surname"), "Doe")
         self.assertEqual(self.text(doe, "suffix"), "Jr.")
+
+    def test_contrib_id_comes_before_the_name(self):
+        children = [n.tagName for n in self.contribs[1].childNodes
+                    if n.nodeType == n.ELEMENT_NODE]
+        self.assertEqual(children[:3], ["contrib-id", "string-name", "email"])
+
+    def test_degree_contribution_attribute(self):
+        roles = self.contribs[1].getElementsByTagName("role")
+        self.assertEqual(
+            [r.getAttribute("degree-contribution") for r in roles], ["", "lead"])
+        self.assertFalse(any(r.hasAttribute("specific-use") for r in roles))
 
     def test_corresponding_author_email(self):
         self.assertEqual(self.contribs[1].getAttribute("corresp"), "yes")

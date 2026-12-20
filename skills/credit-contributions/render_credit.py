@@ -65,6 +65,7 @@ CREDIT_ROLES: list[tuple[str, str]] = [
 CANONICAL_NAMES = [r[0] for r in CREDIT_ROLES]
 URI_BASE = "https://credit.niso.org/contributor-roles/"
 VOCAB_IDENT = "https://credit.niso.org/"
+DEGREES = ("lead", "equal", "supporting")
 # Generational suffix trailing a name: "John T. Wodder II", "Jane Doe, Jr."
 NAME_SUFFIX_RE = re.compile(r",?\s+((?i:jr|sr)\.?|II|III|IV)$")
 
@@ -190,7 +191,13 @@ def build_contributors(
                     raise ValueError(
                         f"contributor {handle!r} has role entry missing 'role': {r!r}"
                     )
-                roles.append(Role(name=normalize_role(rn), degree=r.get("degree")))
+                degree = r.get("degree")
+                if degree is not None and degree not in DEGREES:
+                    raise ValueError(
+                        f"contributor {handle!r} has unknown degree {degree!r} "
+                        f"for {rn!r}; must be one of: {', '.join(DEGREES)}"
+                    )
+                roles.append(Role(name=normalize_role(rn), degree=degree))
             else:
                 raise ValueError(
                     f"contributor {handle!r} has unsupported role entry: {r!r}"
@@ -320,6 +327,12 @@ def render_jats(contribs: list[Contributor]) -> str:
         # (an <author-notes><corresp> block belongs to <article-meta>).
         corresp_attr = ' corresp="yes"' if c.corresponding else ""
         lines.append(f"  <contrib contrib-type=\"author\"{corresp_attr}>")
+        # JATS requires <contrib-id> before the name.
+        if c.orcid:
+            orcid_url = c.orcid if c.orcid.startswith("http") else f"https://orcid.org/{c.orcid}"
+            lines.append(
+                f"    <contrib-id contrib-id-type=\"orcid\">{xml_escape(orcid_url)}</contrib-id>"
+            )
         # Decompose name into given/surname when possible.
         name, suffix = c.name, ""
         m = NAME_SUFFIX_RE.search(name)
@@ -334,11 +347,6 @@ def render_jats(contribs: list[Contributor]) -> str:
         if suffix:
             lines.append(f"      <suffix>{xml_escape(suffix)}</suffix>")
         lines.append("    </string-name>")
-        if c.orcid:
-            orcid_url = c.orcid if c.orcid.startswith("http") else f"https://orcid.org/{c.orcid}"
-            lines.append(
-                f"    <contrib-id contrib-id-type=\"orcid\">{xml_escape(orcid_url)}</contrib-id>"
-            )
         # Only corresponding authors get an address: it is the one JATS needs
         # for correspondence, and it keeps the other authors' emails out of
         # the submitted metadata.
@@ -352,7 +360,7 @@ def render_jats(contribs: list[Contributor]) -> str:
                 f'vocab-term-identifier="{role_uri(r.name)}"'
             )
             if r.degree:
-                attrs += f' specific-use="{xml_escape(r.degree)}"'
+                attrs += f' degree-contribution="{xml_escape(r.degree)}"'
             lines.append(f"    <role {attrs}>{xml_escape(r.name)}</role>")
         lines.append("  </contrib>")
     lines.append("</contrib-group>")
