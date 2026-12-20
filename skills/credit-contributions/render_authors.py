@@ -56,11 +56,11 @@ except ImportError:
 def load_tributors(path: Path) -> dict[str, dict]:
     if not path.exists():
         return {}
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def load_credit(path: Path) -> dict:
-    return yaml.safe_load(path.read_text()) or {}
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
 
 def _affiliations_of(entry: dict) -> list[str]:
@@ -332,7 +332,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.output:
-        Path(args.output).write_text(out)
+        Path(args.output).write_text(out, encoding="utf-8")
     else:
         sys.stdout.write(out)
     return 0

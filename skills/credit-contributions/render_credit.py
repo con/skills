@@ -136,12 +136,12 @@ def derive_initials(full_name: str) -> str:
 def load_tributors(path: Path) -> dict[str, dict[str, Any]]:
     if not path.exists():
         return {}
-    with path.open() as fh:
+    with path.open(encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def load_credit(path: Path) -> dict[str, Any]:
-    with path.open() as fh:
+    with path.open(encoding="utf-8") as fh:
         return yaml.safe_load(fh) or {}
 
 
@@ -464,7 +464,7 @@ def main(argv: list[str] | None = None) -> int:
         raise AssertionError(args.format)
 
     if args.output:
-        Path(args.output).write_text(out)
+        Path(args.output).write_text(out, encoding="utf-8")
     else:
         sys.stdout.write(out)
     return 0
