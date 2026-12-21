@@ -193,20 +193,19 @@ When writing those targets by hand, follow the same pattern.
 
 Replace the hand-written `\author{...}` block in the manuscript with a generated `authors.tex` file, then `\input{}` it.
 
-**Generate `authors.tex`** using `datalad run` for provenance tracking (or plain `make` if the repo is not a datalad dataset — do NOT run `datalad create` just to enable this):
+**Generate `authors.tex`** using `datalad run` for provenance tracking.
+`datalad run` works in a plain git repo just as well as in a DataLad dataset, so do not skip it because there is no `.datalad/`:
 
 ```bash
-# If the repo is already a datalad dataset:
 datalad run -m "render authors.tex from .tributors.credit.yaml" \
   -i .tributors.credit.yaml -i .tributors -i manuscript/render_authors.py \
-  -o manuscript/authors.tex --explicit \
+  -o manuscript/authors.tex \
   "make -C manuscript credit-authors"
-
-# Plain git repo:
-make -C manuscript credit-authors
-git add manuscript/authors.tex
-git commit -m "render manuscript/authors.tex from .tributors.credit.yaml"
 ```
+
+Keep source and generated changes in separate commits: commit the edits to `.tributors*`, the renderer and the build wiring first, then let `datalad run` commit only the regenerated outputs.
+When the inputs change again, commit those edits and add another `datalad run` commit, rather than mixing regenerated files into a source commit.
+If DataLad is not installed, `uvx --from datalad --with pyyaml datalad run ...` works; the `--with pyyaml` matters because the command then runs with that environment's `python3` first on `PATH`.
 
 **Wire into `main.tex`** — replace the entire hand-written `\author{...}` block (including the affiliation block inside it) with:
 
@@ -220,8 +219,7 @@ The generated block uses `\textsuperscript{}` for affiliation numbers and `*` fo
 It also hyperlinks institution names from `affiliation_links:`.
 The old `\and`-separated, bold-name style is replaced by the comma- separated style natural to the renderer; adjust the renderer or post-process if the venue requires a different format.
 
-**Note on `datalad create`**: never run `datalad create` just to unlock `datalad run`.
-On a plain git repo, use `git commit` directly and record the render command in the commit message for provenance.
+**Note on `datalad create`**: never run `datalad create` just to unlock `datalad run` — it is not needed, since `datalad run` works in a plain git repo.
 `datalad create` adds `.datalad/` config and git-annex `.gitattributes` that make subsequent text files become annex symlinks — the opposite of what you want for a manuscript.
 
 ### Step 6 — Generate the Author Contributions section
@@ -286,6 +284,7 @@ Set the venue's preference in `style:` and the renderer follows.
 Watch for **initials collisions**.
 If two authors yield the same initials (e.g. two J.S.'s), append a middle initial or include a footnote.
 The renderer derives initials from the `name` field unless `initials:` is explicitly set per contributor — set it when collisions or unusual name forms (de la Cruz, Müller, hyphenated) arise.
+A generational suffix at the end of `name` (Jr., Sr., II, III, IV) is left out of the initials and goes to `<suffix>` in JATS XML, so `John T. Wodder II` becomes `J.T.W.`; set `initials:` when that makes two authors' initials the same (e.g. `John Smith` and `John Smith Jr.`).
 
 ## Related tools
 
