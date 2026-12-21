@@ -1,0 +1,27 @@
+{
+  "name": "con-skills",
+  "displayName": "All CON Skills",
+  "description": "Code-quality reviews, pull request review and project maintenance, project tooling setup, per-language coding practices, skill authoring, and writing aids: every skill of the Center for Open Neuroscience in one plugin.",
+  "author": {
+    "name": "Center for Open Neuroscience",
+    "url": "https://github.com/con"
+  },
+  "homepage": "https://github.com/con/skills",
+  "repository": "https://github.com/con/skills",
+  "license": "MIT AND CC-BY-4.0",
+  "keywords": [
+    "code-review",
+    "code-quality",
+    "pull-requests",
+    "maintenance",
+    "ci",
+    "skills",
+    "writing",
+    "python",
+    "typescript",
+    "go",
+    "rust",
+    "haskell",
+    "shell"
+  ]
+}
