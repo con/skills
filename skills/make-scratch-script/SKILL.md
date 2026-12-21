@@ -109,6 +109,7 @@ Before handing it over:
 1. Run `shellcheck run.sh` and fix what it reports.
 2. Push the branch and run the exact paste-in block against the safe target, as the person will paste it, not `bash run.sh` from a checkout.
    When the task needs credentials you do not have, run it up to the step that needs them, or with that step replaced by an `echo`, and say so.
+   Whatever you cannot run, still check every option of every command it calls against that tool's `--help` at the pinned version: an option misspelled in a step nobody ran fails only on the person's machine, after the rest has already run.
 3. Check that nothing is left: no `/tmp/<task-name>-*` or clone folder, and no change in `~/.cache/uv`, `~/.local/share/uv` or `~/.local/bin` (compare listings taken before and after).
 4. Do the same after a failure (`exit 1` put after the installs) and after Ctrl-C (`timeout -s INT 20 bash run.sh`).
    Remove those test edits afterwards.
