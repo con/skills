@@ -10,6 +10,10 @@ user-invocable: true
 Write a script that someone (a maintainer, a colleague, or you) can run once on any machine with only `bash`, `git` and Python 3, which installs everything it needs into a scratch directory and removes that directory when it ends, however it ends.
 It comes with a paste-in command that clones the script's repository into a temporary folder, runs the script, and deletes the clone, so the machine is left as it was.
 
+The paste-in command is the deliverable.
+The person copies one small block, once, and pastes it into a terminal: it clones, the script installs what it needs, runs, and everything is removed.
+Never hand over anything that needs a step before or after that block: no files to download or save, no folder to `cd` into, no separate install, no second command.
+
 The worked example is [dandi/dandi-cli#2028](https://github.com/dandi/dandi-cli/pull/2028) (`tools/nwb-zarr-test-data/`): it writes an NWB file with `hdmf-zarr < 0.14` under Python 3.11, validates and uploads it with the branch's own `dandi-cli` under Python 3.13, and asks the maintainer only for an API key.
 [templates/run.sh](templates/run.sh) and [templates/README.md](templates/README.md) are the same skeleton with placeholders; the script runs as it stands as a harmless demonstration.
 
@@ -96,15 +100,14 @@ It says in a few sentences why the task runs outside CI, then gives the paste-in
 
 After the command, the README says what is left to do by hand, with its link, and how to try the script on the safe target first (`TARGET=<safe> bash ...`).
 
-A script that needs nothing else from its repository can instead be fetched alone and pinned to a commit, `bash <(curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/<commit>/tools/<task-name>/run.sh)`, which leaves no clone to remove.
-Prefer the clone when the script installs the project or reads files beside it.
+A setting the person must choose (a target, an upload switch) goes in the block as an environment variable before `bash` (`UPLOAD=1 bash "$scratch/..."`), so the block stays the whole command; give one block per mode when there are two, such as a dry run and the real run.
 
 ### 4. Check that it cleans up
 
 Before handing it over:
 
 1. Run `shellcheck run.sh` and fix what it reports.
-2. Run it against the safe target, from the paste-in command with the branch pushed, or as `bash tools/<task-name>/run.sh` from a checkout.
+2. Push the branch and run the exact paste-in block against the safe target, as the person will paste it, not `bash run.sh` from a checkout.
    When the task needs credentials you do not have, run it up to the step that needs them, or with that step replaced by an `echo`, and say so.
 3. Check that nothing is left: no `/tmp/<task-name>-*` or clone folder, and no change in `~/.cache/uv`, `~/.local/share/uv` or `~/.local/bin` (compare listings taken before and after).
 4. Do the same after a failure (`exit 1` put after the installs) and after Ctrl-C (`timeout -s INT 20 bash run.sh`).
@@ -116,8 +119,13 @@ Report which of these ran, and which could not (for example, the upload itself, 
 
 Commit the folder on a branch named after the task and open a pull request as the project does: its pull request template, its contribution guide, and its commit style.
 Every commit made in the run carries an AI-attribution trailer naming the agent tool and its model, in the project's own format if it has one, otherwise `Co-Authored-By: Claude Code <VERSION> / Claude <MODEL> <noreply@anthropic.com>` with the version from `claude --version`.
-The pull request body starts with the ask (who should run it, with what at hand) and links the README's paste-in command on the branch.
-When the task should not live in the repository at all, give the user the script and the paste-in command with the single-file `curl` form instead, pinned to a commit of a branch or gist they control.
+The pull request body starts with the ask (who should run it, with what at hand) and gives the paste-in block itself, not only a link to the README.
+Your reply to the person does the same: the block, ready to copy, comes first.
+
+The script always lives in a Git repository the block can clone, even when the task is a one-off that will never merge.
+When it does not belong in the project's default branch, push it to a branch that stays unmerged (in the project's repository, or one the person controls) and name that branch in the block with `--branch`.
+A secret gist is a Git repository too (`git clone https://gist.github.com/<id>.git`) and holds a flat folder: use it when no repository fits, with paths in the block adjusted to match.
+Do not fall back to files in a shared folder, an attachment, or a `curl` of a single file: each makes the person do a step outside the block.
 
 ## Running a scratch experiment yourself
 
