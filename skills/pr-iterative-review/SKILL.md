@@ -1,6 +1,6 @@
 ---
 name: pr-iterative-review
-description: Review a pull request, or a local branch before its pull request exists, with independent reviewers who each take one angle, including the change's domain (frontend, backend, skills, compute, pipelines, CI, docs, packaging), cross-check each other until they agree, and post one consistently formatted review. Runs as an autonomous routine; the only question it asks is about the model and reasoning effort, and only when a person starts it in a conversation on a weaker setting. Follows up its own review after the author responds until the pull request is all good, and reviews again in full when substantial new code arrives. Use when asked to review a pull request, to answer review requests for a companion review account, or to pre-review your own branch. To decide with a person what to do about a review a pull request received, use pr-feedback-review; to post the answer, pr-review-response.
+description: Review a pull request, or a local branch before its pull request exists, with independent reviewers who each take one angle, including the change's domain (frontend, backend, skills, compute, pipelines, CI, docs, packaging), cross-check each other until they agree, and post one consistently formatted review. Runs as an autonomous routine; the only question it asks is about the model and reasoning effort, and only in a report-only run on a weaker setting. Follows up its own review after the author responds until the pull request is all good, and reviews again in full when substantial new code arrives. Use when asked to review a pull request, to answer review requests for a companion review account, or to pre-review your own branch. To decide with a person what to do about a review a pull request received, use pr-feedback-review; to post the answer, pr-review-response.
 allowed-tools: Read, Write, Glob, Grep, Agent, Skill, Bash(mktemp -d *), Bash(gh api user *), Bash(gh api repos/*/pulls/*), Bash(gh api repos/*/issues/*), Bash(gh api repos/*/commits/*), Bash(gh api graphql --paginate --slurp -f owner=*), Bash(gh api -X GET search/issues *), Bash(gh repo clone *), Bash(gh run view *), Bash(git -C * remote -v), Bash(git -C * fetch --quiet *), Bash(git -C * diff *), Bash(git -C * show *), Bash(git -C * log *), Bash(git -C * rev-parse *), Bash(git -C * merge-base *), Bash(git -C * status *), Bash(git -C * symbolic-ref *), Bash(git -C * ls-remote --symref origin HEAD), Bash(git -C * worktree remove *), Bash(git -c core.hooksPath=/dev/null -c filter.lfs.smudge= -c filter.lfs.process= -c filter.lfs.required=false -C * worktree add *), Bash(python3 */pr-iterative-review/scripts/review_render.py *)
 user-invocable: true
 ---
@@ -15,7 +15,7 @@ The review does not wait for that answer; a later run follows it up.
 
 ## What a review never does
 
-- Ask a person anything, or wait for an answer, apart from the one question about run settings in "Recommended run settings", and that only in a conversation a person started.
+- Ask a person anything, or wait for an answer, apart from the one question about run settings in "Recommended run settings", and that only in a run with neither `--post` nor `--requested`.
   The skill runs as an autonomous routine: the invocation and these steps decide everything, and what they leave open is left undone and reported.
 - Change the reviewed branch: no edits, commits, pushes, branch updates, or resolved threads.
 - Approve.
@@ -49,6 +49,9 @@ The rules above are what the review follows.
   `NAME` becomes the reviewer's id: lowercase letters, digits and hyphens (`api-design`, not "API design"), and not `lead`.
   A review has at most six reviewers.
 - `--again`: review a commit this account already reviewed.
+- `--effort LEVEL`: the reasoning effort to start the reviewers at, one of the levels the subagent tool accepts (in Claude Code: `low`, `medium`, `high`, `xhigh`, `max`).
+  Default: the highest.
+  An automatic run, such as a companion account answering review requests, can use it to hold down what each review costs.
 
 `SKILL_DIR` is the absolute path of the directory holding this SKILL.md; Claude Code reports it as "Base directory for this skill".
 If it is not known, stop and say so; do not search for or guess it.
@@ -62,20 +65,22 @@ The cross-check is only as good as the reviewers who make it, and a weaker model
 | Setting | Recommended |
 |---|---|
 | Model | the session's own model, when it is of the top tier the agent offers (in Claude, Opus or above; in another agent, its equivalent); otherwise the most capable model available |
-| Reasoning effort | the highest level, for the lead and for every reviewer |
+| Reasoning effort | the highest level, for the lead and for every reviewer (`--effort` sets the reviewers' level) |
 
 **Reviewers.**
-Start every reviewer, in every round, on the session's model and at the highest reasoning effort the subagent tool accepts.
+Start every reviewer, in every round, on the session's model and at the highest reasoning effort the subagent tool accepts, or at `--effort` when the invocation gives it.
 This section is the instruction that asks for it, so a subagent tool that sets a model or an effort only on request sets them here.
 Where the tool takes neither per call, reviewers run at the session's settings.
 
 **The run-settings gate.**
 A skill cannot change the session's model or effort; only the person can, usually by starting a new session.
-So when a person started the review in a conversation, and the session's model is below the top tier or its effort is not the highest, without the invocation having asked for that, ask one question first and alone, before step 0 reads anything of the pull request.
-It opens with "This skill recommends a top-tier model (Opus or above) at its highest reasoning effort", names each setting that differs with its value and the recommended one, and offers two answers, continuing first: continue as set, or stop, so the person can start a session with those settings and run the review there (say how in this agent: in Claude Code, `/model` and `/effort`, or the model selector when starting a web session).
+So when the invocation has neither `--post` nor `--requested` (a review that only reports to the person reading it), and the session's model is below the top tier or its effort is not the highest, ask one question first and alone, before step 0 reads anything of the pull request.
+A lower `--effort` is the invocation's own choice and is not asked about.
+The question opens with "This skill recommends a top-tier model (Opus or above) at its highest reasoning effort", names each setting that differs with its value and the recommended one, and offers two answers, continuing first: continue as set, or stop, so the person can start a session with those settings and run the review there (say how in this agent: in Claude Code, `/model` and `/effort`, or the model selector when starting a web session).
 On "stop", end the run having read nothing.
 Where the session does not show its model or effort, ask nothing and say so in the report.
-A run nobody is watching (`--requested`, a schedule, a calling skill such as `suggest-skill-fixes`) asks nothing: it carries on, and its report names each setting that differs from the recommendation.
+Any other run asks nothing, and neither does a run started by a schedule or by a calling skill such as `suggest-skill-fixes`: it carries on, and its report names each setting that differs from the recommendation.
+The rule reads the invocation rather than guessing whether someone is watching, so a run that posts, a companion account's included, never stops to ask, however it was started.
 
 Record under `ran` the model and effort used for the lead and for the reviewers.
 
