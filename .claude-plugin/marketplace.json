@@ -88,7 +88,7 @@
     },
     {
       "name": "con-maintenance",
-      "description": "Keep projects moving: review pull requests with several independent agents, merge green dependabot and pre-commit.ci pull requests, review pull request feedback, answer the reviews a pull request receives, update pull requests a dashboard says are waiting on you, triage issues, write scriv changelog fragments, and analyze con/tinuous CI logs to find and bisect regressions (including git-annex).",
+      "description": "Keep projects moving: review pull requests with several independent agents, merge green dependabot and pre-commit.ci pull requests, review pull request feedback, answer the reviews a pull request receives, update pull requests a dashboard says are waiting on you, triage issues, write scriv changelog fragments, write one-off scripts that clean up after themselves, and analyze con/tinuous CI logs to find and bisect regressions (including git-annex).",
       "source": "./",
       "strict": false,
       "skills": [
@@ -99,12 +99,13 @@
         "./skills/pr-review-update",
         "./skills/issue-triage",
         "./skills/make-scriv-changelog",
+        "./skills/make-scratch-script",
         "./skills/tinuous-analyzer",
         "./skills/bisect-and-patch-git-annex"
       ],
       "dependencies": ["con-practices@con-skills"],
       "license": "MIT",
-      "keywords": ["pull-requests", "code-review", "dependabot", "issues", "triage", "changelog", "ci", "regressions"],
+      "keywords": ["pull-requests", "code-review", "dependabot", "issues", "triage", "changelog", "ci", "regressions", "scripts"],
       "category": "productivity",
       "homepage": "https://github.com/con/skills",
       "repository": "https://github.com/con/skills"

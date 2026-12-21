@@ -14,6 +14,7 @@ A collection of [Claude Code Agent Skills](https://agentskills.io/) for software
 | [github-project-status](skills/github-project-status/) | Assess whether a GitHub project is healthy, in maintenance mode, stagnant, or abandoned. Checks commits, releases, issues, PRs, forks, and package registries to produce a structured status report. |
 | [install-apm-skills](skills/install-apm-skills/) | Install and update pinned reusable skills with metadata-only consumer setup. |
 | [issue-triage](skills/issue-triage/) | Triage open GitHub issues by cross-referencing the codebase and git history. Detects duplicates, drafts proposed comments, and serves results in a local web dashboard. Includes Python helper scripts for gathering and serving data. |
+| [make-scratch-script](skills/make-scratch-script/) | Write a one-off bash script that installs uv, Python and every package it needs into a scratch directory and removes it when it ends, however it ends, plus a paste-in command that clones the script's repository into a temporary folder, runs it and deletes the clone. For tasks that must run once outside CI or with someone else's credentials, such as uploading test data, and for throwaway experiments. Worked example: [dandi/dandi-cli#2028](https://github.com/dandi/dandi-cli/pull/2028). |
 | [make-scriv-changelog](skills/make-scriv-changelog/) | Add a [scriv](https://scriv.readthedocs.io/) changelog fragment to `changelog.d/`, following the project's conventions. |
 | [pr-feedback-review](skills/pr-feedback-review/) | Load a PR's review feedback (human + bot), classify each comment by type and actionability, and recommend what to address vs dismiss — with draft code changes and responses. Works from a local repo or a PR URL. |
 | [pr-iterative-review](skills/pr-iterative-review/) | Review a pull request, or a branch before its pull request exists, with independent reviewers (correctness, the change's domain, project fit) who cross-check each other until they agree; a tested script renders every review in one layout (Blocking / Should fix / Optional / Nits). Holds changes to PEP 8's philosophy, the simplest of several options, and soft-deprecation cycles for public interfaces. A review with findings ends by saying how to answer it (`pr-review-response`). Follows up its own review until the pull request is all good, and reviews in full again when substantial new code arrives. Runs as an autonomous routine that asks no questions; answers review requests for a companion review account; never approves. |
@@ -92,7 +93,7 @@ Each plugin installs a group of the skills above:
 | `con-practices` | Per-language practices for writing and reviewing code |
 | `con-code-quality` | Code-quality reviews of a repository or an organization |
 | `con-project-setup` | Setting up project tooling |
-| `con-maintenance` | Pull requests, issues, changelogs and CI regressions |
+| `con-maintenance` | Pull requests, issues, changelogs, CI regressions and one-off scripts |
 | `con-skill-authoring` | Writing, installing and security-reviewing skills |
 | `con-writing` | Papers and prose |
 
