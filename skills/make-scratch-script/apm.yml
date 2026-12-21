@@ -1,0 +1,9 @@
+name: make-scratch-script
+version: "0.1.0"
+description: "One-off bash scripts that install all they need in a scratch folder and remove it"
+author: Cody C. Baker
+license: MIT
+type: skill
+dependencies:
+  apm:
+    - path: ../shell-practices
