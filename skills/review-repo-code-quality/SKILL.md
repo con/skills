@@ -148,7 +148,7 @@ Before Step 1, in this order: (1) the `MULTI_AGENT_MODE` check (Configuration); 
 
 Read `AGENTS.md` / `CLAUDE.md` and `CONTRIBUTING.md`, whichever exist.
 
-Read `general-practices`: `../general-practices/SKILL.md`, or, where that path does not exist (on claude.ai a plugin holds only its own skills), load the `general-practices` skill with the `Skill` tool, which names the directory it is installed in.
+Read `general-practices`: `../general-practices/SKILL.md`, or, where that path does not exist (in an install that holds only some skills, such as APM's), load the `general-practices` skill with the `Skill` tool, which names the directory it is installed in.
 If neither finds it, stop and report that `general-practices` must be installed (with APM, or as the `con-skills` plugin).
 The installed guides are the `*-practices` directories next to the `general-practices` directory.
 

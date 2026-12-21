@@ -96,13 +96,14 @@ Run `tox -e validate,apm,security-static,security-deps` and `pre-commit run --al
 ## Claude Code plugin
 
 The repository root is one Claude Code plugin, `con-skills`: its manifest is `.claude-plugin/plugin.json`, and it loads every skill from the default `skills/` folder, so a new skill directory joins it with no edit there.
-One plugin keeps one install for users and one submission to Anthropic's plugin directory, which takes a folder that holds `.claude-plugin/plugin.json` and everything the plugin loads, with no symbolic links.
+One plugin keeps one install for users and one submission to Anthropic's plugin directory, which takes a folder that holds `.claude-plugin/plugin.json` and everything the plugin loads.
+The directory's [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) blocks a symbolic link only where the plugin loads it, so the root `CLAUDE.md` link, which the plugin does not load, is only a warning; keep `skills/` free of links.
 `.claude-plugin/marketplace.json` (marketplace `con-skills`) lists only that plugin, with `"source": "./"`.
-`ci/validate_skills.py` fails with E012 when the marketplace lists another plugin, when the entry or `plugin.json` names a component path (`skills` and the like) or `dependencies`, or when either sets a `version`: Claude Code versions the plugin by commit, so every merge is a new plugin version without a bump.
+`ci/validate_skills.py` fails with E012 when the marketplace lists another plugin, when the entry or `plugin.json` names a component path (`skills` and the like) or `dependencies`, when the entry's `description` differs from `plugin.json`'s, when the root holds a default component location other than `skills/` (`commands/`, `agents/`, `hooks/`, `.mcp.json`, `bin/` and the like), which every install would load, or when either manifest sets a `version`: Claude Code versions the plugin by commit, so every merge is a new plugin version without a bump.
 Display fields (`displayName`, `description`, `author` as "Center for Open Neuroscience", `keywords`) live in `plugin.json`; the marketplace entry repeats only the `description`.
 Its `license` names exactly the licenses the skills' `apm.yml` files declare (`ci/check_reuse.py` checks it).
 The seven topic plugins it replaced (`con-common`, `con-practices`, `con-code-quality`, `con-project-setup`, `con-maintenance`, `con-skill-authoring`, `con-writing`) are mapped to `con-skills` in the marketplace's `renames`, so Claude Code moves existing installs over; keep those entries, since `renames` is append-only history.
 An installed plugin holds the whole repository, so relative paths into sibling skills (`../<skill>/...`) resolve.
 A skill that reads a sibling that way still falls back to loading it by name with the `Skill` tool where the path does not exist, as `review-repo-code-quality` does for `general-practices`, for installs that hold only some skills, such as APM's.
-Codex (0.172.0) installs the plugin from the same marketplace, reading the root `.claude-plugin/plugin.json`; it applies that manifest to every entry and refuses an entry whose name differs, one more reason to list only `con-skills`.
+Codex (tested with 0.179.0) installs the plugin from the same marketplace, reading the root `.claude-plugin/plugin.json`; it applies that manifest to every entry and refuses an entry whose name differs, one more reason to list only `con-skills`.
 Add no `.codex-plugin/plugin.json`, and no `.agents/plugins/marketplace.json`: Codex would read it instead of this file.

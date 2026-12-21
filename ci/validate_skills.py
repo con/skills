@@ -379,10 +379,14 @@ def check_collection_layout(repo_root: Path) -> Result:
 
 MARKETPLACE = Path(".claude-plugin") / "marketplace.json"
 PLUGIN = Path(".claude-plugin") / "plugin.json"
-# Fields that point a plugin at its components; any of them would replace or
-# add to the default skills/ scan that brings every skill.
+# Manifest component fields; this plugin declares none, so the default skills/
+# scan brings every skill and nothing else is loaded.
 COMPONENT_FIELDS = ("skills", "commands", "agents", "hooks", "mcpServers", "lspServers",
                     "outputStyles", "themes", "workflows")
+# Default component locations at the plugin root other than skills/: the root is
+# the plugin, so any of these would load into every install.
+DEFAULT_COMPONENT_PATHS = ("commands", "agents", "hooks", ".mcp.json", ".lsp.json", "output-styles",
+                           "workflows", "themes", "monitors", "bin")
 
 
 def check_marketplace(repo_root: Path) -> Result:
@@ -419,6 +423,13 @@ def check_marketplace(repo_root: Path) -> Result:
             if field in fields:
                 result.error("E012", where, f"remove {field!r} from {label}: the plugin loads every "
                              "skill from skills/, needs no other plugin, and is versioned by commit")
+    if "description" in entry and entry["description"] != manifest.get("description"):
+        result.error("E012", path, "give the marketplace entry the same description as plugin.json, "
+                     "or none: the entry's copy is the one users see")
+    for default in DEFAULT_COMPONENT_PATHS:
+        if (repo_root / default).exists():
+            result.error("E012", repo_root / default, f"move {default!r} out of the repository root: "
+                         "the root is the plugin, so every install would load it")
     for old, new in renames.items():
         if new not in (None, name):
             result.error("E012", path, f"renames maps {old!r} to {new!r}; map former plugins to {name!r} or null")

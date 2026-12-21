@@ -99,6 +99,7 @@ A plugin install records nothing in your project; use APM (above) when a project
 
 The marketplace used to offer seven topic plugins (`con-common`, `con-practices`, `con-code-quality`, `con-project-setup`, `con-maintenance`, `con-skill-authoring`, `con-writing`).
 They are now all in `con-skills`, and Claude Code moves an existing install of any of them to `con-skills` when it updates the marketplace.
+Skills are now named `/con-skills:<skill>` (`$con-skills:<skill>` in Codex) instead of `/con-<topic>:<skill>`: update any routine or instruction file that names the old form, and have an admin update `enabledPlugins` in managed settings, which `renames` does not rewrite.
 
 ### In the Claude app
 
@@ -110,7 +111,7 @@ That includes Claude Code on the web, where neither plugins installed on your co
 ## Codex
 
 Codex reads skills from `.agents/skills/` in a repository and from `~/.agents/skills/`, where APM's `--target agent-skills` installs them, so the APM instructions above work for Codex unchanged.
-Codex can also install the plugin from this repository's marketplace (tested with Codex CLI 0.172.0):
+Codex can also install the plugin from this repository's marketplace (tested with Codex CLI 0.179.0):
 
 ```console
 codex plugin marketplace add con/skills

@@ -46,12 +46,25 @@ class MarketplaceTests(unittest.TestCase):
             ({'name': 'con-mk', 'plugins': [dict(ENTRY, dependencies=['x@y'])]}, MANIFEST, "remove 'dependencies'"),
             (good, dict(MANIFEST, skills='./more/'), "remove 'skills' from plugin.json"),
             (good, dict(MANIFEST, version='1.0.0'), "remove 'version' from plugin.json"),
+            ({'name': 'con-mk', 'plugins': [dict(ENTRY, description='old')]}, dict(MANIFEST, description='new'),
+             'same description'),
             ({'name': 'con-mk', 'plugins': [ENTRY], 'renames': {'con-old': 'con-other'}}, MANIFEST,
              "maps 'con-old' to 'con-other'"),
         ):
             with self.subTest(catalog=catalog, manifest=manifest):
                 errors = self.check(catalog, manifest)
                 self.assertTrue(any(message in e for e in errors), errors)
+
+    def test_root_components(self):
+        for default in ('hooks', '.mcp.json', 'bin'):
+            with self.subTest(default=default), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / MARKETPLACE).parent.mkdir()
+                (root / MARKETPLACE).write_text(json.dumps({'name': 'con-mk', 'plugins': [ENTRY]}))
+                (root / PLUGIN).write_text(json.dumps(MANIFEST))
+                (root / default).mkdir()
+                errors = check_marketplace(root).errors
+                self.assertTrue(any(f"move {default!r}" in e for e in errors), errors)
 
     def test_repository(self):
         self.assertEqual([e for e in check_marketplace(Path(__file__).resolve().parents[2]).errors], [])
