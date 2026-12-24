@@ -153,4 +153,5 @@ jobs:
           # other failure (a broken story, the quota) would repeat in full at twice the cost.
           if (( code != 254 && code != 255 )); then exit "$code"; fi
           echo "::warning::The TurboSnap upload failed (exit $code); uploading again with every story."
-          ./node_modules/.bin/chromatic "${args[@]}"
+          # From version 19 on, the CLI runs TurboSnap unless told not to.
+          ./node_modules/.bin/chromatic "${args[@]}" --no-only-changed
