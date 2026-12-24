@@ -43,6 +43,10 @@ Specify how untrusted task inputs are handled when relevant.
 Do not grant permissions, infer approval to post/publish, or expand a task's scope merely because the skill was invoked.
 Test helpers in isolation using task-shaped inputs; review trigger examples that should and should not select the skill.
 
+In `con/skills`, end a new user-invocable skill with a "When the skill falls short" section like the one that ends this file: follow `../suggest-skill-fixes/SKILL.md` if it exists, name two or three triggers that fit the skill, and say where its suggestions go.
+A skill that follows `con-skill-conventions` for its whole run already has the step from there.
+Do not declare `suggest-skill-fixes` under `dependencies`: the step is optional, so installing it stays the consumer's choice.
+
 ## Package and assess
 
 Use the repository's existing checks.
@@ -93,3 +97,9 @@ Before drafting/updating a PR body or presenting push/create commands:
   Follow branch/commit, changelog, issue-first, sign-off, and formatting requirements.
 - Report the template/guide found (or absence), requirements followed, and manual steps such as enabling maintainer edits.
   Preserve existing review dialogue; publishing requires the applicable authorization.
+
+## When the skill falls short
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists, follow it, unless `suggest-skill-fixes` itself started this run.
+Typical triggers here: a repository layout or packaging rule the steps do not cover, an APM behavior that has changed since the skill was written, or a repository check that fails on something the steps never mention.
+Suggestions go in the reply, not in the skill being written or its pull request.

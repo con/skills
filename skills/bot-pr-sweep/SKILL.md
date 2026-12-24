@@ -1,7 +1,7 @@
 ---
 name: bot-pr-sweep
 description: Sweep repositories for open dependabot[bot] and pre-commit-ci[bot] pull requests, verify authors by account ID, gate on complete and passing CI, squash-merge the green ones guarded by the head SHA (optionally approving the ones branch protection holds back), assign the maintainer, and report the rest. Use for dependency-bot PR triage, on demand or on a schedule.
-allowed-tools: Bash(gh api repos/*/pulls*), Bash(gh api repos/*/commits/*), Bash(gh api repos/*/actions/runs *), Bash(gh api repos/*/issues/*/assignees *), Bash(gh api repos/*/issues/*/labels/major --method DELETE --silent), Bash(gh api user *), Bash(gh repo list *), Bash(gh api -X GET search/repositories *), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py init*), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py select *), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py gate *), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py outcome *), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py report *)
+allowed-tools: Read, Bash(gh api repos/*/pulls*), Bash(gh api repos/*/commits/*), Bash(gh api repos/*/actions/runs *), Bash(gh api repos/*/issues/*/assignees *), Bash(gh api repos/*/issues/*/labels/major --method DELETE --silent), Bash(gh api user *), Bash(gh repo list *), Bash(gh api -X GET search/repositories *), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py init*), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py select *), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py gate *), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py outcome *), Bash(python3 */bot-pr-sweep/scripts/pr_gate.py report *)
 user-invocable: true
 ---
 
@@ -342,3 +342,9 @@ This is a known hazard: intuit/auto, like any label-driven release tool, reads `
 The label gets there without anyone asking: a known Dependabot bug tends to add it on its own, and a labeling workflow keyed on Dependabot's `update-type` metadata does the same for a major upgrade of a dependency, which is not a major release of your application.
 The sweep never adds labels; when it finds `major` on a bot PR it blocks the merge and asks whether to remove it, advising removal (step 3).
 A bot PR that really is a major release is a person's to merge by hand.
+
+## When the skill falls short
+
+After the run's last step (step 6 in an unattended run, step 7 in an attended one), if `../suggest-skill-fixes/SKILL.md` exists, follow it as an unattended run, which only reports, even when a user is present.
+Typical triggers here: a gate reason the user overrides by hand every time, or a bot, check or GitHub response the script or the steps do not know.
+Suggestions go in the reply after the step 6 report, never inside it, in the file it was saved to, or on a pull request.

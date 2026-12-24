@@ -1,7 +1,7 @@
 ---
 name: github-project-status
 description: Check the health and maintenance status of a GitHub project. Use when user asks about project status, whether a project is maintained, abandoned, or looking for alternatives. Analyzes commit history, releases, issues, PRs, and searches for active forks or community discussions about project future.
-allowed-tools: WebFetch, WebSearch, Bash(gh:*)
+allowed-tools: Read, WebFetch, WebSearch, Bash(gh:*)
 user-invocable: true
 ---
 
@@ -150,3 +150,9 @@ Provide a structured report:
 - Distinguish between "abandoned" and "stable/complete"
 - Note if the project is used by many dependents (indicates community investment)
 - Check if there's a migration path announced
+
+## When the skill falls short
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists, follow it.
+Typical triggers here: a page or API that no longer returns what a step looks for, a package registry the steps do not cover, or a status from the assessment criteria that the user corrects.
+Suggestions go in the reply after the status report, not in the report.
