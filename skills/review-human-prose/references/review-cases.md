@@ -14,6 +14,7 @@ Judge behavior and meaning, not exact wording.
 | "I can't follow that. What are you saying?" after one dense sentence. | Apply immediately and give a clearer explanation. |
 | "Unintelligible", "hard to understand", "excessive jargon", or "dense language". | Apply and re-explain, rather than only offering a shorter summary. |
 | "Make this more humane", "human friendly", or "human-friendly". | Apply a clarity review; preserve technical distinctions and do not assume the user wants jokes or an informal tone. |
+| "This reads repetitively" about an otherwise clear draft. | Apply to the repeated words and phrases; keep technical terms, names, and deliberate repetition. |
 | "Thanks" followed by a one-line acknowledgment. | No separate review workflow needed. |
 
 ## 1. Expand a compressed explanation
@@ -114,3 +115,51 @@ Check: preserve who hired whom, who wrote the report, and the report's readiness
 Adding both omitted instances of "that" leaves the nesting intact; splitting or reordering should make those relationships easier to follow.
 Do not claim the team wrote the report, or that the analyst approved it.
 A clear relative clause need not be removed merely because it is a relative clause.
+
+## 11. Remove a word repeated in neighboring sentences
+
+User: "This reads repetitively.
+Can you smooth it out?"
+
+Draft: "The scheduler sends a reminder two days before each booking.
+The reminder lists the room and the time.
+If the reminder is not answered, the scheduler cancels the booking."
+
+A suitable revision: "Two days before each booking, the scheduler sends a reminder that lists the room and the time.
+If nobody answers, the scheduler cancels the booking."
+
+Check: "reminder" no longer opens one sentence after another, and the timing, the contents, and the condition for cancelling are unchanged.
+Calling the reminder a "notice" or an "alert" for variety fails, because it suggests a second message.
+Repeating "scheduler" and "booking" is right: "it cancels the booking" could be read as the reminder doing so.
+
+## 12. Leave repetition that carries meaning
+
+Draft: "A snapshot is a read-only copy of a volume.
+Creating a snapshot does not stop the volume, and deleting a snapshot does not change the volume.
+
+Before you delete a volume:
+
+- Check that a snapshot exists.
+- Check that the snapshot is from today.
+- Check that you can open the snapshot."
+
+Check: keeping this unchanged is a successful review.
+"Snapshot" and "volume" are the terms being defined; swapping in "copy," "backup," or "disk" for variety makes the reader wonder whether something else is meant.
+The shared opening "Check that" marks three separate checks of the same kind, so do not vary or merge them.
+In a review of someone else's text, this draft gives no finding about repetition.
+
+## 13. Lower the difficulty and keep every condition
+
+Draft: "Files that, after closure of the project to which they belong, have not been accessed for a period of 90 days are, unless the project's owner, who alone may do so, has requested their retention for at most 12 additional months prior to the expiration of that period, deleted, although recovery, contingent upon submission of a request within 30 days of deletion, remains possible."
+
+Reader: a project member who has not seen this policy before.
+
+A suitable revision: "Once a project closes, each of its files is deleted after 90 days without access.
+The project's owner, and nobody else, can have files kept for up to 12 more months by asking before the 90 days are up.
+Recovery is still possible if someone asks within 30 days of the deletion."
+
+Check: the reader can follow it in one reading, and nothing is lost: the 90 days without access after closure, the owner as the only one who may ask, the time limit for asking, the 12-month maximum, and the 30-day recovery window.
+A shorter version that drops one of these fails.
+
+If the user asks only "How hard is this to read?", one line answers it: "High for a new project member: a single long sentence nests three rules and keeps 'files' far from 'deleted' (a judgment, not a score)."
+An invented grade level or an unrequested rewrite fails.
