@@ -48,19 +48,20 @@
     },
     {
       "name": "con-code-quality",
-      "description": "Functionality-preserving code-quality reviews of one repository or of an organization of related repositories, with shared report conventions and the project inventory and status checks the organization review uses.",
+      "description": "Functionality-preserving code-quality reviews of one repository or of an organization of related repositories, with shared report conventions and the project inventory and status checks the organization review uses; also reviews web interfaces for decoration and copy that tell the user nothing.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/review-repo-code-quality",
         "./skills/review-org-code-quality",
+        "./skills/review-ui-smells",
         "./skills/code-quality-report-conventions",
         "./skills/scan-projects",
         "./skills/github-project-status"
       ],
       "dependencies": ["con-common@con-skills", "con-practices@con-skills"],
       "license": "MIT",
-      "keywords": ["code-review", "code-quality", "refactoring"],
+      "keywords": ["code-review", "code-quality", "refactoring", "web", "ui"],
       "category": "development",
       "homepage": "https://github.com/con/skills",
       "repository": "https://github.com/con/skills"

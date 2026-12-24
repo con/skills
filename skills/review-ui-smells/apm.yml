@@ -1,0 +1,6 @@
+name: review-ui-smells
+version: "0.1.0"
+description: "Remove decoration and copy from a web interface that tell its user nothing"
+author: Cody C. Baker
+license: MIT
+type: skill
