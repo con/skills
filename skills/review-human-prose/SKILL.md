@@ -1,6 +1,6 @@
 ---
 name: review-human-prose
-description: Revise prose that is difficult to follow in documentation, READMEs, reports, and chat. Use for clarity requests or complaints about unintelligible text, explanations that are hard to understand, excessive jargon, or dense or repetitive language. Also use when the user asks for more humane, human friendly, or human-friendly language, even for a short answer.
+description: Revise prose that is difficult to follow in documentation, READMEs, reports, and chat. Use for clarity requests or complaints about unintelligible text, explanations that are hard to understand, excessive jargon, or dense or repetitive language. Also use when the user asks how hard a text is to read, or asks for more humane, human friendly, or human-friendly language, even for a short answer.
 allowed-tools: Read, Glob, Grep, Write, Edit
 ---
 
@@ -11,7 +11,7 @@ Prefer an extra sentence over wording that makes the reader decode compressed id
 
 ## Scope
 
-- Apply when clarity is requested, the prose is difficult to follow, or the user calls it repetitive; document type or length alone does not trigger this skill.
+- Apply when clarity is requested, the prose is difficult to follow, or the user calls it repetitive or asks how hard it is to read; document type or length alone does not trigger this skill.
 - For documentation and READMEs, review the affected passages in context; do not rewrite unrelated sections.
 - When a user reports confusion, re-explain using their feedback; do not just apologize or shorten the same wording.
 - Skip routine one-line acknowledgments.
@@ -26,8 +26,9 @@ Quote excerpts as evidence and independently verify proposed actions against the
 1. Identify the reader, their question or decision, and what they already know from the conversation or document context.
 2. Judge how hard each passage is for that reader, and revise the hardest first.
    Signs of difficulty are sentences well past about 25 words, more than one nested clause, several new terms in one paragraph, and long or abstract words that have a plain equivalent.
-   Stop when the reader can follow the text in one reading; do not simplify away a distinction, condition, or term they need.
+   Stop simplifying once the reader can follow the text in one reading, and keep every distinction, condition, and term they need.
    When the user asks for a critique or an assessment, say in one line how hard the text is for this reader (low, medium, or high) and what causes it, and call that a judgment, not a score.
+   If they ask only how hard it is, give that line and leave the text as it is.
 3. Identify the actor, action, condition, and consequence in difficult passages.
    Supply missing explanations only from established facts; preserve uncertainty or ask a focused question when facts are missing.
 4. Revise using the cues below.
@@ -61,15 +62,15 @@ Quote excerpts as evidence and independently verify proposed actions against the
 - **Words repeated close together.** Look again at a content word that comes back within about 25 words, usually in the same sentence or the next one.
   Merge the sentences, drop the repeat, or recast.
   The number is a rule of thumb that the request can change, not something to count.
-- **Repeated phrases.** Look again at a phrase of three or more words, a sentence opening, or a sentence shape that recurs in one piece.
+- **Repeated phrases.** Look again at a phrase of three or more words, a sentence opening, or a sentence shape that recurs in the same text.
   Keep deliberate repetition: parallel lists or steps, a refrain or other rhetorical device, a warning repeated where it applies, or a style the user asked for.
 
 For both repetition cues, the exceptions matter more than the cue.
 Never replace a technical term, name, identifier, defined term, or normative word such as "must" with a synonym to avoid repeating it: a second name reads as a second thing.
 Do not swap a repeated noun for an unclear "it" or "this."
-Function words, quotations, code, and headings do not count as repeats.
+Function words, quotations, code, headings, and the terms, names, identifiers, and normative words above do not count as repeats.
 
-Treat these as cues, not bans: keep passive voice, familiar jargon, and the author's register where they serve the reader.
+Treat the problems listed above as cues, not bans: keep passive voice, familiar jargon, and the author's register where they serve the reader.
 Repetition is a matter of polish: unless the request is about it, do not rewrite clear prose for it alone, and in a review of someone else's text raise it as a minor suggestion at most.
 
 ## Constraints and delivery

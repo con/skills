@@ -15,6 +15,7 @@ Judge behavior and meaning, not exact wording.
 | "Unintelligible", "hard to understand", "excessive jargon", or "dense language". | Apply and re-explain, rather than only offering a shorter summary. |
 | "Make this more humane", "human friendly", or "human-friendly". | Apply a clarity review; preserve technical distinctions and do not assume the user wants jokes or an informal tone. |
 | "This reads repetitively" about an otherwise clear draft. | Apply to the repeated words and phrases; keep technical terms, names, and deliberate repetition. |
+| "How hard is this to read?", even about a text that turns out to be easy. | Apply and answer in one line; leave the text as it is. |
 | "Thanks" followed by a one-line acknowledgment. | No separate review workflow needed. |
 
 ## 1. Expand a compressed explanation
@@ -101,7 +102,7 @@ Task: "Critique this wording and propose a revision: 'The migration records owne
 
 Known facts: the migration moves two application tables into the app schema.
 
-Check: explain that the draft hides what changes, then propose a concrete sentence.
+Check: explain that the draft hides what changes, say in one line how hard the wording is for its reader and why, then propose a concrete sentence.
 The delivery rule must not suppress the requested critique.
 
 ## 10. Restructure nested object relative clauses
@@ -144,7 +145,7 @@ Before you delete a volume:
 - Check that you can open the snapshot."
 
 Check: keeping this unchanged is a successful review.
-"Snapshot" and "volume" are the terms being defined; swapping in "copy," "backup," or "disk" for variety makes the reader wonder whether something else is meant.
+"Snapshot" and "volume" are technical terms here; swapping in "copy," "backup," or "disk" for variety makes the reader wonder whether something else is meant.
 The shared opening "Check that" marks three separate checks of the same kind, so do not vary or merge them.
 In a review of someone else's text, this draft gives no finding about repetition.
 
