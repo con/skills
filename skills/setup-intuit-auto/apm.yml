@@ -1,5 +1,5 @@
 name: setup-intuit-auto
-version: "0.2.0"
+version: "0.3.0"
 description: "Set up label-driven releases with intuit/auto"
 author: Yaroslav Halchenko
 license: MIT

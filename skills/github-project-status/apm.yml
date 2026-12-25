@@ -1,5 +1,5 @@
 name: github-project-status
-version: "0.1.0"
+version: "0.2.0"
 description: "Judge whether a GitHub project is active, in maintenance, or abandoned"
 author: Yaroslav Halchenko
 license: MIT
