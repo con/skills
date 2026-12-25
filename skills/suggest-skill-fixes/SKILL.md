@@ -79,4 +79,6 @@ Suggested by: con/skills `suggest-skill-fixes` v{version} for `{calling skill}` 
 - **`{skill source}`.** Take it as `code-quality-report-conventions` §1 does (`../code-quality-report-conventions/report-conventions.md`).
   If that skill is not installed: when `git -C {skill dir} rev-parse --show-prefix` prints `skills/{calling skill}/` and `git -C {skill dir} ls-files --error-unmatch SKILL.md` succeeds, cite `{origin owner/name}@{short SHA}` (`local checkout@{short SHA}` without an `origin` remote, or with a local-path or `file://` one), plus `+dirty` when `git -C {skill dir} status --porcelain -- .` prints anything; otherwise `source commit unknown`.
   In a pull request body it is that form or `source commit unknown`, never a local path or URL.
+  Run the `git` commands for this line, §1's included, only when the calling skill's `allowed-tools` approve them: a permission prompt can stop an unattended run, which has nobody to answer it.
+  Otherwise take the commit from the skill's `apm.lock.yaml` entry (`resolved_commit`), or write `source commit unknown`.
 - **A calling skill's own stamp** records this skill as its own rules say (for the review skills, `code-quality-report-conventions` §1).

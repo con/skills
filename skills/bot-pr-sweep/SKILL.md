@@ -33,6 +33,7 @@ Do not override a verdict, and do not merge, assign or comment through any other
 - Create or change a schedule from an unattended run, or without the user's yes in step 7, or say that a sweep is scheduled when no schedule exists.
 
 The `allowed-tools` patterns are hardening, not a guarantee: a glob cannot pin an HTTP method, so the `pulls*` entry also admits posting reviews and approvals, and `*/bot-pr-sweep/scripts/pr_gate.py` matches any directory of that name.
+`Read` admits any file; it is there for the closing step only ("When the skill falls short"), and the saved payloads stay unopened.
 The rules above are what the sweep follows.
 
 ## Inputs
@@ -280,6 +281,7 @@ python3 SKILL_DIR/scripts/pr_gate.py report --ledger WORK/ledger.jsonl
 
 Add `--dry-run` when the run was one.
 If `report` exits 2, the ledger is missing or corrupt and nothing is known about the run: tell the user so instead of reporting an empty sweep.
+In an unattended run, first do the reading that "When the skill falls short" asks for.
 Give the user the output verbatim; it groups PRs into Merged, Blocked, Pending (including branches just updated) and Needs attention (rejected and suspicious authors, failed approvals, merges, assignments and updates, repositories that could not be listed), notes each approval the sweep gave, and gives each PR a link, the gate's reasons, and the hint to give the bot or the maintainer where one applies.
 It links each repository, pull request, commit and account it names when the value has the shape GitHub gives it, and its Repositories section lists the repositories with open PRs and counts the rest in one line.
 If the user asked for the report in a file, redirect the command's output there.
@@ -326,7 +328,7 @@ with --schedule "daily at 06:00 UTC".
 Then put it on the schedule.
 When the host can create a scheduled task that outlasts this session (Claude Code's scheduled tasks), where the run has this skill and reaches the repositories, create it, or change the existing one, with the invocation as its prompt once the user has chosen to schedule it, and tell the user its name and next run.
 Otherwise give the user the invocation and end by saying plainly that nothing runs until they add it to a scheduled task, a cron entry or a workflow of their own.
-If the user declines, say so in one line, adding that an existing task stays as it is, and stop.
+If the user declines, say so in one line, adding that an existing task stays as it is.
 
 ## Version bumps for applications that deploy on merge
 
@@ -345,6 +347,7 @@ A bot PR that really is a major release is a person's to merge by hand.
 
 ## When the skill falls short
 
-After the run's last step (step 6 in an unattended run, step 7 in an attended one), if `../suggest-skill-fixes/SKILL.md` exists, follow it as an unattended run, which only reports, even when a user is present.
+In an unattended run, if `../suggest-skill-fixes/SKILL.md` exists, read it and the files its provenance line needs before you give the step 6 report, so that the report and any suggestions after it are the run's last message; in an attended run, read it after step 7.
+Either way, follow it as an unattended run, which only reports, even when a user is present.
 Typical triggers here: a gate reason the user overrides by hand every time, or a bot, check or GitHub response the script or the steps do not know.
 Suggestions go in the reply after the step 6 report, never inside it, in the file it was saved to, or on a pull request.

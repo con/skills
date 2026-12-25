@@ -44,6 +44,8 @@ Do not grant permissions, infer approval to post/publish, or expand a task's sco
 Test helpers in isolation using task-shaped inputs; review trigger examples that should and should not select the skill.
 
 In `con/skills`, end a new user-invocable skill with a "When the skill falls short" section like the one that ends this file: follow `../suggest-skill-fixes/SKILL.md` if it exists, name two or three triggers that fit the skill, and say where its suggestions go.
+List `Read` in its `allowed-tools`, because the step reads files beside the skill.
+A skill that runs unattended follows the step as an unattended run, which only reports; one that other skills run skips it in those runs.
 A skill that follows `con-skill-conventions` for its whole run already has the step from there.
 Do not declare `suggest-skill-fixes` under `dependencies`: the step is optional, so installing it stays the consumer's choice.
 
