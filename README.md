@@ -91,7 +91,7 @@ Each plugin installs a group of the skills above:
 |--------|-----|
 | `con-common` | Skills the other plugins build on |
 | `con-practices` | Per-language practices for writing and reviewing code |
-| `con-code-quality` | Code-quality reviews of a repository or an organization, and reviews of web interfaces |
+| `con-code-quality` | Code-quality reviews of a repository or an organization, and web interfaces kept free of filler, both while they are written and in reviews |
 | `con-project-setup` | Setting up project tooling |
 | `con-maintenance` | Pull requests, issues, changelogs and CI regressions |
 | `con-skill-authoring` | Writing, installing and security-reviewing skills |

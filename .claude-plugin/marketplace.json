@@ -48,7 +48,7 @@
     },
     {
       "name": "con-code-quality",
-      "description": "Functionality-preserving code-quality reviews of one repository or of an organization of related repositories, with shared report conventions and the project inventory and status checks the organization review uses; also reviews web interfaces for decoration and copy that tell the user nothing.",
+      "description": "Functionality-preserving code-quality reviews of one repository or of an organization of related repositories, with shared report conventions and the project inventory and status checks the organization review uses; also keeps decoration and copy that tell the user nothing out of web interfaces, both while they are written and in reviews.",
       "source": "./",
       "strict": false,
       "skills": [
