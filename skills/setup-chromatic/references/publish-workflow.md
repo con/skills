@@ -69,7 +69,7 @@ It uploads a commit of this repository's own, and runs what that commit says, so
   The `Publish to Chromatic (…)` status `chromatic-publish.yml` posts is there to be seen, not required.
 - `chromatic-publish.yml` first runs once it is on the default branch: on the pull request that adds it, only the two build workflows and their `publish` jobs run.
 - The Chromatic CLI is the `chromatic` devDependency, so its version moves with the lockfile (Dependabot's npm updates), not with an action tag.
-- The Storybook build writes `preview-stats.json` (`--stats-json`), which TurboSnap needs; the Playwright project has no TurboSnap and snapshots every test on every push.
+- The Storybook build writes `preview-stats.json` (`--stats-json`), which TurboSnap needs; the Playwright project has no TurboSnap (`--no-only-changed`) and snapshots every test on every push.
 
 ## TurboSnap, for this repository's own commits
 
@@ -79,6 +79,10 @@ A fork's commit and Dependabot's are snapshotted in full, by the sandboxed uploa
 It needs three things the `publish` job has: the whole history (`fetch-depth: 0`), from which it lists the files changed since the baseline; the files themselves on disk, which it checks the stats file's modules against before it traces anything (`TurboSnap disabled until base directory is set correctly`, exit 254, when none is found); and the build's `preview-stats.json`, from the same run.
 A TurboSnap run the CLI rejects (exit 254 or 255) is retried in full, with a warning on the run: a TurboSnap set-up failure costs snapshots, never the upload.
 Any other failure (a broken story, the quota) is not retried, since it would repeat in full at twice the cost.
+
+From version 19 on, the CLI runs TurboSnap unless told not to.
+An upload that is to take every snapshot therefore passes `--no-only-changed`, which earlier versions accept too: the retry, which would otherwise run TurboSnap again and leave stories out, and the Playwright project's upload.
+The sandboxed upload needs no flag, since `CHROMATIC_TURBOSNAP_DISABLE_HASHES` turns TurboSnap off as well.
 
 The flags name the app's own paths, so they move with it:
 
