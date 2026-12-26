@@ -82,3 +82,12 @@ Before handing over the push / `gh pr create` command, include in the status rep
 
 The same rules apply to amending a PR body via `gh pr edit --body-file`.
 If a PR was created before the template was respected (e.g. earlier sessions, or before this convention existed), the skill should — when next touched — offer to rewrite the PR body to the template, *preserving* any maintainer dialogue that already happened in PR comments (those live in comments, not in the body, so a body rewrite is safe).
+
+## When the skill falls short
+
+This section is for a running skill that was told to follow this file for its run, not for an agent that meets the file while working on the skills themselves.
+
+At the end of the run, if `../suggest-skill-fixes/SKILL.md` (relative to the running skill's own directory) exists, follow it; if it does not, finish normally.
+The "calling skill" there is the running skill, not `con-skill-conventions`, and the general triggers there apply.
+A skill with a section of its own under this title follows that section instead.
+Suggestions go in the reply to the user, never in the files, commits or pull request text prepared for the target project.

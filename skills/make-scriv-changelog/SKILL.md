@@ -32,3 +32,9 @@ Create a changelog fragment under `changelog.d/` for the current branch's change
 - Follow the exact link format from the template (typically `[#NNN](https://github.com/ORG/REPO/issues/NNN)`) — infer org/repo from `git remote get-url origin`
 - Match the tone and style of existing fragments (concise, user-facing description)
 - The user may provide `$ARGUMENTS` with hints like PR number or description
+
+## When the skill falls short
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists, follow it.
+Typical triggers here: a scriv configuration the steps cannot read, a fragment format they do not cover, or a fragment the user rewrites by hand.
+Suggestions go in the reply, not in the fragment.

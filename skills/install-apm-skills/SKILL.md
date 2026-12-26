@@ -89,3 +89,9 @@ Before drafting/updating a PR body or presenting push/create commands:
   Follow branch/commit, changelog, issue-first, sign-off, and formatting requirements.
 - Report the template/guide found (or absence), requirements followed, and manual steps such as enabling maintainer edits.
   Preserve existing review dialogue; publishing requires the applicable authorization.
+
+## When the skill falls short
+
+At the end, if `../suggest-skill-fixes/SKILL.md` exists, follow it.
+Typical triggers here: an APM command or option, a lock field, or a deployment path that differs from the text, or a package source or layout the steps do not cover.
+Suggestions go in the reply, not in the project's manifest, setup notes or pull request.
