@@ -203,7 +203,7 @@ A fork's pull request gets no secrets in its runs, and a branch Dependabot pushe
 It holds the tokens while handling a commit that may come from a fork; `publish-workflow.md` lists the properties that keep that safe, what the `publish` jobs trust, and what the three files rely on, and an edit to either keeps every one.
 Pin every action (`actions/checkout`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`) to its newest release tag (`git ls-remote --tags https://github.com/<owner>/<action>`), never `@latest`; the Chromatic CLI is the `chromatic` devDependency, pinned by the lockfile.
 The behind-main step names `main`; use the repo's default branch if it differs (the uploads read it from the repository).
-A repository on an earlier form (uploads through `chromaui/action`, or every commit uploaded by `chromatic-publish.yml`) replaces its workflows with these three files, and brings its README section, agent guidance (steps 8 and 9) and required checks in line.
+A repository on an earlier form (uploads through `chromaui/action`, every commit uploaded by `chromatic-publish.yml`, or a retry without `--no-only-changed`, which the CLI needs from version 19 on) replaces its workflows with these three files, and brings its README section, agent guidance (steps 8 and 9) and required checks in line.
 
 ## Step 8. Housekeeping
 
@@ -248,7 +248,7 @@ The rationale is repeated on purpose in both build workflows, in each page's tes
 A cluster of code is one of three things:
 
 - A helper copied instead of imported (`buildPage`, `forEachViewport`, the `PAGES` list, or the shared package's export when there is one): import it.
-- A copy that has drifted (the two Playwright configs beyond `testDir`, the reporter folder and `projects` (step 4); the two build workflows beyond their names, the Playwright workflow's three test and archive steps in place of `Build Storybook`, the upload step's name, and the Storybook `publish` job's TurboSnap flags (step 7); two page story files beyond the page's title, markup, stylesheet import and states; a difference confined to comments does not count): realign it.
+- A copy that has drifted (the two Playwright configs beyond `testDir`, the reporter folder and `projects` (step 4); the two build workflows beyond their names, the Playwright workflow's three test and archive steps in place of `Build Storybook`, the upload step's name, and the `publish` jobs' TurboSnap flags (step 7); two page story files beyond the page's title, markup, stylesheet import and states; a difference confined to comments does not count): realign it.
 - A copy this layout keeps on purpose (the two build workflows' shared steps, the two Playwright configs' shared settings when there is no shared package, the import-title-export skeleton of each page story): leave it.
 
 Nothing else is restructured on the report's account.
