@@ -65,6 +65,9 @@ CREDIT_ROLES: list[tuple[str, str]] = [
 CANONICAL_NAMES = [r[0] for r in CREDIT_ROLES]
 URI_BASE = "https://credit.niso.org/contributor-roles/"
 VOCAB_IDENT = "https://credit.niso.org/"
+DEGREES = ("lead", "equal", "supporting")
+# Generational suffix trailing a name: "John T. Wodder II", "Jane Doe, Jr."
+NAME_SUFFIX_RE = re.compile(r",?\s+((?i:jr|sr)\.?|II|III|IV)$")
 
 
 def normalize_role(name: str) -> str:
@@ -117,8 +120,9 @@ class Contributor:
 
 
 def derive_initials(full_name: str) -> str:
-    """'Yaroslav O. Halchenko' -> 'Y.O.H.'  'Cody C. Baker' -> 'C.C.B.'"""
-    tokens = [t for t in re.split(r"\s+", full_name.strip()) if t]
+    """'Yaroslav O. Halchenko' -> 'Y.O.H.'  'John T. Wodder II' -> 'J.T.W.'"""
+    full_name = NAME_SUFFIX_RE.sub("", full_name.strip())
+    tokens = [t for t in re.split(r"\s+", full_name) if t]
     if not tokens:
         return ""
     initials = []
@@ -133,12 +137,12 @@ def derive_initials(full_name: str) -> str:
 def load_tributors(path: Path) -> dict[str, dict[str, Any]]:
     if not path.exists():
         return {}
-    with path.open() as fh:
+    with path.open(encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def load_credit(path: Path) -> dict[str, Any]:
-    with path.open() as fh:
+    with path.open(encoding="utf-8") as fh:
         return yaml.safe_load(fh) or {}
 
 
@@ -169,7 +173,7 @@ def build_contributors(
     for handle in byline:
         entry = contribs_raw.get(handle, {}) or {}
         identity = tributors.get(handle, {})
-        name = entry.get("name") or identity.get("name") or handle
+        name = (entry.get("name") or identity.get("name") or handle).strip()
         initials = entry.get("initials") or derive_initials(name)
         orcid = entry.get("orcid") or identity.get("orcid")
         affiliation = entry.get("affiliation") or identity.get("affiliation")
@@ -187,7 +191,13 @@ def build_contributors(
                     raise ValueError(
                         f"contributor {handle!r} has role entry missing 'role': {r!r}"
                     )
-                roles.append(Role(name=normalize_role(rn), degree=r.get("degree")))
+                degree = r.get("degree")
+                if degree is not None and degree not in DEGREES:
+                    raise ValueError(
+                        f"contributor {handle!r} has unknown degree {degree!r} "
+                        f"for {rn!r}; must be one of: {', '.join(DEGREES)}"
+                    )
+                roles.append(Role(name=normalize_role(rn), degree=degree))
             else:
                 raise ValueError(
                     f"contributor {handle!r} has unsupported role entry: {r!r}"
@@ -214,6 +224,12 @@ def build_contributors(
 
 def _apply_dash(text: str, mode: str) -> str:
     return text.replace("–", "-") if mode == "hyphen" else text
+
+
+def _end_sentence(text: str) -> str:
+    """Close a sentence with a period, unless it already ends with one
+    (initials, or a name ending in "Jr.")."""
+    return text if text.endswith(".") else text + "."
 
 
 def _join_oxford(items: list[str]) -> str:
@@ -260,7 +276,7 @@ def render_prose(
                 continue
             label = _label(c, authors_as)
             role_strs = [fmt(_role_with_degree(r)) for r in c.roles]
-            sentences.append(f"{label}: {_join_oxford(role_strs)}.")
+            sentences.append(_end_sentence(f"{label}: {_join_oxford(role_strs)}"))
     elif group_by == "byrole":
         per_role: dict[str, list[tuple[str, str | None]]] = {}
         for c in contribs:
@@ -274,7 +290,7 @@ def render_prose(
             parts = [
                 f"{lbl}{f' ({deg})' if deg else ''}" for lbl, deg in assigned
             ]
-            sentences.append(f"{fmt(role_name)}: {_join_oxford(parts)}.")
+            sentences.append(_end_sentence(f"{fmt(role_name)}: {_join_oxford(parts)}"))
     else:
         raise ValueError(f"unknown style.group_by: {group_by!r}")
 
@@ -311,19 +327,26 @@ def render_jats(contribs: list[Contributor]) -> str:
         # (an <author-notes><corresp> block belongs to <article-meta>).
         corresp_attr = ' corresp="yes"' if c.corresponding else ""
         lines.append(f"  <contrib contrib-type=\"author\"{corresp_attr}>")
-        # Decompose name into given/surname when possible.
-        parts = c.name.rsplit(" ", 1)
-        given, surname = (parts[0], parts[1]) if len(parts) == 2 else ("", c.name)
-        lines.append("    <string-name>")
-        if given:
-            lines.append(f"      <given-names>{xml_escape(given)}</given-names>")
-        lines.append(f"      <surname>{xml_escape(surname)}</surname>")
-        lines.append("    </string-name>")
+        # JATS requires <contrib-id> before the name.
         if c.orcid:
             orcid_url = c.orcid if c.orcid.startswith("http") else f"https://orcid.org/{c.orcid}"
             lines.append(
                 f"    <contrib-id contrib-id-type=\"orcid\">{xml_escape(orcid_url)}</contrib-id>"
             )
+        # Decompose name into given/surname when possible.
+        name, suffix = c.name, ""
+        m = NAME_SUFFIX_RE.search(name)
+        if m:
+            name, suffix = name[: m.start()], m.group(1)
+        parts = name.rsplit(" ", 1)
+        given, surname = (parts[0], parts[1]) if len(parts) == 2 else ("", name)
+        lines.append("    <string-name>")
+        if given:
+            lines.append(f"      <given-names>{xml_escape(given)}</given-names>")
+        lines.append(f"      <surname>{xml_escape(surname)}</surname>")
+        if suffix:
+            lines.append(f"      <suffix>{xml_escape(suffix)}</suffix>")
+        lines.append("    </string-name>")
         # Only corresponding authors get an address: it is the one JATS needs
         # for correspondence, and it keeps the other authors' emails out of
         # the submitted metadata.
@@ -337,7 +360,7 @@ def render_jats(contribs: list[Contributor]) -> str:
                 f'vocab-term-identifier="{role_uri(r.name)}"'
             )
             if r.degree:
-                attrs += f' specific-use="{xml_escape(r.degree)}"'
+                attrs += f' degree-contribution="{xml_escape(r.degree)}"'
             lines.append(f"    <role {attrs}>{xml_escape(r.name)}</role>")
         lines.append("  </contrib>")
     lines.append("</contrib-group>")
@@ -449,7 +472,7 @@ def main(argv: list[str] | None = None) -> int:
         raise AssertionError(args.format)
 
     if args.output:
-        Path(args.output).write_text(out)
+        Path(args.output).write_text(out, encoding="utf-8")
     else:
         sys.stdout.write(out)
     return 0
