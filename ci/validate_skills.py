@@ -12,7 +12,7 @@ Every SKILL.md:
   E002  Required field ``description`` present and non-empty
   E007  Frontmatter ``name`` must equal the containing directory name
   E008  Root-level skills must move into the published ``skills/`` collection
-  E013  README.md links each skill as ``(skills/<name>/)`` (its table row),
+  E013  docs/skills.md links each skill as ``(../skills/<name>/)`` (its table row),
         under "### Supporting skills" exactly when it is ``user-invocable: false``
   W002  Recommended field ``allowed-tools`` missing
   W003  File exceeds 600 lines (readability concern)
@@ -349,31 +349,32 @@ def validate_skill(skill_dir: Path) -> Result:
 
 
 SUPPORTING_HEADING = "### Supporting skills"
+SKILL_LIST = Path("docs") / "skills.md"
 
 
 def check_collection_layout(repo_root: Path) -> Result:
-    """Catch skills outside skills/ (E008) or missing from README.md (E013)."""
+    """Catch skills outside skills/ (E008) or missing from docs/skills.md (E013)."""
     result = Result()
     for skill_md in sorted(repo_root.glob("*/SKILL.md")):
         result.error("E008", skill_md, "move this skill into skills/ so packaging and scans include it")
-    readme = repo_root / "README.md"
-    if readme.is_file():
-        text = readme.read_text(encoding="utf-8")
+    skill_list = repo_root / SKILL_LIST
+    if skill_list.is_file():
+        text = skill_list.read_text(encoding="utf-8")
         head, _, rest = text.partition(f"\n{SUPPORTING_HEADING}\n")
         supporting, _, tail = rest.partition("\n## ")
         main = head + tail
         for skill_dir in find_skill_dirs(repo_root):
-            link = f"(skills/{skill_dir.name}/)"
+            link = f"(../skills/{skill_dir.name}/)"
             if link not in text:
-                result.error("E013", readme, f"no README.md table row links skills/{skill_dir.name}/")
+                result.error("E013", skill_list, f"no {SKILL_LIST} table row links skills/{skill_dir.name}/")
                 continue
             frontmatter, _ = _parse_frontmatter((skill_dir / "SKILL.md").read_text(encoding="utf-8"))
             hidden = isinstance(frontmatter, dict) and frontmatter.get("user-invocable") is False
             if hidden and link not in supporting:
-                result.error("E013", readme, f"skills/{skill_dir.name}/ is user-invocable: false; "
+                result.error("E013", skill_list, f"skills/{skill_dir.name}/ is user-invocable: false; "
                              f"move its row under '{SUPPORTING_HEADING}'")
             elif not hidden and link not in main:
-                result.error("E013", readme, f"skills/{skill_dir.name}/ is user-invocable; "
+                result.error("E013", skill_list, f"skills/{skill_dir.name}/ is user-invocable; "
                              f"move its row out of '{SUPPORTING_HEADING}'")
     return result
 
